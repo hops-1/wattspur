@@ -14,6 +14,8 @@ Wattspur wertet die Fahrten aus, die du aus der Bosch eBike Flow App exportierst
 | FAQ | [Questions and troubleshooting](en/06-faq.md) | [Fragen und Fehlerbehebung](de/06-faq.md) |
 | Profile · Profil | [Profile and bikes](en/07-profile-and-bikes.md) | [Profil und Bikes](de/07-profile-and-bikes.md) |
 | GPX | [Importing GPX files](en/08-importing-gpx.md) | [GPX-Dateien importieren](de/08-importing-gpx.md) |
+| iPhone · iCloud | [iPhone and iCloud](en/09-iphone-and-icloud.md) | [iPhone und iCloud](de/09-iphone-and-icloud.md) |
+| Planned tours · Geplante Touren | [Planned tours](en/10-planned-tours.md) | [Geplante Touren](de/10-planned-tours.md) |
 
 What changed in each version: [CHANGELOG](../../CHANGELOG.md).
 

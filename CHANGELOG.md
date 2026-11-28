@@ -7,6 +7,35 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.7] – 2026-11-28
+
+Planned tours, part 1: a tour planned in komoot or another planner arrives as GPX and sits in its own tab. iPhone and iPad 1.7 (53), together with the Mac 1.11.
+
+### Added
+- iPhone and iPad: planned tours from GPX files, shared to Wattspur, opened with it or imported in the app. A track without times or a route becomes a tour; for a file with estimated times, as komoot's, Wattspur asks “Ride or Planned Tour?”, with the tour preselected for komoot (B-372).
+- iPhone: new tab “Tours” with search, import, filters and cards with the route in blue. A tour shows its map, elevation profile and figures; you can rename it, share the original GPX file or move it to the trash. “Navigate” is visible and comes with a later version (B-373).
+- iPad: “Planned Tours” in the sidebar, the list beside the chosen tour (B-373).
+- With iCloud the tours are the same on iPhone, iPad and Mac. The same file imported on two devices becomes one tour (B-372).
+- A library backup keeps the planned tours; a backup from before 1.7 still restores (B-386).
+
+### Changed
+- iPhone: five tabs, also in landscape: Overview, Rides, Tours, Map, More (B-373).
+- The trash holds deleted tours below the rides, for 30 days (B-373).
+- Sharing a komoot link now shows three steps to the GPX file. Wattspur loads nothing from komoot (B-372).
+
+## [1.11] – 2026-11-28
+
+Planned tours, part 1, together with iPhone and iPad 1.7.
+
+### Added
+- “Planned Tours” in the sidebar (⌘7): a table with route shape, name, distance, ascent and source, and for each tour a map with the line in blue, the elevation profile, rename, “Share GPX” and the trash with undo (B-385).
+- Import of a planned tour by dragging a GPX file in or with “Import GPX…”. For a file with estimated times Wattspur asks “Ride or Planned Tour?”. The watched folder does not ask: a komoot file and a file without times become tours, everything else a ride (B-372, B-385).
+- With iCloud the tours are the same on Mac, iPhone and iPad. A Mac or iPhone with an older version shows no tours; rides keep syncing (B-372).
+- A library backup keeps the planned tours; a backup from before 1.11 still restores (B-386).
+
+### Changed
+- A planned tour is no longer rejected as “not a ride”. The trash holds deleted tours too (B-372, B-385).
+
 ## [iOS 1.6.11] – 2026-11-26
 
 Clock and battery in landscape, and a fix for a crash at launch. iPhone and iPad 1.6.11 (52); the Mac stays 1.10.5.
