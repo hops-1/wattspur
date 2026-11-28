@@ -13,7 +13,7 @@ Stories: B-372, B-373, B-385 und B-386 (iOS 1.7 und Mac 1.11, 26. bis 28.11.2026
 - **Erst eine echte Datei ansehen.** Eine geplante Tour aus komoot hat Zeiten. Die Regel „ohne Zeiten = geplant“ hätte sie als Fahrt gespeichert (V-22).
 - **Im Zweifel nichts verschwinden lassen.** Der überwachte Ordner fragt nicht. Bei geschätzten Zeiten anderer Planer nimmt er die Fahrt: Sie steht sichtbar in der Liste und lässt sich löschen.
 - **Dieselbe Datei auf zwei Geräten** ergibt nach dem Sync zwei Einträge. `contentKey` (Zahl der Punkte, Länge, Anfang und Ende) führt sie zusammen. CloudKit kennt keine eindeutigen Felder.
-- **Ein neuer Typ braucht das Schema in Production.** TestFlight und das DMG sprechen mit Production. Ohne diesen Schritt kommen die Touren dort nicht an.
+- **Ein neuer Typ braucht das Schema in Production.** TestFlight und das DMG sprechen mit Production. Ohne diesen Schritt kommen die Touren dort nicht an. Vorher muss Development vollständig sein (`-WattspurInitCloudKitSchema YES`), sonst fehlt `plannedRouteID`: Diese Version setzt das Feld noch nie.
 - **Alte Sicherungen prüfen.** Ein Test baut eine Datenbank mit dem Modell von früher (ohne Touren) und holt sie zurück.
 
 ## Swift-Konzepte

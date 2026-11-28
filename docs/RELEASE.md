@@ -84,7 +84,7 @@ Releases entstehen nur am Mac mit `scripts/build-dmg.sh` (Schritte 1 bis 3a). De
 Nur einmal, vor 1.8.4 (Sync), und danach bei jeder Modelländerung:
 
 1. `CloudKitSchemaTests` muss grün sein (B-189).
-2. Die App mit Development-Signatur einmal mit eingeschaltetem Sync starten: SwiftData legt das Schema im Development-Container an.
+2. Einen Debug-Build mit Development-Signatur und iCloud-Entitlement einmal mit `-WattspurInitCloudKitSchema YES` starten (in Xcode unter „Arguments Passed On Launch“). Er legt alle Typen mit allen Feldern im Development-Container an, ohne die eigene Bibliothek anzufassen, und beendet sich. Ein normaler Start mit Sync reicht nicht: CloudKit legt ein Feld erst an, wenn ein Eintrag mit Wert dafür hochgeladen wird (siehe `SPIKE-CLOUDKIT.md`).
 3. In der [CloudKit Console](https://icloud.developer.apple.com) › Container `iCloud.io.github.hops-1.wattspur` › Schema „Deploy Schema Changes…“ nach Production.
 
 Danach lässt sich das Modell nur noch **erweitern** (neue Felder und Typen), nicht mehr umbauen: Felder umbenennen, löschen oder ihren Typ ändern geht nicht mehr.

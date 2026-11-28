@@ -4,7 +4,9 @@ Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem S
 
 ## 0. Vorher
 
-1. Das neue CloudKit-Schema ist **in Production** (CloudKit-Konsole, Container von Wattspur, *Deploy Schema Changes …*). Ohne diesen Schritt synchronisieren die Touren in TestFlight und im DMG nicht.
+1. Das neue CloudKit-Schema ist **in Production**. Ohne diesen Schritt synchronisieren die Touren in TestFlight und im DMG nicht. Zwei Schritte, in dieser Reihenfolge (Anleitung: `RELEASE.md`, Abschnitt 4):
+   - Schema in Development vervollständigen: einen Debug-Build der Mac-App mit iCloud-Signatur einmal mit `-WattspurInitCloudKitSchema YES` starten. Die App legt alle Typen und Felder an und beendet sich. Ein normaler Start mit Sync reicht nicht: `CD_plannedRouteID` an der Fahrt setzt 1.7 noch nie, das Feld würde fehlen.
+   - In der CloudKit-Konsole (Container von Wattspur) *Deploy Schema Changes …*. Neu sein müssen der Typ `CD_PlannedRoute` und bei `CD_Ride` das Feld `CD_plannedRouteID`.
 2. Am Mac mit der **alten** Version eine Sicherung anlegen (*Ablage › Mediathek-Backup … › Sichern …*) und aufheben.
 3. Am iPhone und iPad **1.7 (53)** aus TestFlight, am Mac **1.11**. *Mehr › Über Wattspur* und *Über Wattspur* zeigen die Nummern.
 4. Auf allen Geräten ist der iCloud-Sync an.
