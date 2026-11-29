@@ -545,6 +545,8 @@ struct ColumnResizeHandle: View {
     @Binding var width: Double
     let range: ClosedRange<Double>
     var showsDivider = false
+    /// For a column right of the handle: dragging to the left makes it wider (B-397).
+    var growsLeftwards = false
 
     @State private var startWidth: Double?
 
@@ -565,7 +567,8 @@ struct ColumnResizeHandle: View {
                         .onChanged { value in
                             let start = startWidth ?? width
                             startWidth = start
-                            width = min(range.upperBound, max(range.lowerBound, start + value.translation.width))
+                            let moved = growsLeftwards ? -value.translation.width : value.translation.width
+                            width = min(range.upperBound, max(range.lowerBound, start + moved))
                         }
                         .onEnded { _ in startWidth = nil }
                 )

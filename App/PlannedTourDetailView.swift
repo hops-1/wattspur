@@ -95,7 +95,8 @@ struct PlannedTourDetailView: View {
                 .overlay(alignment: .topLeading) {
                     if current.hasSlope {
                         slopeButton
-                            .padding(12)
+                            .padding(.horizontal, 12)
+                            .padding(.top, RideMapView.topBelowScale)
                     }
                 }
                 .overlay(alignment: .bottomLeading) {

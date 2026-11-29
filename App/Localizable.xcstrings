@@ -7897,6 +7897,16 @@
         }
       }
     },
+    "Show the map beside the charts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte neben den Diagrammen zeigen"
+          }
+        }
+      }
+    },
     "Show the map's own period instead" : {
       "localizations" : {
         "de" : {

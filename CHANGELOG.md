@@ -7,6 +7,12 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Added
+- Mac: on a wide window a button on the ride's map puts the map beside the ride, over the full height; title, figures and charts scroll in a column whose width can be dragged (B-397).
+
+### Fixed
+- Mac: the colouring buttons on the map of a ride or planned tour no longer cover the scale bar.
+
 ## [iOS 1.7.1] – 2026-11-29
 
 Slope colours for planned tours and rides, after the first test of the planned tours. iPhone and iPad 1.7.1 (54), together with the Mac 1.11.1. The library and the iCloud schema are unchanged.
