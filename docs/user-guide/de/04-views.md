@@ -80,15 +80,8 @@ Der Vergleich zeigt 2 bis 4 Fahrten nebeneinander, rechts neben der Liste. Die i
 - **Als GPX exportieren …** daneben sichert die Route als GPX-Datei (GPX 1.1) für komoot, ein Navigationsgerät oder eine andere App: Position, Höhe und Zeit jeder Sekunde, dazu Leistung und Trittfrequenz in den Erweiterungen, die Garmin und Strava verwenden. Eine zusammengefügte Fahrt behält ein Segment je Teil, damit keine gerade Linie über die Lücke entsteht. Die Beispielfahrt exportiert ihre verschobene Route.
 
 ## Geplante Touren
-Ab Mac 1.11 hat die Seitenleiste den Eintrag **Geplante Touren** (⌘7). Eine geplante Tour ist eine Strecke, die du noch fahren willst, zum Beispiel aus komoot: die Linie mit Höhen, ohne Zeiten. Sie zählt nicht als Fahrt.
+Ab Mac 1.11 hat die Seitenleiste den Eintrag **Geplante Touren** (⌘7): Strecken, die du noch fahren willst, zum Beispiel aus komoot. Alles dazu steht im Kapitel [Geplante Touren](10-planned-tours.md).
 
-![Geplante Touren mit Karte und Höhenprofil](../images/de/planned-tours.png)
-
-- **Importieren:** Zieh eine GPX-Datei in die Liste oder wähle **GPX importieren …**. Hat die Datei geschätzte Zeiten, wie bei komoot, fragt Wattspur „Fahrt oder geplante Tour?“; bei komoot ist **Geplante Tour** vorgewählt. Eine Datei ganz ohne Zeiten wird ohne Frage eine Tour. Der überwachte Ordner fragt nicht.
-- **Liste:** Name mit kleiner Routenform, Strecke, Anstieg und Quelle (komoot oder GPX).
-- **Detail:** die Karte mit der geplanten Linie in **Blau** (deine Fahrten sind magenta), Strecke, Anstieg, Abstieg und das Höhenprofil.
-- **Umbenennen, GPX teilen, Papierkorb:** mit den Knöpfen neben dem Namen oder per Rechtsklick in der Liste. **GPX teilen** gibt die Originaldatei weiter. Rückschritt legt die Tour in den Papierkorb, ⌘Z holt sie zurück.
-- Mit iCloud erscheinen die Touren auch am iPhone und iPad. Navigiert wird erst mit einer späteren Version, am iPhone.
 
 ## Auswertung
 In der Seitenleiste **Auswertung** wählen (⌘2). Links steht die Fahrtenliste, aber nur mit den Fahrten, die gerade ausgewertet werden.
