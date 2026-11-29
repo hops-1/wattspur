@@ -43,7 +43,7 @@ The tab **Tours** is between **Rides** and **Map**.
 The sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour on the right, as on the iPhone. A narrow window shows the list first. You navigate on the iPhone, with a later version.
 
 ## Slope and position
-These come with the version after Mac 1.11 and iPhone/iPad 1.7, as do the switch to the tab **Tours** and the map styles on the Mac.
+From Mac 1.11.1 and iPhone/iPad 1.7.1, as are the switch to the tab **Tours** after an import and the map styles on the Mac.
 
 **Colours by slope:** line and elevation profile show how steep it is. The legend names the steps in percent:
 

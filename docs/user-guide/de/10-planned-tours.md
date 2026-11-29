@@ -43,7 +43,7 @@ Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 In der Seitenleiste steht **Geplante Touren** nach **Fahrten**: links die Touren, rechts die gewählte Tour, wie am iPhone. In einem schmalen Fenster steht erst die Liste. Navigiert wird am iPhone, mit einer späteren Version.
 
 ## Steigung und Position
-Diese Funktionen kommen mit der Version nach Mac 1.11 und iPhone/iPad 1.7, auch der Wechsel zum Tab **Touren** und die Kartenstile am Mac.
+Ab Mac 1.11.1 und iPhone/iPad 1.7.1, wie auch der Wechsel zum Tab **Touren** nach einem Import und die Kartenstile am Mac.
 
 **Farben nach Steigung:** Linie und Höhenprofil zeigen, wie steil es ist. Die Legende nennt die Stufen in Prozent:
 
