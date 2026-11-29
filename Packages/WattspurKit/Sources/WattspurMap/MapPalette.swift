@@ -55,6 +55,11 @@ public enum MapPalette {
         }
     }
 
+    /// A planned tour by slope (B-394), with the colours of the elevation profile.
+    public static func slope(_ band: RouteSlope.Band) -> Pair {
+        Pair(light: band.rgb(dark: false), dark: band.rgb(dark: true))
+    }
+
     /// A step of the route by height (B-063): blue low to red high, the same in both appearances.
     public static func elevation(_ level: Int) -> UInt32 {
         RouteElevation.palette[min(max(level, 0), RouteElevation.palette.count - 1)]

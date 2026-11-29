@@ -20,12 +20,16 @@ struct PhoneMapView: View {
     var accent: Color?
     /// Points at the bottom the track keeps clear of, e.g. for the elevation profile over the map (B-373).
     var bottomInset: CGFloat = 0
+    /// The marker as a white dot with a dark ring, for a line in many colours (B-392).
+    var neutralMarker = false
+    /// A tap on the map: where it was, and how many metres around it still count as the spot (B-392).
+    var onTap: ((CLLocationCoordinate2D, Double) -> Void)?
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         PhoneMapRepresentable(mapType: mapType, segments: segments, colouring: colouring, marker: marker,
                               interactive: interactive, area: area, dark: colorScheme == .dark, accent: accent,
-                              bottomInset: bottomInset)
+                              bottomInset: bottomInset, neutralMarker: neutralMarker, onTap: onTap)
             .overlay(alignment: .bottomTrailing) {
                 if let source = mapType.tileSource {
                     TileAttribution(source: source, interactive: interactive)
@@ -56,6 +60,8 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
     let dark: Bool
     let accent: Color?
     let bottomInset: CGFloat
+    let neutralMarker: Bool
+    let onTap: ((CLLocationCoordinate2D, Double) -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -68,6 +74,13 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
         map.isRotateEnabled = false
         map.showsCompass = false
         map.showsScale = false
+        if onTap != nil {
+            let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))
+            // The map keeps its own gestures.
+            tap.cancelsTouchesInView = false
+            tap.delegate = context.coordinator
+            map.addGestureRecognizer(tap)
+        }
         return map
     }
 
@@ -90,12 +103,16 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
         // Room below the track for the credit of an OpenStreetMap style.
         map.bottomRoom = (mapType.tileSource == nil ? 0 : (interactive ? 36 : 22)) + bottomInset
         map.area = area
+        coordinator.onTap = onTap
+        coordinator.neutralMarker = neutralMarker
         coordinator.show(marker, on: map, dark: dark)
     }
 
-    final class Coordinator: NSObject, MKMapViewDelegate {
+    final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var mapType: RideMapType?
         var drawingKey: String?
+        var onTap: ((CLLocationCoordinate2D, Double) -> Void)?
+        var neutralMarker = false
         private var markerAnnotation: CursorAnnotation?
         private var markerDark: Bool?
 
@@ -117,6 +134,19 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
             }
         }
 
+        /// A finger is about 30 points wide; so far around the tap a line still counts.
+        @objc func tapped(_ gesture: UITapGestureRecognizer) {
+            guard let map = gesture.view as? MKMapView else { return }
+            let point = gesture.location(in: map)
+            let here = map.convert(point, toCoordinateFrom: map)
+            let beside = map.convert(CGPoint(x: point.x + 30, y: point.y), toCoordinateFrom: map)
+            let metres = MKMapPoint(here).distance(to: MKMapPoint(beside))
+            onTap?(here, metres)
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
             MapRenderers.renderer(for: overlay)
         }
@@ -126,7 +156,9 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
             let view = MKAnnotationView(annotation: annotation, reuseIdentifier: nil)
             let color = UIColor(Color.track).resolvedColor(with: UITraitCollection(userInterfaceStyle: markerDark == true ? .dark : .light))
             let scale = mapView.traitCollection.displayScale
-            view.image = RouteMarkerImage.marker(color: color.cgColor, scale: scale)
+            let image = neutralMarker ? RouteMarkerImage.cursor(scale: scale)
+                : RouteMarkerImage.marker(color: color.cgColor, scale: scale)
+            view.image = image
                 .map { UIImage(cgImage: $0, scale: scale, orientation: .up) }
             view.displayPriority = .required
             view.zPriority = .max

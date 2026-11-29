@@ -89,6 +89,18 @@ struct WattspurMapTests {
         #expect(RouteColouring.plain.pieces(dark: false, colors: colors).isEmpty)
     }
 
+    @Test("A tour by slope has the palette's colour per step and grey without height (B-394)")
+    func slopePieces() {
+        #expect(Set(RouteSlope.Band.allCases.map { MapPalette.slope($0).light }).count == RouteSlope.Band.allCases.count)
+        let slope = [RouteSlope.Stretch(band: .severe, latitude: [50, 50.1], longitude: [8, 8.1]),
+                     RouteSlope.Stretch(band: nil, latitude: [50.1, 50.2], longitude: [8.1, 8.2])]
+        let pieces = RouteColouring.slope(slope).pieces(dark: true, colors: colors)
+        #expect(pieces.count == 2)
+        #expect(hex(pieces[0].color) == MapPalette.slope(.severe).dark)
+        #expect(pieces[1].color == colors.noHeight)
+        #expect(RouteColouring.slope(slope).key != RouteColouring.plain.key)
+    }
+
     @Test("A tick lies across the direction of travel")
     func tickAcross() {
         let north = JoinTick(coordinate: CLLocationCoordinate2D(latitude: 50, longitude: 8), heading: 0).across

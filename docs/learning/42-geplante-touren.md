@@ -22,6 +22,14 @@ Stories: B-372, B-373, B-385 und B-386 (iOS 1.7 und Mac 1.11, 26. bis 28.11.2026
 - **Generische Ansicht:** `TourChoiceSheet<Preview: View>` lässt jede App ihre eigene Karte hineingeben. So braucht der Ordner `Shared/` kein MapKit.
 - **`@Attribute(.externalStorage)`:** große Daten darf SwiftData neben der Datenbank ablegen, sie werden erst beim Zugriff geladen.
 
+## Nachtrag: Steigung und gekoppelte Stelle (B-392 bis B-395)
+Gewünscht von Nils nach dem ersten Test am 29.11.2026.
+
+- **Eine Rechnung, drei Ansichten.** `PlannedTourTrack` im Kern kennt zu jedem Meter der Tour Position, Höhe und Steigung. Karte, Profil und die Zeile mit den Werten fragen alle dort.
+- **Wiederverwenden:** Die Steigung kommt aus `RideTrack` (100 m Strecke), die Tour-Karte am Mac ist die Karte der Fahrten. `MapCursor` ist ein Protokoll: Die Karte muss nicht wissen, ob die Stelle zu einer Fahrt oder einer Tour gehört.
+- **Glätten braucht Ränder.** Ein Median über fünf Höhen mit einseitigem Fenster am Anfang hätte einen Anstieg dort flach gemacht. Das Fenster schrumpft darum auf beiden Seiten gleich. Ein Test mit gleichmäßigem Anstieg hat das gefunden.
+- **Farben an einer Stelle:** Sie stehen im Kern (`RouteSlope`), weil die Karte (`WattspurMap`) und das Profil (`Shared/TourProfile.swift`) dieselben brauchen und `Shared/` kein MapKit kennt.
+
 ## Selbst nachprüfen
 1. `swift test --no-parallel --filter Planned` im Paket `WattspurKit`: 35 Tests grün.
 2. Die Mac-App mit `-WattspurDemoTours YES` oder die iPhone-App im Simulator mit `-WattspurDemoTours 5` starten: Es erscheinen erfundene Touren.

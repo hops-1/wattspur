@@ -14,18 +14,17 @@ extension PlannedRoute {
 /// Planned tours on the iPhone and iPad (B-373): what the detail loads and what the rider changes.
 /// The list itself comes with `LibraryReading`. Writes go through `RideLibrary`, as on the Mac.
 extension PhoneDatabase {
-    /// The whole line and its elevation profile, for the detail; read once when it opens.
+    /// The whole line, for the detail; read once when it opens. The app makes the profile from it
+    /// (`PlannedTourTrack`).
     public struct PlannedTourDetail: Sendable, Equatable {
         public var points: [PlannedTour.Point]
-        public var profile: [PlannedTour.ProfilePoint]
         public var altitudes: ClosedRange<Double>?
     }
 
     public func plannedTourDetail(id: UUID) -> PlannedTourDetail? {
         guard let route = library.plannedRoute(withID: id) else { return nil }
         let points = route.points
-        return PlannedTourDetail(points: points, profile: PlannedTour.profile(of: points),
-                                 altitudes: PlannedTour.altitudeRange(of: points))
+        return PlannedTourDetail(points: points, altitudes: PlannedTour.altitudeRange(of: points))
     }
 
     /// A blank name keeps the old one. Returns whether the name changed.

@@ -1,11 +1,14 @@
-import Charts
 import MapKit
 import SwiftData
 import SwiftUI
 import WattspurKit
+import WattspurMap
 
-/// One planned tour (B-385, design B-371 “Mac”): the map with the blue line on top, below it the
-/// name with the figures, the elevation profile and the actions rename, share GPX and trash.
+/// One planned tour (B-385, design B-371 “Mac”): the map with the line on top, below it the name
+/// with the figures, the elevation profile and the actions rename, share GPX and trash.
+///
+/// Line and profile are coloured by slope (B-394) or blue; the pointer on one shows the spot on
+/// the other, and a click holds it (B-392). The map has the styles of the ride maps (B-393).
 struct PlannedTourDetailView: View {
     let route: PlannedRoute
 
@@ -16,20 +19,35 @@ struct PlannedTourDetailView: View {
 
     /// Read once per tour in `.task`, not in `body` (rule 16).
     @State private var loaded: Loaded?
+    /// The spot shared by the profile and the map.
+    @State private var cursor = TourCursor()
     @State private var renaming = false
     @State private var newName = ""
+    /// Apple's map or an OpenStreetMap style, the same choice as for rides.
+    @AppStorage(SettingsKey.mapType) private var mapType: RideMapType = .standard
+    @AppStorage(SettingsKey.tourColourBySlope) private var colourBySlope = true
 
-    private struct Loaded {
+    private struct Loaded: Sendable {
         let id: UUID
         let coordinates: [CLLocationCoordinate2D]
-        let profile: [ProfilePoint]
+        let track: PlannedTourTrack
+        let stretches: [RouteSlope.Stretch]
+        let pieces: [PlannedTourTrack.ProfilePiece]
+        let hasSlope: Bool
+
+        nonisolated init(id: UUID, points: [PlannedTour.Point]) {
+            self.id = id
+            coordinates = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+            track = PlannedTourTrack(points: points)
+            stretches = track.stretches
+            pieces = track.profilePieces()
+            hasSlope = stretches.contains { $0.band != nil }
+        }
     }
 
-    struct ProfilePoint: Identifiable {
-        let id: Int
-        let km: Double
-        let altitude: Double
-    }
+    /// The loaded values, once they belong to the tour shown.
+    private var current: Loaded? { loaded?.id == route.id ? loaded : nil }
+    private var coloured: Bool { colourBySlope && current?.hasSlope == true }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,7 +56,16 @@ struct PlannedTourDetailView: View {
                 .frame(minHeight: 260, maxHeight: .infinity)
             info
         }
-        .task(id: route.id) { load() }
+        // Esc lets go of a held spot, and only then; without one it is left to the rest of the window.
+        .background {
+            Button("Release position") { cursor.release() }
+                .keyboardShortcut(.cancelAction)
+                .disabled(!cursor.isHeld)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+        // Off the main thread, so a long tour does not stall the arrow keys in the table.
+        .task(id: route.id) { await load() }
         .alert("Rename Tour", isPresented: $renaming) {
             TextField("Name", text: $newName)
             Button("Rename") { library.rename(route, to: newName) }
@@ -50,26 +77,58 @@ struct PlannedTourDetailView: View {
 
     @ViewBuilder
     private var map: some View {
-        if let loaded, loaded.id == route.id, let start = loaded.coordinates.first {
-            Map(initialPosition: .automatic) {
-                MapPolyline(coordinates: loaded.coordinates)
-                    .stroke(PlannedTourColor.line(scheme), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                Annotation(String(localized: "Start"), coordinate: start, anchor: .center) {
-                    Circle()
-                        .fill(Color(red: 0x2E / 255, green: 0x9E / 255, blue: 0x4F / 255))
-                        .stroke(.white, lineWidth: 2)
-                        .frame(width: 12, height: 12)
+        if let current, !current.coordinates.isEmpty {
+            RideMapRepresentable(coordinates: current.coordinates, newStretches: [],
+                                 colouring: coloured ? .slope(current.stretches) : .plain,
+                                 curvyRoads: nil, ticks: [], mapType: mapType,
+                                 isLoop: RideMarker.isLoop(current.coordinates), dark: scheme == .dark,
+                                 cursor: cursor, accent: PlannedTourColor.line(scheme))
+                // A new tour starts with its whole line in view.
+                .id(current.id)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Map of the planned tour"))
+                .mapCredits(for: mapType, curvyRoads: false)
+                .overlay(alignment: .topTrailing) {
+                    MapCustomizeButton(mapType: $mapType, showsLayers: false)
+                        .padding(12)
                 }
-                .annotationTitles(.hidden)
-            }
-            .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-            .mapControls { MapZoomStepper(); MapCompass(); MapScaleView() }
-            // A new tour starts with its whole line in view.
-            .id(route.id)
-            .accessibilityLabel(Text("Map of the planned tour"))
+                .overlay(alignment: .topLeading) {
+                    if current.hasSlope {
+                        slopeButton
+                            .padding(12)
+                    }
+                }
+                .overlay(alignment: .bottomLeading) {
+                    if coloured {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Slope").font(.caption.weight(.bold))
+                            SlopeLegend()
+                        }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 10)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                        .padding(.leading, 12)
+                        .padding(.bottom, 40)
+                    }
+                }
         } else {
             Rectangle().fill(.quaternary)
         }
+    }
+
+    private var slopeButton: some View {
+        Button {
+            colourBySlope.toggle()
+        } label: {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(colourBySlope ? Color.accentColor : nil)
+        .help(Text("Color the route by slope"))
+        .accessibilityLabel(Text("Color the route by slope"))
+        .accessibilityValue(Text(colourBySlope ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
     }
 
     // MARK: - Name, figures, profile, actions
@@ -125,33 +184,38 @@ struct PlannedTourDetailView: View {
 
     @ViewBuilder
     private var profile: some View {
-        let points = loaded?.id == route.id ? loaded?.profile ?? [] : []
-        let line = PlannedTourColor.line(scheme)
         Group {
-            if points.count >= 2 {
-                Chart(points) { point in
-                    AreaMark(x: .value("Distance", point.km), yStart: .value("Elevation", lowest(points)), yEnd: .value("Elevation", point.altitude))
-                        .foregroundStyle(line.opacity(scheme == .dark ? 0.25 : 0.15))
-                    LineMark(x: .value("Distance", point.km), y: .value("Elevation", point.altitude))
-                        .foregroundStyle(line)
-                        .lineStyle(StrokeStyle(lineWidth: 2))
+            if let current, !current.pieces.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    spotLine
+                    TourElevationChart(pieces: current.pieces, length: current.track.length,
+                                       coloursBySlope: coloured, line: PlannedTourColor.line(scheme),
+                                       spot: cursor.current, dashed: !cursor.isHeld)
+                        .chartOverlay { proxy in
+                            GeometryReader { geometry in
+                                let plot = proxy.plotFrame.map { geometry[$0] } ?? .zero
+                                Rectangle()
+                                    .fill(.clear)
+                                    .contentShape(Rectangle())
+                                    .onContinuousHover { phase in
+                                        switch phase {
+                                        case .active(let location):
+                                            if let km: Double = proxy.value(atX: location.x - plot.minX) {
+                                                cursor.hover(atKm: km)
+                                            }
+                                        case .ended:
+                                            cursor.endHover()
+                                        }
+                                    }
+                                    .onTapGesture { cursor.toggleHold() }
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .frame(height: 120)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("Elevation profile"))
+                        .accessibilityValue(Text(verbatim: cursor.current.map(TourSpotText.line) ?? ""))
                 }
-                .chartYScale(domain: lowest(points)...max(highest(points), lowest(points) + 20))
-                .chartXScale(domain: 0...max(points.last?.km ?? 1, 0.1))
-                .chartXAxis {
-                    AxisMarks { value in
-                        AxisGridLine()
-                        AxisValueLabel { if let km = value.as(Double.self) { Text(verbatim: "\(km.formatted()) km") } }
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { value in
-                        AxisGridLine()
-                        AxisValueLabel { if let m = value.as(Double.self) { Text(verbatim: "\(Int(m)) m") } }
-                    }
-                }
-                .frame(height: 110)
-                .accessibilityLabel(Text("Elevation profile"))
             } else {
                 Text("This tour has no elevation data.")
                     .font(.callout)
@@ -163,39 +227,34 @@ struct PlannedTourDetailView: View {
         .background(.quinary, in: RoundedRectangle(cornerRadius: 8))
     }
 
-    private func lowest(_ points: [ProfilePoint]) -> Double {
-        ((points.map(\.altitude).min() ?? 0) / 10).rounded(.down) * 10
-    }
-
-    private func highest(_ points: [ProfilePoint]) -> Double {
-        ((points.map(\.altitude).max() ?? 0) / 10).rounded(.up) * 10
+    /// Above the profile: distance, elevation and slope at the spot, else how to get there.
+    private var spotLine: some View {
+        HStack(spacing: 8) {
+            if let spot = cursor.current {
+                Text(verbatim: TourSpotText.line(spot))
+                    .monospacedDigit()
+                if cursor.isHeld {
+                    Image(systemName: "pin.fill")
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(Text("Position held"))
+                }
+            } else {
+                Text("Point at the profile or the route; a click holds the spot.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.callout)
+        .lineLimit(1)
     }
 
     // MARK: - Loading
 
-    private func load() {
+    private func load() async {
+        let id = route.id
         let points = route.points
-        loaded = Loaded(id: route.id,
-                        coordinates: points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
-                        profile: Self.profile(of: points))
-    }
-
-    /// Height over distance, at most about 400 points for the chart.
-    static func profile(of points: [PlannedTour.Point]) -> [ProfilePoint] {
-        var result: [ProfilePoint] = []
-        var metres = 0.0
-        let step = max(1, points.count / 400)
-        for (index, point) in points.enumerated() {
-            if index > 0 { metres += distance(points[index - 1], point) }
-            guard index % step == 0 || index == points.count - 1, let altitude = point.altitude else { continue }
-            result.append(ProfilePoint(id: index, km: metres / 1000, altitude: altitude))
-        }
-        return result
-    }
-
-    /// Great-circle distance in metres.
-    private static func distance(_ a: PlannedTour.Point, _ b: PlannedTour.Point) -> Double {
-        CLLocation(latitude: a.latitude, longitude: a.longitude)
-            .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
+        let values = await Task.detached(priority: .userInitiated) { Loaded(id: id, points: points) }.value
+        guard !Task.isCancelled else { return }
+        cursor.reset(track: values.track)
+        loaded = values
     }
 }

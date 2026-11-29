@@ -938,6 +938,36 @@
         }
       }
     },
+    "Color the route by slope" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route nach Steigung färben"
+          }
+        }
+      }
+    },
+    "Colored by slope: blue downhill, green flat, then yellow, orange and red to purple from 15 percent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Steigung gefärbt: blau bergab, grün flach, dann gelb, orange und rot bis lila ab 15 Prozent"
+          }
+        }
+      }
+    },
+    "Elevation profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhenprofil"
+          }
+        }
+      }
+    },
     "End and save the ride?" : {
       "comment" : "CarPlay (B-327)",
       "localizations" : {
@@ -945,6 +975,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fahrt beenden und sichern?"
+          }
+        }
+      }
+    },
+    "Segment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschnitt"
           }
         }
       }

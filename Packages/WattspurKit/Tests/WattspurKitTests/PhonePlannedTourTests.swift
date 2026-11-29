@@ -80,12 +80,11 @@ struct PhonePlannedTourTests {
         #expect(database.library.plannedRoute(withID: id) == nil)
     }
 
-    @Test("The detail has the whole line and the profile; sharing gives the original file under the new name")
+    @Test("The detail has the whole line and its altitudes; sharing gives the original file under the new name")
     func detailAndShare() throws {
         let id = try importTour("Zum Stausee", at: .now)
         let detail = try #require(database.plannedTourDetail(id: id))
         #expect(detail.points.count == 200)
-        #expect(detail.profile.count == 200)
         #expect(detail.altitudes == 300...399)
         database.renamePlannedTour(id: id, to: "Seerunde: lang")
         let shared = try #require(database.plannedTourGPX(id: id))

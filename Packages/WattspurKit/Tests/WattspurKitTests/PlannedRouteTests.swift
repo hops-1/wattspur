@@ -311,6 +311,33 @@ final class PlannedRouteTests {
         let summary = flow.takeSummary()
         #expect(summary.plannedTours == 1)
         #expect(summary.duplicates == 1)
+        #expect(summary.plannedTourDuplicates == 1)
+        #expect(summary.leadsToTours)
+    }
+
+    @Test("An import of tours alone leads to the tours, also a tour that was there; with a ride it does not (B-395)")
+    func leadsToTours() {
+        var summary = ImportFlow.Summary()
+        #expect(!summary.leadsToTours)
+        summary.plannedTours = 1
+        #expect(summary.leadsToTours)
+        summary.newRides = 1
+        #expect(!summary.leadsToTours)
+        summary.newRides = 0
+        summary.completed = 1
+        #expect(!summary.leadsToTours)
+        // Only a tour that was there already.
+        summary = ImportFlow.Summary()
+        summary.duplicates = 1
+        summary.plannedTourDuplicates = 1
+        #expect(summary.leadsToTours)
+        // A ride that was there too.
+        summary.duplicates = 2
+        #expect(!summary.leadsToTours)
+        // Nothing but a file that could not be read.
+        summary = ImportFlow.Summary()
+        summary.failedFileNames = ["Kaputt.gpx"]
+        #expect(!summary.leadsToTours)
     }
 
     // MARK: - Watched folder

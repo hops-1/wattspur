@@ -1,4 +1,5 @@
 import AppKit
+import CoreLocation
 import Observation
 import SwiftUI
 import WattspurKit
@@ -13,11 +14,25 @@ extension RideTrack {
     }
 }
 
+/// What a map needs from the spot it shares with a chart: of a ride (`RideCursor`, B-062) or of a
+/// planned tour (`TourCursor`, B-392).
+@MainActor
+protocol MapCursor: AnyObject {
+    /// Where the dot lies on the map; `nil` without a spot.
+    var mapCoordinate: CLLocationCoordinate2D? { get }
+    /// A click would hold the spot or let go of it.
+    var canToggleHold: Bool { get }
+    /// The pointer is over the map at a position, `metres` being how close it has to be to the line.
+    func hover(latitude: Double, longitude: Double, within metres: Double)
+    func endHover()
+    func toggleHold()
+}
+
 /// The spot on the ride that the four charts and the map show together (B-062, TOUR-06):
 /// hovering a chart or the route sets it, a click holds it, another click or Esc lets go.
 @MainActor
 @Observable
-final class RideCursor {
+final class RideCursor: MapCursor {
     typealias Fix = RideTrack.Fix
 
     private(set) var track = RideTrack(samples: [])
@@ -27,6 +42,13 @@ final class RideCursor {
     /// What charts and map show: the held spot, else the one under the mouse.
     var current: Fix? { held ?? hover }
     var isHeld: Bool { held != nil }
+
+    var mapCoordinate: CLLocationCoordinate2D? {
+        guard let latitude = current?.latitude, let longitude = current?.longitude else { return nil }
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+
+    var canToggleHold: Bool { isHeld || hover != nil }
 
     /// A new ride: forget the old spot.
     func reset(track: RideTrack) {

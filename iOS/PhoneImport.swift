@@ -32,6 +32,8 @@ final class PhoneImport {
     var summary: ImportFlow.Summary?
     /// Shows the file picker (B-300), from “Rides” and “More › iCloud & Library”.
     var choosingFiles = false
+    /// Counts the imports that were about planned tours only; the app then shows “Tours” (B-395).
+    private(set) var tourImports = 0
     /// Copies of the files, kept while the flow may still need them.
     private var copies: [URL] = []
     /// Files of the folder “Import” by their copy; they move once the copy is read.
@@ -137,6 +139,7 @@ final class PhoneImport {
         summary.failedFileNames = unreadable + summary.failedFileNames
         unreadable = []
         if !summary.isEmpty { self.summary = summary }
+        if summary.leadsToTours { tourImports += 1 }
         // Each copy has a folder of its own (`copyIn`); it goes with the copy (S-43).
         for copy in copies { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
         copies = []
