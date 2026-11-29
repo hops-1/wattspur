@@ -7,7 +7,7 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
-## [iOS 1.7] – 2026-11-28
+## [iOS 1.7] – 2026-11-29
 
 Planned tours, part 1: a tour planned in komoot or another planner arrives as GPX and sits in its own tab. iPhone and iPad 1.7 (53), together with the Mac 1.11.
 
@@ -23,7 +23,7 @@ Planned tours, part 1: a tour planned in komoot or another planner arrives as GP
 - The trash holds deleted tours below the rides, for 30 days (B-373).
 - Sharing a komoot link now shows three steps to the GPX file. Wattspur loads nothing from komoot (B-372).
 
-## [1.11] – 2026-11-28
+## [1.11] – 2026-11-29
 
 Planned tours, part 1, together with iPhone and iPad 1.7.
 
