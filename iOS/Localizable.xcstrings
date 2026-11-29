@@ -989,6 +989,16 @@
         }
       }
     },
+    "Slope" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steigung"
+          }
+        }
+      }
+    },
     "Waiting for the vehicle to move" : {
       "comment" : "CarPlay (B-327)",
       "localizations" : {

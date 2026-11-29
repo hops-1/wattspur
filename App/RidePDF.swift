@@ -19,6 +19,9 @@ struct RideReport {
     var calories: CalorieModel = .fromWork
     /// The route by height, when the ride detail shows it (B-063).
     var elevation: RouteElevation.Result?
+    /// The route and the elevation chart by slope, when the ride detail shows them (B-396).
+    var slope: [RouteSlope.Stretch] = []
+    var slopePieces: [RideSlope.Piece] = []
 
     var fileName: String { PDFFile.name(ride.name) }
 
@@ -26,12 +29,16 @@ struct RideReport {
         let line = PDFExport.MapLine(
             coordinates: route.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
             color: NSColor.controlAccentColor, showsEndpoints: true, joinTicks: JoinTick.ticks(of: joins))
-        // The route by height lies on the plain route, so start, finish and joins stay.
+        // The route by height or slope lies on the plain route, so start, finish and joins stay.
         let heights = (elevation?.stretches ?? []).map { stretch in
             PDFExport.MapLine(coordinates: zip(stretch.latitude, stretch.longitude).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) },
                               color: stretch.band.map { NSColor(Color.elevation($0)) } ?? .systemGray)
         }
-        let map = await PDFExport.mapImage([line] + heights, mapType: mapType, size: CGSize(width: PDFExport.contentWidth, height: 380))
+        let slopes = slope.map { stretch in
+            PDFExport.MapLine(coordinates: zip(stretch.latitude, stretch.longitude).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) },
+                              color: stretch.band.map { NSColor(Color.routeSlope($0, dark: false)) } ?? .systemGray)
+        }
+        let map = await PDFExport.mapImage([line] + heights + slopes, mapType: mapType, size: CGSize(width: PDFExport.contentWidth, height: 380))
         let firstPage = VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(ride.name).font(.largeTitle.bold())
@@ -63,6 +70,7 @@ struct RideReport {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay(alignment: .bottomLeading) {
                         if let elevation { ElevationLegend(scale: elevation.scale).padding(12) }
+                        if !slope.isEmpty { SlopeMapLegend().padding(12) }
                     }
             }
             KeyFiguresGrid(ride: ride, calories: calories)
@@ -72,7 +80,7 @@ struct RideReport {
                 .background(Color.gray.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
         }
         let charts = VStack(alignment: .leading, spacing: 16) {
-            RideChartsView(ride: ride, points: points, axis: axis, joins: joins)
+            RideChartsView(ride: ride, points: points, axis: axis, joins: joins, slopePieces: slopePieces)
             PDFExport.createdNote
         }
         return PDFExport.document([AnyView(firstPage), AnyView(charts)])

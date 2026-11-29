@@ -100,15 +100,9 @@ struct PlannedTourDetailView: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     if coloured {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Slope").font(.caption.weight(.bold))
-                            SlopeLegend()
-                        }
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 10)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-                        .padding(.leading, 12)
-                        .padding(.bottom, 40)
+                        SlopeMapLegend()
+                            .padding(.leading, 12)
+                            .padding(.bottom, 40)
                     }
                 }
         } else {

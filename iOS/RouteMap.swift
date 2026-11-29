@@ -16,10 +16,14 @@ struct RouteMap: View {
     var surfaceStretches: [RideMotion.SurfaceStretch] = []
     /// What `leanStretches` stand for: lean angle, or a car's lateral acceleration (B-287).
     var side: SideMeasure = .leanAngle
+    /// The track by slope (B-396) from the ride's time series; without it from the route.
+    var slopeStretches: [RouteSlope.Stretch] = []
     /// Which colouring the detail map shows, remembered.
     @AppStorage(PhoneSettingsKey.trackColouring) private var colouring: TrackColouring = .lean
     /// The track by height (B-283), worked out from the route once per route; every ride with heights has it.
     @State private var elevation: RouteElevation.Result?
+    /// The track by slope worked out from the route, once per route.
+    @State private var routeSlope: [RouteSlope.Stretch] = []
     /// Apple's map or an OpenStreetMap style (B-226), the same for every map; remembered.
     @AppStorage(PhoneSettingsKey.mapType) private var mapType: RideMapType = .standard
     /// The legend shows only its colours; tapped on the detail's map, remembered.
@@ -29,14 +33,17 @@ struct RouteMap: View {
     private var available: [TrackColouring] {
         (leanStretches.isEmpty ? [] : [.lean]) + (surfaceStretches.isEmpty ? [] : [.surface])
             + (elevation == nil ? [] : [.elevation])
+            + (slope.contains { $0.band != nil } ? [.slope] : [])
     }
 
-    /// The colouring shown: the chosen one if the ride has it, else lean angle or surface. The height
-    /// only when chosen, so a ride without motion keeps its plain line unless asked (B-283).
+    private var slope: [RouteSlope.Stretch] { slopeStretches.isEmpty ? routeSlope : slopeStretches }
+
+    /// The colouring shown: the chosen one if the ride has it, else lean angle or surface. Height and
+    /// slope only when chosen, so a ride without motion keeps its plain line unless asked (B-283).
     private var shown: TrackColouring? {
         if colouring == .plain { return nil }
         if available.contains(colouring) { return colouring }
-        return available.first { $0 != .elevation }
+        return available.first { $0 != .elevation && $0 != .slope }
     }
 
     /// The colouring for the map's overlay.
@@ -45,6 +52,7 @@ struct RouteMap: View {
         case .lean: .lean(leanStretches)
         case .surface: .surface(surfaceStretches)
         case .elevation: .elevation(elevation?.stretches ?? [])
+        case .slope: .slope(slope)
         case nil, .plain?: .plain
         }
     }
@@ -88,6 +96,8 @@ struct RouteMap: View {
         }
         .task(id: route.identity) {
             elevation = RouteElevation.stretches(route)
+            let steepness = RideSlope(route: route)
+            routeSlope = steepness.hasSlope ? steepness.stretches : []
         }
         .accessibilityHidden(!interactive)
     }
@@ -99,6 +109,7 @@ struct RouteMap: View {
         case .lean: LeanLegend(style: style, side: side)
         case .surface: SurfaceLegend(style: style)
         case .elevation: elevation.map { ElevationLegend(scale: $0.scale, style: style) }
+        case .slope: RideSlopeLegend(style: style)
         case nil, .plain?: EmptyView()
         }
     }
@@ -202,7 +213,7 @@ struct TrackColouringMenu: View {
 
 /// What the detail map colours the track by (B-248, B-283). Stored: only add cases.
 enum TrackColouring: String {
-    case lean, surface, elevation
+    case lean, surface, elevation, slope
     /// One colour, without a colouring.
     case plain
 
@@ -211,6 +222,7 @@ enum TrackColouring: String {
         case .lean: "Lean Angle"
         case .surface: "Surface"
         case .elevation: "Route Elevation"
+        case .slope: "Slope"
         case .plain: "Plain"
         }
     }
@@ -225,6 +237,7 @@ enum TrackColouring: String {
         case .lean: "angle"
         case .surface: "road.lanes"
         case .elevation: "mountain.2"
+        case .slope: "chart.line.uptrend.xyaxis"
         case .plain: "scribble"
         }
     }
@@ -268,6 +281,17 @@ struct ElevationLegend: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Track coloured by elevation, from blue at \(RideFormat.altitude(scale.lowest)) to red at \(RideFormat.altitude(scale.highest))"))
+    }
+}
+
+/// What the colours of the track by slope mean (B-396): the six steps, as for a planned tour.
+private struct RideSlopeLegend: View {
+    var style = LegendStyle.full
+
+    var body: some View {
+        LegendFrame(title: "Slope", style: style) {
+            SlopeLegend(labels: style != .folded)
+        }
     }
 }
 
@@ -351,6 +375,7 @@ struct RideMap: View {
     var leanStretches: [RideMotion.LeanStretch] = []
     var surfaceStretches: [RideMotion.SurfaceStretch] = []
     var side: SideMeasure = .leanAngle
+    var slopeStretches: [RouteSlope.Stretch] = []
     @State private var loaded: RideExchange.Route?
     @State private var finished = false
 
@@ -358,7 +383,7 @@ struct RideMap: View {
         Group {
             if let shown = route ?? loaded, shown.pointCount > 0 {
                 RouteMap(route: shown, interactive: interactive, marker: marker, leanStretches: leanStretches,
-                         surfaceStretches: surfaceStretches, side: side)
+                         surfaceStretches: surfaceStretches, side: side, slopeStretches: slopeStretches)
                     // A fresh map for each route: `Map(initialPosition:)` frames the track only once,
                     // so the tile "Last Ride" kept the view of the ride before (B-275), and of the
                     // recording after the Mac brought its Bosch file (B-279).

@@ -14,6 +14,9 @@ struct RideChartCarousel: View {
     @Binding var spot: RideTrack.Fix?
     /// Lean angle, or a car's lateral acceleration (B-287).
     var side: SideMeasure = .leanAngle
+    /// The slope of the ride and the elevation chart's pieces by it (B-396).
+    var slope: RideSlope?
+    var slopePieces: [RideSlope.Piece] = []
     /// Lower in landscape, where the screen is short (B-243).
     var height: CGFloat = 290
     @State private var page: ChartMeasure?
@@ -32,7 +35,8 @@ struct RideChartCarousel: View {
     private var column: some View {
         VStack(spacing: 12) {
             ForEach(measures) { measure in
-                ChartPage(measure: measure, ride: ride, points: points, track: track, spot: $spot, side: side)
+                ChartPage(measure: measure, ride: ride, points: points, track: track, spot: $spot, side: side,
+                          slope: slope, slopePieces: slopePieces)
                     .padding()
                     .frame(height: height)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
@@ -43,7 +47,8 @@ struct RideChartCarousel: View {
     private var carousel: some View {
         TabView(selection: $page) {
             ForEach(measures) { measure in
-                ChartPage(measure: measure, ride: ride, points: points, track: track, spot: $spot, side: side)
+                ChartPage(measure: measure, ride: ride, points: points, track: track, spot: $spot, side: side,
+                          slope: slope, slopePieces: slopePieces)
                     .padding(.horizontal)
                     .padding(.top)
                     .padding(.bottom, 36)
@@ -68,7 +73,16 @@ private struct ChartPage: View {
     var track: RideTrack
     @Binding var spot: RideTrack.Fix?
     var side: SideMeasure
+    var slope: RideSlope?
+    var slopePieces: [RideSlope.Piece]
     @State private var selectedKm: Double?
+    /// The elevation page follows the map: coloured by slope when the track is (B-396).
+    @AppStorage(PhoneSettingsKey.trackColouring) private var colouring: TrackColouring = .lean
+    @Environment(\.colorScheme) private var scheme
+
+    private var bySlope: Bool { measure == .altitude && colouring == .slope && !slopePieces.isEmpty }
+    /// The rule at the spot: the page's colour, or the label colour on a chart by slope.
+    private var markColor: Color { bySlope ? Color.primary : color }
 
     private struct Figure {
         var title: LocalizedStringResource
@@ -93,7 +107,7 @@ private struct ChartPage: View {
                     Text(verbatim: readout(spot))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
-                        .foregroundStyle(color)
+                        .foregroundStyle(markColor)
                         .accessibilityHidden(true)
                 } else {
                     ForEach(figures.indices, id: \.self) { index in
@@ -106,18 +120,24 @@ private struct ChartPage: View {
                     }
                 }
             }
-            Chart(values, id: \.km) { value in
-                AreaMark(x: .value("Distance", value.km),
-                         yStart: .value(unit, measure == .lean ? 0 : domain.lowerBound), yEnd: .value(unit, value.y))
-                    .foregroundStyle(color.opacity(0.15))
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("Distance", value.km), y: .value(unit, value.y))
-                    .foregroundStyle(color)
-                    .lineStyle(StrokeStyle(lineWidth: 1.6))
-                    .interpolationMethod(.monotone)
+            Chart {
+                if bySlope {
+                    SlopeMarks(pieces: slopePieces, bottom: domain.lowerBound, dark: scheme == .dark)
+                } else {
+                    ForEach(values, id: \.km) { value in
+                        AreaMark(x: .value("Distance", value.km),
+                                 yStart: .value(unit, measure == .lean ? 0 : domain.lowerBound), yEnd: .value(unit, value.y))
+                            .foregroundStyle(color.opacity(0.15))
+                            .interpolationMethod(.monotone)
+                        LineMark(x: .value("Distance", value.km), y: .value(unit, value.y))
+                            .foregroundStyle(color)
+                            .lineStyle(StrokeStyle(lineWidth: 1.6))
+                            .interpolationMethod(.monotone)
+                    }
+                }
                 if let spot {
                     RuleMark(x: .value("Distance", spot.distanceKm))
-                        .foregroundStyle(color)
+                        .foregroundStyle(markColor)
                         .lineStyle(StrokeStyle(lineWidth: 1.5))
                 }
             }
@@ -216,7 +236,12 @@ private struct ChartPage: View {
             return "\(position) · \(self.side.text(lean: value)) \(side)".trimmingCharacters(in: .whitespaces)
         }
         let digits = measure == .speed ? 1 : 0
-        return "\(position) · \(value.formatted(.number.precision(.fractionLength(digits)))) \(unit)"
+        var text = "\(position) · \(value.formatted(.number.precision(.fractionLength(digits)))) \(unit)"
+        // By slope the colour says a step; the number says how steep it is there.
+        if bySlope, let grade = slope?.grade(atDistanceKm: fix.distanceKm) {
+            text += " · \(TourSpotText.percent(grade))"
+        }
+        return text
     }
 
     /// Speed, power, cadence and heart rate from zero; the altitude around its range, so a flat

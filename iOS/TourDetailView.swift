@@ -30,6 +30,9 @@ struct TourDetailView: View {
     /// Lean angle, or a car's lateral acceleration (B-287).
     private var side: SideMeasure { motion?.side ?? .leanAngle }
     @State private var surfaceStretches: [RideMotion.SurfaceStretch] = []
+    /// The track and the elevation chart by slope (B-396).
+    @State private var slope: RideSlope?
+    @State private var slopePieces: [RideSlope.Piece] = []
 
     private var marker: CLLocationCoordinate2D? {
         guard let latitude = spot?.latitude, let longitude = spot?.longitude else { return nil }
@@ -103,6 +106,8 @@ struct TourDetailView: View {
             motion = detail.motion?.figures
             leanStretches = detail.motion?.lean ?? []
             surfaceStretches = detail.motion?.surface ?? []
+            slope = detail.slope
+            slopePieces = detail.slopePieces
         }
     }
 
@@ -110,12 +115,12 @@ struct TourDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                        surfaceStretches: surfaceStretches, side: side)
+                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
                     .frame(height: 300)
                     .clipShape(.rect(cornerRadius: 24))
                 // Right below the map, so both stay on screen while the finger is on a chart (B-221).
                 if hasCarousel {
-                    RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side)
+                    RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces)
                 }
                 info
                 FigureGrid(ride: ride, motion: motion)
@@ -130,7 +135,7 @@ struct TourDetailView: View {
     private var landscape: some View {
         HStack(spacing: 16) {
             RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                        surfaceStretches: surfaceStretches, side: side)
+                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
                 .clipShape(.rect(cornerRadius: 24))
                 .containerRelativeFrame(.horizontal) { width, _ in width * 0.45 }
             ScrollView {
@@ -142,7 +147,7 @@ struct TourDetailView: View {
                         info
                     }
                     if hasCarousel {
-                        RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, height: 230)
+                        RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces, height: 230)
                     }
                     FigureGrid(ride: ride, motion: motion)
                     elevationProfile
@@ -183,13 +188,13 @@ struct TourDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             heading
             RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                    surfaceStretches: surfaceStretches, side: side)
+                    surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
                 .containerRelativeFrame(.vertical) { height, _ in min(380, height * 0.4) }
                 .clipShape(.rect(cornerRadius: 24))
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if hasCarousel {
-                        RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, height: 230)
+                        RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces, height: 230)
                     }
                     FigureGrid(ride: ride, motion: motion)
                     elevationProfile
@@ -207,13 +212,13 @@ struct TourDetailView: View {
                 heading
                 HStack(alignment: .top, spacing: 12) {
                     RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                        surfaceStretches: surfaceStretches, side: side)
+                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
                         .frame(width: 170, height: 190)
                         .clipShape(.rect(cornerRadius: 20))
                     FigureGrid(ride: ride, motion: motion, compact: true)
                 }
                 if hasCarousel {
-                    RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, height: 230)
+                    RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces, height: 230)
                 }
                 elevationProfile
             }
@@ -419,6 +424,10 @@ private struct AnyLabelStyle: LabelStyle {
 /// The altitude over the distance, from the simplified route (one point every 20 m).
 struct ElevationProfile: View {
     var route: RideExchange.Route
+    /// Coloured by slope when the map is (B-396), as the elevation chart of the carousel.
+    @AppStorage(PhoneSettingsKey.trackColouring) private var colouring: TrackColouring = .lean
+    @State private var slopePieces: [RideSlope.Piece] = []
+    @Environment(\.colorScheme) private var scheme
 
     private struct Point: Identifiable {
         var id: Int
@@ -451,15 +460,21 @@ struct ElevationProfile: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Elevation Profile")
                 .font(.headline)
-            Chart(points) { point in
-                AreaMark(x: .value("Distance", point.kilometres),
-                         yStart: .value("Altitude", low - padding),
-                         yEnd: .value("Altitude", point.altitude),
-                         series: .value("Part", point.segment))
-                    .foregroundStyle(Color.track.opacity(0.15))
-                LineMark(x: .value("Distance", point.kilometres), y: .value("Altitude", point.altitude),
-                         series: .value("Part", point.segment))
-                    .foregroundStyle(Color.track)
+            Chart {
+                if colouring == .slope, !slopePieces.isEmpty {
+                    SlopeMarks(pieces: slopePieces, bottom: low - padding, dark: scheme == .dark)
+                } else {
+                    ForEach(points) { point in
+                        AreaMark(x: .value("Distance", point.kilometres),
+                                 yStart: .value("Altitude", low - padding),
+                                 yEnd: .value("Altitude", point.altitude),
+                                 series: .value("Part", point.segment))
+                            .foregroundStyle(Color.track.opacity(0.15))
+                        LineMark(x: .value("Distance", point.kilometres), y: .value("Altitude", point.altitude),
+                                 series: .value("Part", point.segment))
+                            .foregroundStyle(Color.track)
+                    }
+                }
             }
             .chartYScale(domain: (low - padding)...(high + padding))
             .chartXAxisLabel("km")
@@ -469,5 +484,9 @@ struct ElevationProfile: View {
         }
         .padding()
         .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .task(id: route.identity) {
+            let steepness = RideSlope(route: route)
+            slopePieces = steepness.pieces(of: route)
+        }
     }
 }

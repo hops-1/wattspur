@@ -12,6 +12,8 @@ struct RideChartsView: View {
     var axis: ChartAxis = .distance
     /// Where the parts of a merged ride meet: a fine line in each chart (B-131).
     var joins: [RideMerge.Join] = []
+    /// The elevation chart by slope (B-396); empty draws it in one colour.
+    var slopePieces: [RideSlope.Piece] = []
 
     /// Where the joins lie on the x axis: kilometres, or minutes. Over time a pause between two parts
     /// is bracketed by two lines.
@@ -33,7 +35,8 @@ struct RideChartsView: View {
                     title: "Elevation", color: .metricElevation, points: points, axis: axis, joins: joinX, value: \.altitude, fixValue: \.altitude,
                     figures: [("Ascent", "\(ride.totalAscent.map(String.init) ?? "–") m"),
                               ("Descent", "\(ride.totalDescent.map(String.init) ?? "–") m")],
-                    unit: "m", yDomain: niceDomain(points.compactMap(\.altitude), padding: 20), showsGrade: true
+                    unit: "m", yDomain: niceDomain(points.compactMap(\.altitude), padding: 20), showsGrade: true,
+                    slopePieces: slopePieces
                 )
             } else {
                 NoDataCard(title: "Elevation", message: "This file contains no elevation data.")
@@ -134,11 +137,18 @@ private struct ChartCard: View {
     /// Degrees, or a car's lateral acceleration in g (B-287); the points carry the shown value, the
     /// spot of the coupling the stored angle.
     var side: SideMeasure = .leanAngle
+    /// The elevation card by slope (B-396): area and line in the colour of each stretch.
+    var slopePieces: [RideSlope.Piece] = []
+    @Environment(\.colorScheme) private var scheme
 
     /// Kilometres or minutes since the start.
     private func x(_ point: ChartPoint) -> Double {
         axis == .distance ? point.distanceKm : point.seconds / 60
     }
+
+    /// The rule at the spot, its dot and the joins: the card's colour, or the label colour on a
+    /// chart by slope, where one colour would be taken for a step.
+    private var markColor: Color { slopePieces.isEmpty ? color : Color.primary }
 
     /// Not there in the PDF: the coupling with the map is for the screen only (B-062).
     @Environment(RideCursor.self) private var cursor: RideCursor?
@@ -198,7 +208,20 @@ private struct ChartCard: View {
                 }
             }
             Chart {
-                ForEach(points) { point in
+                ForEach(slopePieces) { piece in
+                    let band = piece.band.map { Color.routeSlope($0, dark: scheme == .dark) } ?? .gray
+                    ForEach(piece.points) { point in
+                        if let y = point.altitude {
+                            AreaMark(x: .value("Distance", x(point)), yStart: .value(unit, yDomain.lowerBound),
+                                     yEnd: .value(unit, y), series: .value("Segment", piece.id))
+                                .foregroundStyle(band.opacity(scheme == .dark ? 0.3 : 0.2))
+                            LineMark(x: .value("Distance", x(point)), y: .value(unit, y), series: .value("Segment", piece.id))
+                                .foregroundStyle(band)
+                                .lineStyle(StrokeStyle(lineWidth: 2))
+                        }
+                    }
+                }
+                ForEach(slopePieces.isEmpty ? points : []) { point in
                     if let y = point[keyPath: value] {
                         // The area starts at the bottom of the axis, not at zero, so it
                         // never reaches below the plot when the axis does not start at 0.
@@ -218,17 +241,17 @@ private struct ChartCard: View {
                 }
                 ForEach(joins, id: \.self) { km in
                     RuleMark(x: .value("Distance", km))
-                        .foregroundStyle(color.opacity(0.75))
+                        .foregroundStyle(markColor.opacity(0.75))
                         .lineStyle(StrokeStyle(lineWidth: 1))
                 }
                 if let fix = cursor?.current {
                     RuleMark(x: .value("Distance", x(fix)))
-                        .foregroundStyle(color)
+                        .foregroundStyle(markColor)
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: cursor?.isHeld == true ? [] : [4, 3]))
                     if let y = fix[keyPath: fixValue] {
                         PointMark(x: .value("Distance", x(fix)), y: .value(unit, y))
                             .symbolSize(50)
-                            .foregroundStyle(color)
+                            .foregroundStyle(markColor)
                     }
                 }
             }
