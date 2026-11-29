@@ -1,7 +1,8 @@
 import Foundation
 
-/// How steep a planned tour is along its line (B-394): the steps of the colours on the map and in
-/// the elevation profile, the same on every device. `PlannedTourTrack` works out the grades.
+/// How steep a line is: the steps of the colours on the map and in the elevation profile, the same
+/// on every device, for planned tours (B-394, `PlannedTourTrack`) and recorded rides (B-396,
+/// `RideSlope`).
 public enum RouteSlope {
     /// The steps, from downhill to very steep.
     public enum Band: Int, Sendable, Equatable, CaseIterable {
@@ -31,6 +32,17 @@ public enum RouteSlope {
         }
     }
 
-    /// A piece of the line in one step; `band` is `nil` where the tour has no height.
+    /// A piece of the line in one step; `band` is `nil` where the line has no height.
     public typealias Stretch = RideMotion.Stretch<Band?>
+
+    /// Each height replaced by the median of a few heights around it, as for the ascent, so a single
+    /// jump in a file makes no steep stretch. The window shrinks on both sides alike towards the
+    /// ends: a one-sided window would flatten a climb that starts or ends the line.
+    static func smoothed(_ heights: [Double],
+                         width: Int = GPXSummaryParameters.standard.altitudeMedianPoints) -> [Double] {
+        heights.indices.map { i in
+            let half = min(width / 2, i, heights.count - 1 - i)
+            return heights[(i - half)...(i + half)].sorted()[half]
+        }
+    }
 }

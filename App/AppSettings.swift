@@ -41,6 +41,8 @@ enum SettingsKey {
     static let routeBySurface = "routeBySurface"
     /// The route by height on the ride's map (B-063).
     static let routeByElevation = "routeByElevation"
+    /// The ride's route and elevation chart by slope (B-396).
+    static let routeBySlope = "routeBySlope"
     /// A planned tour coloured by slope on map and profile; on unless switched off (B-394).
     static let tourColourBySlope = "tourColourBySlope"
     /// The layer "Curvy roads" on the maps (B-183).

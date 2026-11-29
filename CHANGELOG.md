@@ -8,12 +8,16 @@ Every DMG handed out to testers corresponds to one entry below.
 ## [Unreleased]
 
 ### Added
+- Rides can be coloured by slope too, on the map and in the elevation profile, with the same six steps as planned tours: a button on the Mac, “Slope” in the track colour menu on iPhone and iPad (B-396).
 - Planned tours: map and elevation profile are coloured by slope in six steps, with a legend; a button switches the colours off (B-394).
 - Planned tours: the pointer (Mac) or finger (iPhone, iPad) on the profile shows the spot on the map with distance, altitude and slope, and the other way round; on the Mac a click holds it (B-392).
 - Planned tours on the Mac: all map styles of the rides (B-393).
 
 ### Changed
 - iPhone and iPad: after an import of planned tours the app shows the tab “Tours” (B-395).
+
+### Fixed
+- Mac PDF of a ride: the route coloured by height no longer has small white gaps between its pieces, and start and finish lie on top of it.
 
 ## [iOS 1.7] – 2026-11-29
 

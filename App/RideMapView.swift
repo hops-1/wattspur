@@ -59,6 +59,8 @@ struct RideMapView: View {
     var curvyRoads: CurvyRoadSet?
     /// The route by height (B-063); used only while the other colourings are empty.
     var elevation: RouteElevation.Result?
+    /// The route by slope (B-396); used only while the other colourings are empty.
+    var slope: [RouteSlope.Stretch] = []
 
     @Environment(\.colorScheme) private var colorScheme
     /// The spot shared with the charts (B-062); not there in the PDF.
@@ -74,7 +76,7 @@ struct RideMapView: View {
     var body: some View {
         RideMapRepresentable(coordinates: coordinates, newStretches: newStretches,
                              colouring: .first(curves: curves, lean: leanStretches, surface: surfaceStretches,
-                                               elevation: elevation?.stretches ?? []),
+                                               elevation: elevation?.stretches ?? [], slope: slope),
                              curvyRoads: curvyRoads,
                              ticks: JoinTick.ticks(of: joins), mapType: mapType, isLoop: isLoop, dark: colorScheme == .dark, cursor: cursor)
             .mapCredits(for: mapType, curvyRoads: curvyRoads != nil)
@@ -90,6 +92,8 @@ struct RideMapView: View {
                         SurfaceLegend()
                     } else if let elevation {
                         ElevationLegend(scale: elevation.scale)
+                    } else if !slope.isEmpty {
+                        SlopeMapLegend()
                     }
                     if !newStretches.isEmpty { NewPathsLegend() }
                 }
@@ -334,6 +338,19 @@ extension Color {
 
     /// A colour of the maps' palette (B-186), for the light or dark appearance.
     static func map(_ pair: MapPalette.Pair) -> Color { .adaptive(light: pair.light, dark: pair.dark) }
+}
+
+/// What the colours of a ride (B-396) or a planned tour (B-394) by slope mean, on the map.
+struct SlopeMapLegend: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Slope").font(.caption.weight(.bold))
+            SlopeLegend()
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+    }
 }
 
 /// "Tight curve", "Gentle curve" and "Straight" for the colours of the route (B-181, NFR-16).

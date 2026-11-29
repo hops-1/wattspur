@@ -45,11 +45,13 @@ public enum RouteColouring: Sendable {
 
     /// The first colouring that has pieces, in the order the ride's map offers them; plain without any.
     public static func first(curves: [CurvatureAnalyzer.Piece], lean: [RideMotion.LeanStretch],
-                             surface: [RideMotion.SurfaceStretch], elevation: [RouteElevation.Stretch]) -> RouteColouring {
+                             surface: [RideMotion.SurfaceStretch], elevation: [RouteElevation.Stretch],
+                             slope: [RouteSlope.Stretch] = []) -> RouteColouring {
         if !curves.isEmpty { return .curves(curves) }
         if !lean.isEmpty { return .lean(lean) }
         if !surface.isEmpty { return .surface(surface) }
         if !elevation.isEmpty { return .elevation(elevation) }
+        if !slope.isEmpty { return .slope(slope) }
         return .plain
     }
 

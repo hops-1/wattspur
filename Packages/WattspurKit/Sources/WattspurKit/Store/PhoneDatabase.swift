@@ -272,6 +272,9 @@ public final class PhoneDatabase {
         public var chartPoints: [ChartPoint] = []
         public var track = RideTrack(samples: [])
         public var motion: (figures: RideMotion, lean: [RideMotion.LeanStretch], surface: [RideMotion.SurfaceStretch])?
+        /// The route and the elevation chart by slope (B-396); `nil` for a ride without heights.
+        public var slope: RideSlope?
+        public var slopePieces: [RideSlope.Piece] = []
 
         public init(chartPoints: [ChartPoint] = [], track: RideTrack = RideTrack(samples: [])) {
             self.chartPoints = chartPoints
@@ -284,6 +287,11 @@ public final class PhoneDatabase {
         let samples = ride.samples
         var detail = Detail(chartPoints: RideSeries.chartPoints(from: samples, axis: .distance, bins: 300),
                             track: RideTrack(samples: samples))
+        let slope = RideSlope(samples: samples)
+        if slope.hasSlope {
+            detail.slope = slope
+            detail.slopePieces = slope.pieces(of: detail.chartPoints)
+        }
         if let figures = RideMotion(samples: samples, kind: ride.deviceKind) {
             detail.motion = (figures, RideMotion.leanStretches(samples, side: figures.side), RideMotion.surfaceStretches(samples))
         }

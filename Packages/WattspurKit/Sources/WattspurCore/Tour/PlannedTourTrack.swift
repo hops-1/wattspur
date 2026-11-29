@@ -60,10 +60,8 @@ public struct PlannedTourTrack: Sendable, Equatable {
             distances.append(along)
         }
         self.distances = distances
-        // As for the ascent: the median of a few heights first, so a single jump in the file makes no
-        // steep stretch; then the grade over 100 m of `RideTrack` (B-200).
-        let heights = Self.median(points.compactMap(\.altitude),
-                                  width: GPXSummaryParameters.standard.altitudeMedianPoints)
+        // The median of a few heights first, then the grade over 100 m of `RideTrack` (B-200).
+        let heights = RouteSlope.smoothed(points.compactMap(\.altitude))
         var next = 0
         smoothed = RideTrack(samples: points.indices.map { index in
             var altitude: Double?
@@ -73,16 +71,6 @@ public struct PlannedTourTrack: Sendable, Equatable {
             }
             return RideSample(time: Double(index), altitude: altitude, distance: distances[index])
         })
-    }
-
-    /// Each height replaced by the median of the `width` heights around it. The window shrinks on
-    /// both sides alike towards the ends: a one-sided window would flatten a climb that starts or
-    /// ends the tour.
-    private static func median(_ heights: [Double], width: Int) -> [Double] {
-        heights.indices.map { i in
-            let half = min(width / 2, i, heights.count - 1 - i)
-            return heights[(i - half)...(i + half)].sorted()[half]
-        }
     }
 
     public var isEmpty: Bool { points.isEmpty }

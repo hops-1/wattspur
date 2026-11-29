@@ -30,6 +30,11 @@ Gewünscht von Nils nach dem ersten Test am 29.11.2026.
 - **Glätten braucht Ränder.** Ein Median über fünf Höhen mit einseitigem Fenster am Anfang hätte einen Anstieg dort flach gemacht. Das Fenster schrumpft darum auf beiden Seiten gleich. Ein Test mit gleichmäßigem Anstieg hat das gefunden.
 - **Farben an einer Stelle:** Sie stehen im Kern (`RouteSlope`), weil die Karte (`WattspurMap`) und das Profil (`Shared/TourProfile.swift`) dieselben brauchen und `Shared/` kein MapKit kennt.
 
+## Nachtrag: Steigung bei gefahrenen Touren (B-396)
+- **Zwei Achsen, eine Regel.** `RideSlope` nutzt dieselben Stufen, dieselbe Glättung (`RouteSlope.smoothed`) und dieselben 100 m wie die geplante Tour. Neu sind nur die Pausen: Dort bricht die Linie, auch im Profil über die Zeit.
+- **Karte und Profil fragen dieselbe Stelle:** Jedes Stück im Profil bekommt die Steigung in seiner Mitte, so passt die Farbe zur Karte.
+- **`ChartContent`:** `SlopeMarks` in `Shared/TourProfile.swift` ist ein eigener Baustein für Diagramme, wie eine `View` für die Oberfläche.
+
 ## Selbst nachprüfen
 1. `swift test --no-parallel --filter Planned` im Paket `WattspurKit`: 35 Tests grün.
 2. Die Mac-App mit `-WattspurDemoTours YES` oder die iPhone-App im Simulator mit `-WattspurDemoTours 5` starten: Es erscheinen erfundene Touren.

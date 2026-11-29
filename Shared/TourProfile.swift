@@ -3,10 +3,36 @@ import SwiftUI
 import WattspurKit
 
 extension Color {
-    /// A step of a tour's slope (B-394), with the colours of the line on the map.
-    static func tourSlope(_ band: RouteSlope.Band, dark: Bool) -> Color {
+    /// A step of the slope of a tour (B-394) or a ride (B-396), with the colours of the line on the map.
+    static func routeSlope(_ band: RouteSlope.Band, dark: Bool) -> Color {
         let rgb = band.rgb(dark: dark)
         return Color(red: Double((rgb >> 16) & 0xFF) / 255, green: Double((rgb >> 8) & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
+    }
+}
+
+/// The marks of a ride's elevation chart by slope (B-396): area and line of each piece in the colour
+/// of its step, grey without a grade.
+struct SlopeMarks: ChartContent {
+    let pieces: [RideSlope.Piece]
+    /// Where the area starts: the bottom of the y axis.
+    let bottom: Double
+    let dark: Bool
+
+    var body: some ChartContent {
+        ForEach(pieces) { piece in
+            let color = piece.band.map { Color.routeSlope($0, dark: dark) } ?? .gray
+            ForEach(piece.points) { point in
+                if let altitude = point.altitude {
+                    AreaMark(x: .value("Distance", point.distanceKm), yStart: .value("Elevation", bottom),
+                             yEnd: .value("Elevation", altitude), series: .value("Segment", piece.id))
+                        .foregroundStyle(color.opacity(dark ? 0.3 : 0.2))
+                    LineMark(x: .value("Distance", point.distanceKm), y: .value("Elevation", altitude),
+                             series: .value("Segment", piece.id))
+                        .foregroundStyle(color)
+                        .lineStyle(StrokeStyle(lineWidth: 2))
+                }
+            }
+        }
     }
 }
 
@@ -113,30 +139,36 @@ struct TourElevationChart: View {
 
     private func color(of band: RouteSlope.Band?) -> Color {
         guard coloursBySlope else { return line }
-        return band.map { Color.tourSlope($0, dark: scheme == .dark) } ?? .gray
+        return band.map { Color.routeSlope($0, dark: scheme == .dark) } ?? .gray
     }
 }
 
-/// What the colours of a tour by slope mean (B-394): the six steps in percent.
+/// What the colours of a tour or a ride by slope mean (B-394): the six steps in percent.
 struct SlopeLegend: View {
+    /// `false` shows only the colours, for a folded legend.
+    var labels = true
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 6) {
+        HStack(alignment: .bottom, spacing: labels ? 6 : 2) {
             ForEach(RouteSlope.Band.allCases, id: \.self) { band in
                 VStack(spacing: 2) {
                     Capsule()
-                        .fill(Color.tourSlope(band, dark: scheme == .dark))
-                        .frame(width: 28, height: 4.5)
-                    Text(verbatim: Self.label(band))
-                        .font(.caption2)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
+                        .fill(Color.routeSlope(band, dark: scheme == .dark))
+                        .frame(width: labels ? 28 : 10, height: labels ? 4.5 : 4)
+                    if labels {
+                        Text(verbatim: Self.label(band))
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                 }
             }
-            Text(verbatim: "%")
-                .font(.caption2)
+            if labels {
+                Text(verbatim: "%")
+                    .font(.caption2)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Colored by slope: blue downhill, green flat, then yellow, orange and red to purple from 15 percent"))

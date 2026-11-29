@@ -74,6 +74,11 @@ private struct RideDetailContent: View {
     /// The route by height (B-063).
     @State private var elevation: RouteElevation.Result?
     @AppStorage(SettingsKey.routeByElevation) private var colourByElevation = false
+    /// The route and the elevation chart by slope (B-396); `nil` for a ride without heights.
+    @State private var slope: RideSlope?
+    @State private var slopePieces: [RideSlope.Piece] = []
+    @State private var timeSlopePieces: [RideSlope.Piece] = []
+    @AppStorage(SettingsKey.routeBySlope) private var colourBySlope = false
     @AppStorage(SettingsKey.showsCurvyRoads) private var showsCurvyRoads = false
     @Environment(CurvyRoadsStore.self) private var curvyRoads
     @State private var points: [ChartPoint] = []
@@ -129,6 +134,9 @@ private struct RideDetailContent: View {
             leanStretches = computed.lean
             surfaceStretches = computed.surface
             elevation = computed.elevation
+            slope = computed.slope
+            slopePieces = computed.slopePieces
+            timeSlopePieces = computed.timeSlopePieces
             points = computed.points
             timePoints = computed.timePoints
             cursor.reset(track: computed.track)
@@ -169,6 +177,9 @@ extension RideDetailContent {
         var lean: [RideMotion.LeanStretch]
         var surface: [RideMotion.SurfaceStretch]
         var elevation: RouteElevation.Result?
+        var slope: RideSlope?
+        var slopePieces: [RideSlope.Piece] = []
+        var timeSlopePieces: [RideSlope.Piece] = []
         var points: [ChartPoint]
         var timePoints: [ChartPoint]
         var track: RideTrack
@@ -184,6 +195,12 @@ extension RideDetailContent {
             points = RideSeries.chartPoints(from: samples)
             timePoints = RideSeries.chartPoints(from: samples, axis: .time)
             track = RideTrack(samples: samples)
+            let steepness = RideSlope(samples: samples)
+            if steepness.hasSlope {
+                slope = steepness
+                slopePieces = steepness.pieces(of: points)
+                timeSlopePieces = steepness.pieces(of: timePoints)
+            }
         }
     }
 
@@ -255,15 +272,17 @@ extension RideDetailContent {
             RideSourceLine(ride: ride)
             routeLine
 
-            // A colouring of the route (curves, lean angle, surface) hides the new stretches, which
-            // would cover it in red too (B-247, B-278).
+            // A colouring of the route (curves, lean angle, surface, height, slope) hides the new
+            // stretches, which would cover it in red too (B-247, B-278).
             RideMapView(route: route, mapType: mapType, joins: joins,
-                        newStretches: showsCurves || showsLean || showsSurface || showsElevation ? [] : newPaths.result(for: ride)?.stretches ?? [],
+                        newStretches: showsCurves || showsLean || showsSurface || showsElevation || showsSlope
+                            ? [] : newPaths.result(for: ride)?.stretches ?? [],
                         curves: colourByCurves ? curves : [], leanStretches: showsLean ? leanStretches : [],
                         side: motion?.side ?? .leanAngle,
                         surfaceStretches: showsSurface ? surfaceStretches : [],
                         curvyRoads: curvyRoads.set(enabled: showsCurvyRoads),
-                        elevation: showsElevation ? elevation : nil)
+                        elevation: showsElevation ? elevation : nil,
+                        slope: showsSlope ? slope?.stretches ?? [] : [])
                 .frame(height: mapHeight)
                 // A fresh map for each ride; route and new paths update it in place,
                 // drawn in a fixed order (B-127).
@@ -277,7 +296,7 @@ extension RideDetailContent {
                         if !curves.isEmpty {
                             Button {
                                 colourByCurves.toggle()
-                                if colourByCurves { colourByLean = false; colourBySurface = false; colourByElevation = false }
+                                if colourByCurves { colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
                             } label: {
                                 Image(systemName: "road.lanes.curved.right")
                             }
@@ -294,7 +313,7 @@ extension RideDetailContent {
                             let on = showsLean
                             Button {
                                 colourByLean = !on
-                                if colourByLean { colourByCurves = false; colourBySurface = false; colourByElevation = false }
+                                if colourByLean { colourByCurves = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
                             } label: {
                                 Image(systemName: "angle")
                             }
@@ -313,7 +332,7 @@ extension RideDetailContent {
                             let on = showsSurface
                             Button {
                                 colourBySurface = !on
-                                if colourBySurface { colourByCurves = false; colourByLean = false; colourByElevation = false }
+                                if colourBySurface { colourByCurves = false; colourByLean = false; colourByElevation = false; colourBySlope = false }
                             } label: {
                                 Image(systemName: "road.lanes")
                             }
@@ -330,7 +349,7 @@ extension RideDetailContent {
                             let on = showsElevation
                             Button {
                                 colourByElevation = !on
-                                if colourByElevation { colourByCurves = false; colourByLean = false; colourBySurface = false }
+                                if colourByElevation { colourByCurves = false; colourByLean = false; colourBySurface = false; colourBySlope = false }
                             } label: {
                                 Image(systemName: "mountain.2")
                             }
@@ -339,6 +358,23 @@ extension RideDetailContent {
                             .tint(on ? Color.accentColor : nil)
                             .help(Text("Color the route by elevation"))
                             .accessibilityLabel(Text("Color the route by elevation"))
+                            .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                            .accessibilityAddTraits(.isToggle)
+                        }
+                        // Or by slope, on the map and in the elevation chart (B-396).
+                        if slope != nil {
+                            let on = showsSlope
+                            Button {
+                                colourBySlope = !on
+                                if colourBySlope { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false }
+                            } label: {
+                                Image(systemName: "chart.line.uptrend.xyaxis")
+                            }
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.circle)
+                            .tint(on ? Color.accentColor : nil)
+                            .help(Text("Color the route by slope"))
+                            .accessibilityLabel(Text("Color the route by slope"))
                             .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
                             .accessibilityAddTraits(.isToggle)
                         }
@@ -390,7 +426,7 @@ extension RideDetailContent {
             .labelsHidden()
             .fixedSize()
             .help(Text("What the charts show along the bottom"))
-            RideChartsView(ride: ride, points: chartPoints, axis: chartAxis, joins: joins)
+            RideChartsView(ride: ride, points: chartPoints, axis: chartAxis, joins: joins, slopePieces: shownSlopePieces)
         }
     }
 
@@ -409,11 +445,18 @@ extension RideDetailContent {
 
     /// Whether the map shows the route by lean angle (B-247).
     private var showsCurves: Bool { colourByCurves && !curves.isEmpty }
-    private var showsLean: Bool { colourByLean && !colourByCurves && !colourBySurface && !colourByElevation && !leanStretches.isEmpty }
+    private var showsLean: Bool { colourByLean && !colourByCurves && !colourBySurface && !colourByElevation && !showsSlope && !leanStretches.isEmpty }
     /// Whether the map shows the route by road surface (B-248).
     private var showsSurface: Bool { colourBySurface && !colourByCurves && !surfaceStretches.isEmpty }
     /// Whether the map shows the route by height (B-063).
     private var showsElevation: Bool { colourByElevation && !colourByCurves && !colourBySurface && elevation != nil }
+    /// Whether the map and the elevation chart show the slope (B-396).
+    private var showsSlope: Bool { colourBySlope && !colourByCurves && !colourBySurface && !colourByElevation && slope != nil }
+    /// The elevation chart's pieces by slope for the chosen axis; empty draws it in one colour.
+    private var shownSlopePieces: [RideSlope.Piece] {
+        guard showsSlope else { return [] }
+        return chartAxis == .time ? timeSlopePieces : slopePieces
+    }
 
     private var chartPoints: [ChartPoint] { chartAxis == .time ? timePoints : points }
 
@@ -421,7 +464,8 @@ extension RideDetailContent {
         exporting = true
         defer { exporting = false }
         let report = RideReport(ride: ride, route: route, points: chartPoints, mapType: mapType, axis: chartAxis, joins: joins, calories: calories,
-                                elevation: showsElevation ? elevation : nil)
+                                elevation: showsElevation ? elevation : nil,
+                                slope: showsSlope ? slope?.stretches ?? [] : [], slopePieces: shownSlopePieces)
         PDFExport.deliver(await report.pdfData(), fileName: report.fileName, to: target)
     }
 }
