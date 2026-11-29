@@ -162,6 +162,26 @@
         }
       }
     },
+    "Color the route by slope" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route nach Steigung färben"
+          }
+        }
+      }
+    },
+    "Colored by slope: blue downhill, green flat, then yellow, orange and red to purple from 15 percent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Steigung gefärbt: blau bergab, grün flach, dann gelb, orange und rot bis lila ab 15 Prozent"
+          }
+        }
+      }
+    },
     "Could Not Save" : {
       "localizations" : {
         "de" : {
@@ -262,6 +282,26 @@
         }
       }
     },
+    "Point at the profile or the route; a click holds the spot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeige auf das Profil oder die Route; ein Klick hält die Stelle fest."
+          }
+        }
+      }
+    },
+    "Position held" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position festgehalten"
+          }
+        }
+      }
+    },
     "Restore Backup…" : {
       "localizations" : {
         "de" : {
@@ -308,6 +348,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silber"
+          }
+        }
+      }
+    },
+    "Slope" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steigung"
           }
         }
       }

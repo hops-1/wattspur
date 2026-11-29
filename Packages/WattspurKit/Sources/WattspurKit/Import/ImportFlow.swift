@@ -113,12 +113,20 @@ public final class ImportFlow {
         public var plannedRouteFileNames: [String] = []
         /// Planned tours saved (B-372); a tour that was there already counts as a duplicate.
         public var plannedTours = 0
+        /// How many of the duplicates are planned tours.
+        public var plannedTourDuplicates = 0
 
         public init() {}
 
         public var isEmpty: Bool {
             newRides == 0 && completed == 0 && duplicates == 0 && failedFileNames.isEmpty && unsupportedFileNames.isEmpty
                 && plannedRouteFileNames.isEmpty && plannedTours == 0
+        }
+
+        /// The files were about planned tours and no ride, so an app shows the tours next (B-395).
+        public var leadsToTours: Bool {
+            (plannedTours > 0 || plannedTourDuplicates > 0) && newRides == 0 && completed == 0
+                && duplicates == plannedTourDuplicates
         }
     }
 
@@ -321,7 +329,9 @@ public final class ImportFlow {
         case .failed(let error) where error.isPlannedRoute: summary.plannedRouteFileNames.append(result.fileName)
         case .failed: summary.failedFileNames.append(result.fileName)
         case .plannedTour: summary.plannedTours += 1
-        case .plannedTourDuplicate: summary.duplicates += 1
+        case .plannedTourDuplicate:
+            summary.duplicates += 1
+            summary.plannedTourDuplicates += 1
         case .duplicate, .fitForGPX: break
         }
     }

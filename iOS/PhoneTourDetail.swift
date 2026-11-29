@@ -9,6 +9,9 @@ import WattspurMap
 /// edge, below it a grouped list with the figures, “Navigate” (on only with part 2), “Planned vs.
 /// Ridden” (empty until part 3) and the actions: share the GPX, rename, move to the trash.
 ///
+/// Line and profile are coloured by slope (B-394) or blue; a finger on the profile or a tap on the
+/// line shows the spot on both (B-392).
+///
 /// The line and the profile are loaded once in `.task`, never in the body (rule 16).
 struct PlannedTourDetailView: View {
     @Environment(PhoneLibrary.self) private var library
@@ -21,6 +24,12 @@ struct PlannedTourDetailView: View {
     /// Beside the list (landscape, iPad): the name as a heading instead of the title.
     private let embedded: Bool
     @State private var detail: PhoneDatabase.PlannedTourDetail?
+    @State private var line: Line?
+    /// The spot under the finger on the profile, in kilometres; gone when the finger lifts.
+    @State private var chartKm: Double?
+    /// The spot tapped on the map, in metres; it stays until the next tap.
+    @State private var tappedDistance: Double?
+    @AppStorage(PhoneSettingsKey.tourColourBySlope) private var colourBySlope = true
     @State private var renaming = false
     @State private var confirmingDelete = false
     /// Apple's map or an OpenStreetMap style, the same choice as for rides (B-226).
@@ -35,12 +44,35 @@ struct PlannedTourDetailView: View {
         library.plannedTours.first { $0.id == opened.id } ?? opened
     }
 
+    /// The values map and profile are drawn from, worked out once per tour.
+    private struct Line {
+        let track: PlannedTourTrack
+        let stretches: [RouteSlope.Stretch]
+        let pieces: [PlannedTourTrack.ProfilePiece]
+        let hasSlope: Bool
+
+        init(points: [PlannedTour.Point]) {
+            track = PlannedTourTrack(points: points)
+            stretches = track.stretches
+            pieces = track.profilePieces()
+            hasSlope = stretches.contains { $0.band != nil }
+        }
+    }
+
+    private var coloured: Bool { colourBySlope && line?.hasSlope == true }
+
+    /// The spot shown on map and profile: under the finger on the profile, else the tapped one.
+    private var spot: PlannedTourTrack.Spot? {
+        guard let metres = chartKm.map({ $0 * 1000 }) ?? tappedDistance else { return nil }
+        return line?.track.spot(atDistance: metres)
+    }
+
     var body: some View {
         Group {
             if isLandscape && !embedded {
                 landscape
             } else {
-                list(mapHeight: embedded ? (isPadLayout ? 400 : 220) : 340)
+                list(mapHeight: embedded ? (isPadLayout ? 440 : 220) : 400)
             }
         }
         .modifier(TourDetailTitle(title: embedded ? nil : tour.name))
@@ -66,6 +98,12 @@ struct PlannedTourDetailView: View {
         // Once per tour; a tour from another device comes with its id, so the line follows.
         .task(id: tour.id) {
             detail = library.plannedTourDetail(tour.id)
+            line = detail.map { Line(points: $0.points) }
+            chartKm = nil
+            tappedDistance = nil
+        }
+        .onChange(of: chartKm) {
+            if chartKm != nil { tappedDistance = nil }
         }
     }
 
@@ -74,7 +112,7 @@ struct PlannedTourDetailView: View {
     /// Landscape on the iPhone, pushed from the list: the map on the left, the list on the right.
     private var landscape: some View {
         HStack(spacing: 12) {
-            mapWithProfile
+            mapWithProfile(chartHeight: PlannedTourProfile.lowHeight)
                 .clipShape(.rect(cornerRadius: 24))
                 .containerRelativeFrame(.horizontal) { width, _ in width * 0.5 }
                 .padding(.top, 8)
@@ -102,7 +140,7 @@ struct PlannedTourDetailView: View {
             }
             if let mapHeight {
                 Section {
-                    mapWithProfile
+                    mapWithProfile(chartHeight: mapHeight < 300 ? PlannedTourProfile.lowHeight : PlannedTourProfile.height)
                         .frame(height: mapHeight)
                         .clipShape(.rect(cornerRadius: 24))
                         .listRowInsets(EdgeInsets())
@@ -127,19 +165,35 @@ struct PlannedTourDetailView: View {
         (detail?.points ?? tour.preview).map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
     }
 
-    /// The map with the line in blue and, over its lower edge, the elevation profile.
-    private var mapWithProfile: some View {
+    /// The map with the line and, over its lower edge, the elevation profile.
+    private func mapWithProfile(chartHeight: CGFloat) -> some View {
         let coordinates = coordinates
-        return PhoneMapView(mapType: mapType, segments: [coordinates], interactive: true,
-                            area: RouteMap.rect(for: coordinates), accent: PlannedTourColor.line(scheme),
-                            bottomInset: hasProfile ? PlannedTourProfile.height + 36 : 0)
+        let spot = spot
+        return PhoneMapView(mapType: mapType, segments: [coordinates],
+                            colouring: coloured ? .slope(line?.stretches ?? []) : .plain,
+                            marker: spot.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
+                            interactive: true, area: RouteMap.rect(for: coordinates), accent: PlannedTourColor.line(scheme),
+                            bottomInset: hasProfile ? chartHeight + PlannedTourProfile.frameHeight + 16 : 0,
+                            neutralMarker: true,
+                            onTap: { coordinate, reach in
+                                let found = line?.track.spot(nearestToLatitude: coordinate.latitude, longitude: coordinate.longitude)
+                                tappedDistance = found.flatMap { $0.metres <= reach ? $0.spot.distance : nil }
+                            })
             .overlay(alignment: .topTrailing) {
                 MapTypeMenu(mapType: $mapType)
                     .padding(8)
             }
+            .overlay(alignment: .topLeading) {
+                if line?.hasSlope == true {
+                    slopeButton
+                        .padding(8)
+                }
+            }
             .overlay(alignment: .bottom) {
-                if let detail, hasProfile {
-                    PlannedTourProfile(profile: detail.profile, altitudes: detail.altitudes)
+                if let line, hasProfile {
+                    PlannedTourProfile(pieces: line.pieces, length: line.track.length, coloursBySlope: coloured,
+                                       altitudes: detail?.altitudes, spot: spot, chartHeight: chartHeight,
+                                       selectedKm: $chartKm)
                         .padding(8)
                         // Above the credit of an OpenStreetMap style.
                         .padding(.bottom, mapType.tileSource == nil ? 0 : 22)
@@ -147,7 +201,22 @@ struct PlannedTourDetailView: View {
             }
     }
 
-    private var hasProfile: Bool { (detail?.profile.count ?? 0) > 1 }
+    private var hasProfile: Bool { line?.pieces.isEmpty == false }
+
+    private var slopeButton: some View {
+        Button {
+            colourBySlope.toggle()
+        } label: {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .frame(width: 36, height: 36)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(colourBySlope ? PlannedTourColor.line(scheme) : Color.secondary)
+        .accessibilityLabel(Text("Color the route by slope"))
+        .accessibilityValue(Text(colourBySlope ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
+    }
 
     // MARK: - Sections
 
@@ -235,53 +304,55 @@ private struct TourDetailTitle: ViewModifier {
     }
 }
 
-/// The heights over the distance, small and on glass over the map.
+/// The heights over the distance, small and on glass over the map; above them the spot under the
+/// finger, else what the slope colours mean.
 struct PlannedTourProfile: View {
-    var profile: [PlannedTour.ProfilePoint]
+    var pieces: [PlannedTourTrack.ProfilePiece]
+    /// Metres along the tour.
+    var length: Double
+    var coloursBySlope: Bool
     var altitudes: ClosedRange<Double>?
+    var spot: PlannedTourTrack.Spot?
+    var chartHeight: CGFloat = height
+    @Binding var selectedKm: Double?
     @Environment(\.colorScheme) private var scheme
 
+    /// The chart's height, and the lower one where the map is low (landscape).
     static let height: CGFloat = 96
+    static let lowHeight: CGFloat = 64
+    /// What the card adds around the chart: the line above it and the padding.
+    static let frameHeight: CGFloat = 44
 
     var body: some View {
-        let color = PlannedTourColor.line(scheme)
-        let low = altitudes?.lowerBound ?? profile.map(\.altitude).min() ?? 0
-        let high = altitudes?.upperBound ?? profile.map(\.altitude).max() ?? 0
-        // Some room above and below, at least 10 m, so a flat tour does not look like a mountain.
-        let padding = max(10, (high - low) * 0.1)
-        Chart(profile.indices, id: \.self) { index in
-            let point = profile[index]
-            AreaMark(x: .value("Distance", point.distance / 1000),
-                     yStart: .value("Altitude", low - padding),
-                     yEnd: .value("Altitude", point.altitude))
-                .foregroundStyle(color.opacity(0.2))
-            LineMark(x: .value("Distance", point.distance / 1000), y: .value("Altitude", point.altitude))
-                .foregroundStyle(color)
-                .lineStyle(StrokeStyle(lineWidth: 2))
-        }
-        .chartYScale(domain: (low - padding)...(high + padding))
-        .chartXScale(domain: 0...max((profile.last?.distance ?? 0) / 1000, 0.1))
-        .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { value in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let km = value.as(Double.self) { Text(verbatim: "\(km.formatted(.number.precision(.fractionLength(0)))) km") }
+        let low = altitudes?.lowerBound ?? 0
+        let high = altitudes?.upperBound ?? 0
+        VStack(spacing: 4) {
+            Group {
+                if let spot {
+                    Text(verbatim: TourSpotText.line(spot))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else if coloursBySlope {
+                    SlopeLegend()
+                } else {
+                    Text("Elevation profile")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
+            .frame(minHeight: 24)
+            TourElevationChart(pieces: pieces, length: length, coloursBySlope: coloursBySlope,
+                               line: PlannedTourColor.line(scheme), spot: spot)
+                .chartXSelection(value: $selectedKm)
+                .frame(height: chartHeight)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Elevation profile from \(RideFormat.altitude(low)) to \(RideFormat.altitude(high))"))
+                .accessibilityValue(Text(verbatim: spot.map(TourSpotText.line) ?? ""))
         }
-        .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let metres = value.as(Double.self) { Text(verbatim: RideFormat.altitude(metres)) }
-                }
-            }
-        }
-        .frame(height: Self.height)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .glassEffect(.regular, in: .rect(cornerRadius: 16))
-        .accessibilityElement()
-        .accessibilityLabel(Text("Elevation profile from \(RideFormat.altitude(low)) to \(RideFormat.altitude(high))"))
     }
 }

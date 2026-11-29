@@ -240,6 +240,8 @@ struct AppRoot: View {
             }
             tab = .rides
         }
+        // The files turned out to be planned tours, also after “Ride or planned tour?” (B-395).
+        .onChange(of: phoneImport.tourImports) { tab = .tours }
         .phoneImport(phoneImport)
         .environment(phoneImport)
         .environment(backup)

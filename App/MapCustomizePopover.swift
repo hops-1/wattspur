@@ -13,6 +13,8 @@ struct MapCustomizeButton: View {
     var showsRides: Binding<Bool>?
     /// Grey while a ride is highlighted or the map is empty, as the picker was before.
     var modeDisabled = false
+    /// The layer of curvy roads; not on a map that cannot draw it (planned tour, B-393).
+    var showsLayers = true
     @State private var isPresented = false
 
     var body: some View {
@@ -25,7 +27,8 @@ struct MapCustomizeButton: View {
         .accessibilityLabel(Text("Customize Map"))
         .accessibilityValue(Text(mapType.label))
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
-            MapCustomizePanel(mapType: $mapType, mode: mode, showsRides: showsRides, modeDisabled: modeDisabled)
+            MapCustomizePanel(mapType: $mapType, mode: mode, showsRides: showsRides, modeDisabled: modeDisabled,
+                              showsLayers: showsLayers)
         }
     }
 }
@@ -36,6 +39,7 @@ struct MapCustomizePanel: View {
     var mode: Binding<RidesMapStyle.Mode>?
     var showsRides: Binding<Bool>?
     var modeDisabled = false
+    var showsLayers = true
     @Environment(\.openURL) private var openURL
     @Environment(CurvyRoadsStore.self) private var curvy: CurvyRoadsStore?
 
@@ -70,7 +74,7 @@ struct MapCustomizePanel: View {
                     }
                 }
             }
-            if curvy != nil {
+            if curvy != nil, showsLayers {
                 CurvyRoadsSection()
             }
             Button {

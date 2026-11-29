@@ -26,13 +26,14 @@ In der Seitenleiste **Geplante Touren** (⌘7).
 
 - **Importieren:** Zieh eine GPX-Datei in die Liste oder wähle **GPX importieren …**.
 - **Liste:** Name mit kleiner Routenform, Strecke, Anstieg und Quelle (komoot oder GPX).
-- **Detail:** die Karte mit der geplanten Linie in **Blau** (deine Fahrten sind magenta), Strecke, Anstieg, Abstieg und das Höhenprofil.
+- **Detail:** die Karte mit der geplanten Linie, nach Steigung gefärbt oder in **Blau** (deine Fahrten sind magenta), Strecke, Anstieg, Abstieg und das Höhenprofil.
+- **Kartenstil:** der Knopf oben rechts auf der Karte, mit denselben Stilen wie bei Fahrten. Die Wahl gilt für beide.
 - **Umbenennen, GPX teilen, Papierkorb:** mit den Knöpfen neben dem Namen oder per Rechtsklick in der Liste. Rückschritt legt die Tour in den Papierkorb, ⌘Z holt sie zurück.
 
 ## Am iPhone
 Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 
-- **Importieren:** eine Datei an **Wattspur** teilen, oder mit **+** neben dem Suchfeld aus der Dateien-App holen.
+- **Importieren:** eine Datei an **Wattspur** teilen, oder mit **+** neben dem Suchfeld aus der Dateien-App holen. Waren es nur Touren, zeigt die App danach den Tab **Touren**.
 - **Liste:** jede Tour als Karte mit ihrer Linie in Blau, mit Kilometern, Höhenmetern, Rundtour oder **Von A nach B** und der Quelle. Oben suchst du nach dem Namen. Die Pillen **Rundtouren**, **Von A nach B**, **Strecke** und, bei Touren aus mehreren Quellen, **Quelle** grenzen die Liste ein; ✕ setzt sie zurück. Eine Rundtour endet höchstens 200 m vom Start.
 - **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Quelle und wann du sie importiert hast. **Navigieren** ist schon zu sehen, geht aber erst mit einer späteren Version. **Geplant vs. gefahren** bleibt bis dahin leer.
 - **GPX teilen**, **Umbenennen …**, **In den Papierkorb**, auch mit langem Druck auf eine Tour in der Liste.
@@ -40,6 +41,27 @@ Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 
 ## Am iPad
 In der Seitenleiste steht **Geplante Touren** nach **Fahrten**: links die Touren, rechts die gewählte Tour, wie am iPhone. In einem schmalen Fenster steht erst die Liste. Navigiert wird am iPhone, mit einer späteren Version.
+
+## Steigung und Position
+Diese Funktionen kommen mit der Version nach Mac 1.11 und iPhone/iPad 1.7, auch der Wechsel zum Tab **Touren** und die Kartenstile am Mac.
+
+**Farben nach Steigung:** Linie und Höhenprofil zeigen, wie steil es ist. Die Legende nennt die Stufen in Prozent:
+
+| Farbe | Steigung |
+|---|---|
+| Blau | bergab, steiler als −3 % |
+| Grün | flach, −3 bis 3 % |
+| Gelb | 3 bis 6 % |
+| Orange | 6 bis 10 % |
+| Rot | 10 bis 15 % |
+| Lila | ab 15 % |
+
+Wattspur glättet die Höhen und rechnet die Steigung über 100 m Strecke. So macht eine ungenaue Höhe keine bunten Zacken. Der Knopf mit der Kurve oben links auf der Karte schaltet die Farben aus und wieder ein; ausgeschaltet ist die Linie blau. Ohne Höhen in der Datei gibt es keine Farben.
+
+**Eine Stelle ansehen:** Profil und Karte zeigen dieselbe Stelle, mit Kilometer, Höhe und Steigung.
+
+- **Am Mac:** mit der Maus über das Profil oder die Route fahren. Ein Klick hält die Stelle fest, ein zweiter Klick oder **Esc** löst sie.
+- **Am iPhone und iPad:** den Finger über das Profil ziehen; beim Loslassen verschwindet die Stelle. Ein Tipp auf die Route zeigt die Stelle, bis du daneben tippst.
 
 ## Werte
 Strecke, Anstieg und Abstieg rechnet Wattspur selbst aus den Punkten der Datei, auf allen Geräten gleich. Die Höhen werden geglättet, und eine Änderung zählt ab 2 m. Darum können die Zahlen etwas von denen in komoot abweichen. Eine Datei ohne Höhen hat keinen Anstieg und kein Höhenprofil.

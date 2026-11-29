@@ -32,15 +32,16 @@ public struct JoinTick: Equatable, Sendable {
     }
 }
 
-/// How the route of one ride is coloured: in one colour, or in pieces by curve (B-181), lean angle
-/// (B-247), road surface (B-248) or height (B-063). Only one at a time; `pieces(dark:colors:)`
-/// resolves the colours.
+/// How the route of one ride or planned tour is coloured: in one colour, or in pieces by curve
+/// (B-181), lean angle (B-247), road surface (B-248), height (B-063) or, for a tour, slope (B-394).
+/// Only one at a time; `pieces(dark:colors:)` resolves the colours.
 public enum RouteColouring: Sendable {
     case plain
     case curves([CurvatureAnalyzer.Piece])
     case lean([RideMotion.LeanStretch])
     case surface([RideMotion.SurfaceStretch])
     case elevation([RouteElevation.Stretch])
+    case slope([RouteSlope.Stretch])
 
     /// The first colouring that has pieces, in the order the ride's map offers them; plain without any.
     public static func first(curves: [CurvatureAnalyzer.Piece], lean: [RideMotion.LeanStretch],
@@ -60,6 +61,7 @@ public enum RouteColouring: Sendable {
         case .lean(let stretches): "lean|\(stretches.count)|\(stretches.first?.latitude.count ?? 0)"
         case .surface(let stretches): "surface|\(stretches.count)|\(stretches.first?.latitude.count ?? 0)"
         case .elevation(let stretches): "elevation|\(stretches.count)|\(stretches.first?.latitude.count ?? 0)"
+        case .slope(let stretches): "slope|\(stretches.count)|\(stretches.first?.latitude.count ?? 0)"
         }
     }
 
@@ -83,6 +85,11 @@ public enum RouteColouring: Sendable {
         case .elevation(let stretches):
             return stretches.map { stretch in
                 (stretch.band.map { MapPalette.cgColor(MapPalette.elevation($0)) } ?? colors.noHeight,
+                 coordinates(stretch.latitude, stretch.longitude))
+            }
+        case .slope(let stretches):
+            return stretches.map { stretch in
+                (stretch.band.map { MapPalette.slope($0).cgColor(dark: dark) } ?? colors.noHeight,
                  coordinates(stretch.latitude, stretch.longitude))
             }
         }

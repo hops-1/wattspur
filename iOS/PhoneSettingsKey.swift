@@ -3,6 +3,8 @@ import Foundation
 /// The keys of the iPhone app's settings in one place, like `SettingsKey` on the Mac (rule 7, R-65).
 /// The values are stored on users' iPhones: never change one, only add new keys.
 enum PhoneSettingsKey {
+    /// A planned tour coloured by slope on map and profile; on unless switched off (B-394).
+    static let tourColourBySlope = "tourColourBySlope"
     /// What was recorded, chosen in “More” until B-286 (`RecordingVehicle`); only read once, for the
     /// first default of `recordingDevice`.
     static let recordingVehicle = "recordingVehicle"

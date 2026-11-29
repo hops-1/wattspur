@@ -26,13 +26,14 @@ Wattspur does not read waypoints (`wpt`). It takes the name from the file, or th
 
 - **Import:** drag a GPX file into the list or choose **Import GPX…**.
 - **List:** name with a small outline of the route, distance, ascent and source (komoot or GPX).
-- **Detail:** the map with the planned line in **blue** (your rides are magenta), distance, ascent, descent and the elevation profile.
+- **Detail:** the map with the planned line, coloured by slope or in **blue** (your rides are magenta), distance, ascent, descent and the elevation profile.
+- **Map style:** the button at the top right of the map, with the same styles as for rides. The choice applies to both.
 - **Rename, Share GPX, Trash:** with the buttons beside the name or by right-clicking in the list. Delete moves the tour to the trash, ⌘Z brings it back.
 
 ## On the iPhone
 The tab **Tours** is between **Rides** and **Map**.
 
-- **Import:** share a file to **Wattspur**, or fetch it from the Files app with **+** beside the search field.
+- **Import:** share a file to **Wattspur**, or fetch it from the Files app with **+** beside the search field. If there were only tours, the app then shows the tab **Tours**.
 - **List:** each tour as a card with its line in blue, with kilometres, metres of ascent, loop or **One Way** and the source. At the top you search by name. The pills **Loops**, **One Way**, **Distance** and, with tours from more than one source, **Source** narrow the list; ✕ resets them. A loop ends at most 200 m from its start.
 - **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, source and when you imported it. **Navigate** is already there but works only with a later version. **Planned vs. Ridden** stays empty until then.
 - **Share GPX**, **Rename …**, **Move to Trash**, also with a long press on a tour in the list.
@@ -40,6 +41,27 @@ The tab **Tours** is between **Rides** and **Map**.
 
 ## On the iPad
 The sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour on the right, as on the iPhone. A narrow window shows the list first. You navigate on the iPhone, with a later version.
+
+## Slope and position
+These come with the version after Mac 1.11 and iPhone/iPad 1.7, as do the switch to the tab **Tours** and the map styles on the Mac.
+
+**Colours by slope:** line and elevation profile show how steep it is. The legend names the steps in percent:
+
+| Colour | Slope |
+|---|---|
+| Blue | downhill, steeper than −3 % |
+| Green | flat, −3 to 3 % |
+| Yellow | 3 to 6 % |
+| Orange | 6 to 10 % |
+| Red | 10 to 15 % |
+| Purple | 15 % and more |
+
+Wattspur smooths the heights and works out the slope over 100 m, so an inaccurate height makes no colourful spikes. The button with the curve at the top left of the map switches the colours off and on; switched off, the line is blue. Without heights in the file there are no colours.
+
+**Looking at a spot:** profile and map show the same place, with kilometre, altitude and slope.
+
+- **On the Mac:** move the pointer over the profile or the route. A click holds the spot, another click or **Esc** lets it go.
+- **On the iPhone and iPad:** drag a finger across the profile; the spot goes when you lift it. A tap on the route shows the spot until you tap beside it.
 
 ## Figures
 Wattspur works out distance, ascent and descent itself from the points of the file, the same way on every device. The heights are smoothed and a change counts from 2 m. So the numbers may differ a little from komoot's. A file without heights has no ascent and no elevation profile.

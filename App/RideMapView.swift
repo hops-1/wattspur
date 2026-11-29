@@ -28,11 +28,12 @@ extension RideMapType {
 }
 
 extension RouteColors {
-    /// The accent colour and the grey of the Mac, resolved for the light or dark appearance.
-    static func mac(dark: Bool) -> RouteColors {
+    /// The accent colour (or `accent`) and the grey of the Mac, resolved for the light or dark appearance.
+    static func mac(dark: Bool, accent: Color? = nil) -> RouteColors {
         var colors = RouteColors(accent: CGColor(gray: 0, alpha: 1), noHeight: CGColor(gray: 0.5, alpha: 1))
         NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance {
-            colors = RouteColors(accent: NSColor.controlAccentColor.cgColor, noHeight: NSColor.systemGray.cgColor)
+            colors = RouteColors(accent: accent.map { NSColor($0).cgColor } ?? NSColor.controlAccentColor.cgColor,
+                                 noHeight: NSColor.systemGray.cgColor)
         }
         return colors
     }
@@ -105,11 +106,11 @@ struct RideMapView: View {
     }
 }
 
-/// The ride's map as an `MKMapView` with one overlay that draws the route and the
-/// new stretches itself (B-127). SwiftUI's `Map` stacks its polylines in the order
+/// The map of a ride or a planned tour (B-393) as an `MKMapView` with one overlay that draws the
+/// route and the new stretches itself (B-127). SwiftUI's `Map` stacks its polylines in the order
 /// they reach MapKit, so now and then the route covered the new stretches although
 /// they had arrived; drawn in one renderer, the new stretches always lie on top.
-private struct RideMapRepresentable: NSViewRepresentable {
+struct RideMapRepresentable: NSViewRepresentable {
     let coordinates: [CLLocationCoordinate2D]
     let newStretches: [[RoutePoint]]
     let colouring: RouteColouring
@@ -118,7 +119,9 @@ private struct RideMapRepresentable: NSViewRepresentable {
     let mapType: RideMapType
     let isLoop: Bool
     let dark: Bool
-    let cursor: RideCursor?
+    let cursor: (any MapCursor)?
+    /// The plain line's colour in place of the accent colour: blue for a planned tour.
+    var accent: Color?
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -164,7 +167,7 @@ private struct RideMapRepresentable: NSViewRepresentable {
             if let curvyRoads { map.addOverlay(CurvyRoadsOverlay(set: curvyRoads, dark: dark), level: map.drawnOverlayLevel) }
             if coordinates.count > 1 {
                 map.addOverlay(RideRouteOverlay(route: coordinates, newStretches: newStretches, colouring: colouring,
-                                                 ticks: ticks, dark: dark, colors: .mac(dark: dark)), level: map.drawnOverlayLevel)
+                                                 ticks: ticks, dark: dark, colors: .mac(dark: dark, accent: accent)), level: map.drawnOverlayLevel)
             }
         }
         // Markers and the visible area follow the route only, not the new stretches.
@@ -184,7 +187,7 @@ private struct RideMapRepresentable: NSViewRepresentable {
             }
             if routeChanged { Self.fit(map, to: coordinates) }
         }
-        coordinator.showCursor(cursor?.current, on: map)
+        coordinator.showCursor(cursor?.mapCoordinate, on: map)
     }
 
     /// Shows the whole route. Waits until the map has its size: fitted while it is
@@ -205,19 +208,18 @@ private struct RideMapRepresentable: NSViewRepresentable {
         var mapType: RideMapType?
         var drawingKey: String?
         var routeKey: String?
-        var cursor: RideCursor?
+        var cursor: (any MapCursor)?
         var curvyRoads: CurvyRoadSet?
         var dark = false
         private var cursorAnnotation: CursorAnnotation?
 
         /// Moves the dot that shows the spot of the coupling, or takes it off the map.
-        func showCursor(_ fix: RideTrack.Fix?, on map: MKMapView) {
-            guard let fix, let latitude = fix.latitude, let longitude = fix.longitude else {
+        func showCursor(_ coordinate: CLLocationCoordinate2D?, on map: MKMapView) {
+            guard let coordinate else {
                 if let cursorAnnotation { map.removeAnnotation(cursorAnnotation) }
                 cursorAnnotation = nil
                 return
             }
-            let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
             if let cursorAnnotation, map.annotations.contains(where: { $0 === cursorAnnotation }) {
                 cursorAnnotation.coordinate = coordinate
             } else {
@@ -229,7 +231,7 @@ private struct RideMapRepresentable: NSViewRepresentable {
 
         /// A click on the map: holds the spot under the mouse or lets go of it.
         @objc func clicked(_ gesture: NSClickGestureRecognizer) {
-            guard let cursor, cursor.isHeld || cursor.hover != nil else { return }
+            guard let cursor, cursor.canToggleHold else { return }
             cursor.toggleHold()
         }
 

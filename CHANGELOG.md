@@ -7,6 +7,14 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Added
+- Planned tours: map and elevation profile are coloured by slope in six steps, with a legend; a button switches the colours off (B-394).
+- Planned tours: the pointer (Mac) or finger (iPhone, iPad) on the profile shows the spot on the map with distance, altitude and slope, and the other way round; on the Mac a click holds it (B-392).
+- Planned tours on the Mac: all map styles of the rides (B-393).
+
+### Changed
+- iPhone and iPad: after an import of planned tours the app shows the tab “Tours” (B-395).
+
 ## [iOS 1.7] – 2026-11-29
 
 Planned tours, part 1: a tour planned in komoot or another planner arrives as GPX and sits in its own tab. iPhone and iPad 1.7 (53), together with the Mac 1.11.
