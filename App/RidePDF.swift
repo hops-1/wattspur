@@ -26,19 +26,19 @@ struct RideReport {
     var fileName: String { PDFFile.name(ride.name) }
 
     func pdfData() async -> Data {
+        // The route by height or slope, in pieces of one colour each.
+        let pieces = (elevation?.stretches ?? []).map { stretch in
+            coloured(stretch.latitude, stretch.longitude, stretch.band.map { NSColor(Color.elevation($0)) })
+        } + slope.map { stretch in
+            coloured(stretch.latitude, stretch.longitude, stretch.band.map { NSColor(Color.routeSlope($0, dark: false)) })
+        }
+        // They lie on the plain route, which keeps the white edge, start, finish and joins; its own
+        // colour is white then, so no blue shows between them, where it would read as a step.
         let line = PDFExport.MapLine(
             coordinates: route.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
-            color: NSColor.controlAccentColor, showsEndpoints: true, joinTicks: JoinTick.ticks(of: joins))
-        // The route by height or slope lies on the plain route, so start, finish and joins stay.
-        let heights = (elevation?.stretches ?? []).map { stretch in
-            PDFExport.MapLine(coordinates: zip(stretch.latitude, stretch.longitude).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) },
-                              color: stretch.band.map { NSColor(Color.elevation($0)) } ?? .systemGray)
-        }
-        let slopes = slope.map { stretch in
-            PDFExport.MapLine(coordinates: zip(stretch.latitude, stretch.longitude).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) },
-                              color: stretch.band.map { NSColor(Color.routeSlope($0, dark: false)) } ?? .systemGray)
-        }
-        let map = await PDFExport.mapImage([line] + heights + slopes, mapType: mapType, size: CGSize(width: PDFExport.contentWidth, height: 380))
+            color: pieces.isEmpty ? NSColor.controlAccentColor : .white, showsEndpoints: true,
+            joinTicks: JoinTick.ticks(of: joins))
+        let map = await PDFExport.mapImage([line] + pieces, mapType: mapType, size: CGSize(width: PDFExport.contentWidth, height: 380))
         let firstPage = VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(ride.name).font(.largeTitle.bold())
@@ -84,5 +84,11 @@ struct RideReport {
             PDFExport.createdNote
         }
         return PDFExport.document([AnyView(firstPage), AnyView(charts)])
+    }
+
+    /// A coloured piece of the route on top of the plain line; grey without a colour (no height).
+    private func coloured(_ latitude: [Double], _ longitude: [Double], _ color: NSColor?) -> PDFExport.MapLine {
+        PDFExport.MapLine(coordinates: zip(latitude, longitude).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) },
+                          color: color ?? .systemGray, casing: false)
     }
 }

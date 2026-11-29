@@ -16,6 +16,9 @@ Every DMG handed out to testers corresponds to one entry below.
 ### Changed
 - iPhone and iPad: after an import of planned tours the app shows the tab “Tours” (B-395).
 
+### Fixed
+- Mac PDF of a ride: the route coloured by height no longer has small white gaps between its pieces, and start and finish lie on top of it.
+
 ## [iOS 1.7] – 2026-11-29
 
 Planned tours, part 1: a tour planned in komoot or another planner arrives as GPX and sits in its own tab. iPhone and iPad 1.7 (53), together with the Mac 1.11.

@@ -17,6 +17,9 @@ enum PDFExport {
         var coordinates: [CLLocationCoordinate2D]
         var color: NSColor
         var dash: [CGFloat] = []
+        /// A white edge around the line. Off for the coloured pieces on top of a ride's line: the
+        /// edge of each piece would cut into the one before.
+        var casing = true
         /// Green start and red finish dot, as in the ride detail.
         var showsEndpoints = false
         /// Where the parts of a merged ride meet (B-131).
@@ -98,13 +101,18 @@ enum PDFExport {
                         if i == 0 { path.move(to: point) } else { path.line(to: point) }
                     }
                 }
-                path.lineWidth = 7
-                NSColor.white.setStroke()
-                path.stroke()
+                if line.casing {
+                    path.lineWidth = 7
+                    NSColor.white.setStroke()
+                    path.stroke()
+                }
                 if !line.dash.isEmpty { path.setLineDash(line.dash, count: line.dash.count, phase: 0) }
                 path.lineWidth = 4
                 line.color.setStroke()
                 path.stroke()
+            }
+            // Start, finish and joins last, so no line lies on them.
+            for line in lines {
                 if line.showsEndpoints, let start = line.coordinates.first, let finish = line.coordinates.last {
                     dot(at: backdrop.point(for: finish), color: .systemRed)
                     dot(at: backdrop.point(for: start), color: .systemGreen)

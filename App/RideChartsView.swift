@@ -146,7 +146,7 @@ private struct ChartCard: View {
         axis == .distance ? point.distanceKm : point.seconds / 60
     }
 
-    /// The rule at the spot, its dot and the joins: the card's colour, or the label colour on a
+    /// The readout, the rule at the spot, its dot and the joins: the card's colour, or the label colour on a
     /// chart by slope, where one colour would be taken for a step.
     private var markColor: Color { slopePieces.isEmpty ? color : Color.primary }
 
@@ -183,7 +183,7 @@ private struct ChartCard: View {
             Text(verbatim: text).monospacedDigit()
         }
         .font(.callout.weight(.medium))
-        .foregroundStyle(color)
+        .foregroundStyle(markColor)
         .accessibilityHidden(true)
     }
 
