@@ -7,6 +7,10 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [1.11.2] – 2026-11-29
+
+The map beside the ride on wide windows. Mac only; the library and the iCloud schema are unchanged.
+
 ### Added
 - Mac: on a wide window a button on the ride's map puts the map beside the ride, over the full height; title, figures and charts scroll in a column whose width can be dragged (B-397).
 
