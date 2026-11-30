@@ -452,7 +452,16 @@ private struct LandscapeRecordingFigures: View {
     private var isCar: Bool { recording.vehicle == .car }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCar ? 4 : 8) {
+        // Where the bar is short of room, as on a small iPhone while navigating with a line about
+        // the GPS above, everything gets smaller instead of running into the page dots.
+        ViewThatFits(in: .vertical) {
+            figures(compact: isCar)
+            figures(compact: true, speedSize: 36)
+        }
+    }
+
+    private func figures(compact: Bool, speedSize: CGFloat? = nil) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 4 : 8) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("Speed")
@@ -463,7 +472,7 @@ private struct LandscapeRecordingFigures: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(RideFormat.speedNumber(recording.currentSpeed))
-                        .font(.system(size: isCar ? 44 : 52, weight: .bold))
+                        .font(.system(size: speedSize ?? (compact ? 44 : 52), weight: .bold))
                         .monospacedDigit()
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
@@ -473,7 +482,7 @@ private struct LandscapeRecordingFigures: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: isCar ? 2 : 6) {
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: compact ? 2 : 6) {
                 GridRow {
                     figure("Distance", RideFormat.distance(recording.distance))
                     RideTime(start: recording.startDate) { figure("Time", $0) }
