@@ -626,6 +626,16 @@
         }
       }
     },
+    "3D map" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Karte"
+          }
+        }
+      }
+    },
     "5-ride average" : {
       "localizations" : {
         "de" : {

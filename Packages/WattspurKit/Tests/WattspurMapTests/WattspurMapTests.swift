@@ -19,6 +19,8 @@ struct WattspurMapTests {
     func mapTypes() {
         #expect(RideMapType.allCases.map(\.rawValue) == ["standard", "satellite", "hybrid", "osm", "cyclosm", "opentopomap"])
         #expect(RideMapType.apple.allSatisfy { $0.tileSource == nil })
+        // 3D while recording only with Apple's maps (B-377).
+        #expect(RideMapType.allCases.filter(\.offers3D) == RideMapType.apple)
         #expect(RideMapType.openTopoMap.tileSource == .openTopoMap)
         #expect(RideMapType.cyclOSM.tileSource == .cyclOSM)
     }
