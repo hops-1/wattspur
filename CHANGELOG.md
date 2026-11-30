@@ -7,15 +7,29 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
-A type for planned tours and better filters. For Mac 1.11.3 and iPhone and iPad 1.7.2. The iCloud schema gains the field `PlannedRoute.kindRawValue`; it must be deployed to Production before the release.
+## [iOS 1.7.2] – 2026-11-30
+
+A type for planned tours and better filters. iPhone and iPad 1.7.2 (55), together with the Mac 1.11.3. The iCloud schema gains the optional field `PlannedRoute.kindRawValue`.
 
 ### Added
-- Planned tours have a type: bicycle, car or motorcycle. The switch “Cycling | Vehicles” now filters the tours too; the type can be changed later, and an import asks for it when there are vehicles (B-398).
-- Planned tours can be filtered by name, by length and ascent with “from … to” sliders, and among the vehicles by car or motorcycle (B-399).
-- The ride lists filter by length and ascent with the same “from … to” sliders, on the Mac, iPad and iPhone (B-401).
+- Planned tours have a type: bicycle, car or motorcycle. The sport capsule (iPad: the switch in the sidebar) now filters the tours too; the type can be changed with a long press or in the tour, and an import asks for it when there are vehicles (B-398).
+- Planned tours filter by length and ascent with “from … to” sliders, and among the vehicles by car or motorcycle (B-399).
+- The ride list filters by length and ascent with the same sliders (B-401).
 
 ### Changed
-- The length slider replaces the fixed distance steps of the ride lists and the “Distance” menu of the tour list; a distance step chosen on the Mac is reset. The tour’s detail on the iPhone and iPad shows “Type” and “Shape”.
+- The length slider replaces the fixed distance steps of the ride list and the “Distance” menu of the tour list. A tour's detail shows “Type” and “Shape”.
+
+## [1.11.3] – 2026-11-30
+
+A type for planned tours and better filters, together with iPhone and iPad 1.7.2. The iCloud schema gains the optional field `PlannedRoute.kindRawValue`.
+
+### Added
+- Planned tours have a type: bicycle, car or motorcycle. The switch “Cycling | Vehicles” now filters the tours too; the type can be changed by right-clicking or beside the tour's name, and an import asks for it when there are vehicles (B-398).
+- Planned tours can be searched by name and filtered by length and ascent with “from … to” sliders, and among the vehicles by car or motorcycle (B-399).
+- The ride list filters by length and ascent with the same sliders, behind a button beside the search field (B-401).
+
+### Changed
+- The sliders replace the fixed distance steps of the ride list; a step chosen before is reset.
 
 ## [1.11.2] – 2026-11-30
 
