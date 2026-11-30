@@ -689,6 +689,7 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Design | vor Teil 1 und vor Teil 2 Designvorschläge im Hoch- und Querformat, Nils wählt | B-371, B-374 |
 | Fahrzeuge (30.11.2026) | Navigation für Rad- und Motorrad-Touren, nicht für Auto-Touren; die Aufnahme startet mit einem Gerät zur Art der Tour | B-375 |
 | 3D-Karte (30.11.2026) | kommt zusammen mit der Navigation in iOS 1.8 | B-377 |
+| 3D und Kartenstile (30.11.2026) | 3D nur mit den Apple-Karten; auf den OpenStreetMap-Stilen bleibt die Karte flach, ohne Knopf „2D/3D“, und die Wahl bleibt gemerkt | B-377 |
 | Mac (30.11.2026) | bleibt bei iOS 1.8 auf 1.11.3; ein neues Mac-Release kommt, wenn es am Mac etwas Neues gibt | – |
 | Design Teil 2 (30.11.2026) | Hinweis unten im Info-Fenster bei den Werten; Zustände ruhig (die Karte zeigt es); runde Knöpfe; geplante Linie breit und halb durchsichtig; eigener Punkt im unteren Drittel; Motorrad ohne Schräglage | B-374, B-375, B-377 |
 | Aufnahme ohne Navigation (30.11.2026) | sieht ähnlich aus wie beim Navigieren, ohne Navigationshinweise, mit kleinerem Info-Fenster | B-375 |

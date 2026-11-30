@@ -3,9 +3,13 @@ import Testing
 
 @Suite("2D and 3D map while recording")
 struct RecordingPerspectiveTests {
+    private func perspective(headingUp: Bool, wantsTilt: Bool, canTilt: Bool = true) -> RecordingPerspective {
+        RecordingPerspective(headingUp: headingUp, wantsTilt: wantsTilt, canTilt: canTilt)
+    }
+
     @Test("A new recording map is flat and north up")
     func plain() {
-        let view = RecordingPerspective(headingUp: false, tilted: false)
+        let view = perspective(headingUp: false, wantsTilt: false)
         #expect(!view.headingUp)
         #expect(!view.tilted)
         #expect(view.pitch == 0)
@@ -13,7 +17,7 @@ struct RecordingPerspectiveTests {
 
     @Test("3D tilts the map and turns the direction of travel up")
     func toThreeD() {
-        var view = RecordingPerspective(headingUp: false, tilted: false)
+        var view = perspective(headingUp: false, wantsTilt: false)
         view.toggleTilt()
         #expect(view.tilted)
         #expect(view.headingUp)
@@ -22,16 +26,17 @@ struct RecordingPerspectiveTests {
 
     @Test("Back in 2D the direction of travel stays up")
     func backToTwoD() {
-        var view = RecordingPerspective(headingUp: true, tilted: true)
+        var view = perspective(headingUp: true, wantsTilt: true)
         view.toggleTilt()
         #expect(!view.tilted)
+        #expect(!view.wantsTilt)
         #expect(view.headingUp)
         #expect(view.pitch == 0)
     }
 
     @Test("North up is the flat map")
     func northUp() {
-        var view = RecordingPerspective(headingUp: true, tilted: true)
+        var view = perspective(headingUp: true, wantsTilt: true)
         view.toggleHeadingUp()
         #expect(!view.headingUp)
         #expect(!view.tilted)
@@ -42,8 +47,37 @@ struct RecordingPerspectiveTests {
 
     @Test("Stored 3D with north up counts as flat")
     func inconsistentSettings() {
-        let view = RecordingPerspective(headingUp: false, tilted: true)
+        var view = perspective(headingUp: false, wantsTilt: true)
         #expect(!view.tilted)
+        view.toggleTilt()
+        #expect(view.tilted)
+        #expect(view.headingUp)
+    }
+
+    @Test("A map style without 3D shows the map flat and keeps the wish")
+    func withoutThreeD() {
+        var view = perspective(headingUp: true, wantsTilt: true, canTilt: false)
+        #expect(!view.tilted)
+        #expect(view.pitch == 0)
+        #expect(view.wantsTilt)
+        view.toggleTilt()
+        #expect(view.wantsTilt)
+        #expect(view.headingUp)
+        view.toggleHeadingUp()
+        #expect(!view.headingUp)
+        view.toggleHeadingUp()
+        #expect(view.wantsTilt)
+        // Back on an Apple map it is 3D again.
+        #expect(perspective(headingUp: view.headingUp, wantsTilt: view.wantsTilt).tilted)
+    }
+
+    @Test("A map style without 3D does not start it")
+    func neverWanted() {
+        var view = perspective(headingUp: false, wantsTilt: false, canTilt: false)
+        view.toggleTilt()
+        view.toggleHeadingUp()
+        #expect(view.headingUp)
+        #expect(!view.wantsTilt)
     }
 
     @Test("The margin puts the map's centre in the lower third")

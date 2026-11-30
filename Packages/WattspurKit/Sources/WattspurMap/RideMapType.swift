@@ -20,4 +20,8 @@ public enum RideMapType: String, CaseIterable, Identifiable, Sendable {
         case .openTopoMap: .openTopoMap
         }
     }
+
+    /// The map while recording can be tilted into 3D only with Apple's maps (B-377): the tiles of an
+    /// OpenStreetMap style get blurry there and load far more often from servers run by volunteers.
+    public var offers3D: Bool { tileSource == nil }
 }

@@ -11,26 +11,35 @@ public struct RecordingPerspective: Equatable, Sendable {
     public static let positionShare = 0.72
 
     public private(set) var headingUp: Bool
-    public private(set) var tilted: Bool
+    /// The rider's wish for 3D, remembered also while the map style shows the map flat.
+    public private(set) var wantsTilt: Bool
+    /// Whether the map style offers 3D at all.
+    public let canTilt: Bool
 
-    /// 3D always has the direction of travel up; stored settings that say otherwise count as flat.
-    public init(headingUp: Bool, tilted: Bool) {
+    public init(headingUp: Bool, wantsTilt: Bool, canTilt: Bool) {
         self.headingUp = headingUp
-        self.tilted = tilted && headingUp
+        self.wantsTilt = wantsTilt
+        self.canTilt = canTilt
     }
+
+    /// The map is shown in 3D. It always has the direction of travel up.
+    public var tilted: Bool { wantsTilt && headingUp && canTilt }
 
     public var pitch: Double { tilted ? Self.tilt : 0 }
 
-    /// “2D/3D”: 3D turns the direction of travel up too; back in 2D it stays up.
+    /// “2D/3D”: 3D turns the direction of travel up too; back in 2D it stays up. A map style without
+    /// 3D has no such button and keeps the wish as it is.
     public mutating func toggleTilt() {
-        tilted.toggle()
-        if tilted { headingUp = true }
+        guard canTilt else { return }
+        wantsTilt = !tilted
+        if wantsTilt { headingUp = true }
     }
 
-    /// “Direction of travel up”: north up is the flat map.
+    /// “Direction of travel up”: north up is the flat map, and turning it up again stays flat. On a
+    /// map style without 3D the wish stays, for the next map that has it.
     public mutating func toggleHeadingUp() {
         headingUp.toggle()
-        if !headingUp { tilted = false }
+        if canTilt { wantsTilt = false }
     }
 
     /// The margin to add at the top of the free area, so that the middle of what is left below it

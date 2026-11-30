@@ -15,8 +15,8 @@ struct RecordingView: View {
     @State private var barEdge: CGFloat = 270
     /// The map turns with the direction of travel instead of north up (B-280); remembered.
     @AppStorage(PhoneSettingsKey.recordingMapHeadingUp) private var headingUp = false
-    /// The map tilted, in 3D (B-377); remembered.
-    @AppStorage(PhoneSettingsKey.recordingMap3D) private var tilted = false
+    /// The map tilted, in 3D (B-377); remembered, also while an OpenStreetMap style shows it flat.
+    @AppStorage(PhoneSettingsKey.recordingMap3D) private var wantsTilt = false
     /// The direction the map points in while `headingUp`; kept while standing.
     @State private var mapHeading: Double?
     /// The track by height while recording (B-283); remembered.
@@ -176,9 +176,8 @@ struct RecordingView: View {
             if on { follow(recorder.movement) }
         }
         .overlay(alignment: .bottomTrailing) {
-            // A column; where it would reach the compass at the top right (a small iPhone with the
-            // credit of an OpenStreetMap style) closer together, and where that is not enough either
-            // (the iPad in landscape) in a row (B-377).
+            // A column; where it would reach the compass at the top right closer together, and where
+            // that is not enough either in a row (B-377).
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 10) { mapButtons }
                 VStack(spacing: 4) { mapButtons }
@@ -208,7 +207,8 @@ struct RecordingView: View {
         }
     }
 
-    /// Color by elevation, direction of travel up and 2D/3D, the last one at the bottom right.
+    /// Color by elevation, direction of travel up and, on Apple's maps, 2D/3D; the last one sits at
+    /// the bottom right.
     @ViewBuilder private var mapButtons: some View {
         Button {
             byElevation.toggle()
@@ -237,32 +237,36 @@ struct RecordingView: View {
         .accessibilityValue(Text(headingUp ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
         .accessibilityAddTraits(.isToggle)
         // The label names what a tap shows: “3D” on the flat map, “2D” on the tilted one (B-377).
-        Button {
-            change { $0.toggleTilt() }
-        } label: {
-            Text(verbatim: perspective.tilted ? "2D" : "3D")
-                .font(.headline)
-                .frame(width: 44, height: 44)
+        if perspective.canTilt {
+            Button {
+                change { $0.toggleTilt() }
+            } label: {
+                Text(verbatim: perspective.tilted ? "2D" : "3D")
+                    .font(.headline)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(Text("3D map"))
+            .accessibilityValue(Text(perspective.tilted ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+            .accessibilityAddTraits(.isToggle)
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .accessibilityLabel(Text("3D map"))
-        .accessibilityValue(Text(perspective.tilted ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-        .accessibilityAddTraits(.isToggle)
     }
 
     /// Kept free above the buttons, beside the 12 pt around them: the button for the own position and
     /// the compass at the top right end about 165 pt from the top.
     private static let topControlsRoom: CGFloat = 154
 
-    private var perspective: RecordingPerspective { RecordingPerspective(headingUp: headingUp, tilted: tilted) }
+    private var perspective: RecordingPerspective {
+        RecordingPerspective(headingUp: headingUp, wantsTilt: wantsTilt, canTilt: mapType.offers3D)
+    }
 
     /// Changes how the map looks at the ride and remembers both settings.
     private func change(_ action: (inout RecordingPerspective) -> Void) {
         var changed = perspective
         action(&changed)
         headingUp = changed.headingUp
-        tilted = changed.tilted
+        wantsTilt = changed.wantsTilt
     }
 
     /// Points at the bottom kept free for the credit of an OpenStreetMap style.

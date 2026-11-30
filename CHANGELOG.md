@@ -8,7 +8,7 @@ Every DMG handed out to testers corresponds to one entry below.
 ## [Unreleased]
 
 ### Added
-- iPhone and iPad: a tilted 3D map while recording, switched with the round “2D/3D” button. The choice is remembered (B-377).
+- iPhone and iPad: a tilted 3D map while recording on Apple’s maps (Standard, Satellite, Hybrid), switched with the round “2D/3D” button. The choice is remembered; the OpenStreetMap styles stay flat (B-377).
 
 ### Changed
 - iPhone and iPad: with the direction of travel up, your position sits in the lower third of the recording map (B-377).
