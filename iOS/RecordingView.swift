@@ -15,6 +15,8 @@ struct RecordingView: View {
     @State private var barEdge: CGFloat = 270
     /// The map turns with the direction of travel instead of north up (B-280); remembered.
     @AppStorage(PhoneSettingsKey.recordingMapHeadingUp) private var headingUp = false
+    /// The map tilted, in 3D (B-377); remembered.
+    @AppStorage(PhoneSettingsKey.recordingMap3D) private var tilted = false
     /// The direction the map points in while `headingUp`; kept while standing.
     @State private var mapHeading: Double?
     /// The track by height while recording (B-283); remembered.
@@ -160,8 +162,12 @@ struct RecordingView: View {
         let elevation = byElevation ? route.flatMap(RouteElevation.stretches) : nil
         return RecordingMapView(mapType: mapType, segments: Self.segments(of: route),
                          colouring: elevation.map { .elevation($0.stretches) } ?? .plain,
-                         heading: headingUp ? mapHeading : nil,
-                         center: recorder.movement.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) })
+                         perspective: perspective, heading: mapHeading,
+                         center: recorder.movement.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
+                         // In landscape the bar with the figures covers the left side.
+                         coveredLeading: isLandscape ? barEdge : 0)
+        // The direction at once when the screen comes back, not only with the next movement.
+        .onAppear { follow(recorder.movement) }
         .onChange(of: recorder.movement) { _, movement in
             follow(movement)
         }
@@ -170,36 +176,15 @@ struct RecordingView: View {
             if on { follow(recorder.movement) }
         }
         .overlay(alignment: .bottomTrailing) {
-            VStack(spacing: 10) {
-            Button {
-                byElevation.toggle()
-            } label: {
-                Image(systemName: "mountain.2")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .tint(byElevation ? Color.track : nil)
-            .accessibilityLabel(Text("Color the route by elevation"))
-            .accessibilityValue(Text(byElevation ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-            .accessibilityAddTraits(.isToggle)
-            Button {
-                headingUp.toggle()
-            } label: {
-                Image(systemName: headingUp ? "location.north.line.fill" : "location.north.line")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .tint(headingUp ? Color.track : nil)
-            .accessibilityLabel(Text("Direction of travel up"))
-            .accessibilityValue(Text(headingUp ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-            .accessibilityAddTraits(.isToggle)
+            // A column; where it would reach the compass at the top right (a small iPhone, in
+            // landscape with the credit of an OpenStreetMap style) the buttons sit in a row (B-377).
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 10) { mapButtons }
+                HStack(spacing: 10) { mapButtons }
             }
             .padding(12)
             .padding(.bottom, creditRoom)
+            .padding(.top, Self.topControlsRoom)
         }
         .overlay(alignment: .bottomLeading) {
             if let elevation {
@@ -219,6 +204,63 @@ struct RecordingView: View {
             }
             .padding(12)
         }
+    }
+
+    /// Color by elevation, direction of travel up and 2D/3D, the last one at the bottom right.
+    @ViewBuilder private var mapButtons: some View {
+        Button {
+            byElevation.toggle()
+        } label: {
+            Image(systemName: "mountain.2")
+                .font(.title3)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(byElevation ? Color.track : nil)
+        .accessibilityLabel(Text("Color the route by elevation"))
+        .accessibilityValue(Text(byElevation ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
+        Button {
+            change { $0.toggleHeadingUp() }
+        } label: {
+            Image(systemName: headingUp ? "location.north.line.fill" : "location.north.line")
+                .font(.title3)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(headingUp ? Color.track : nil)
+        .accessibilityLabel(Text("Direction of travel up"))
+        .accessibilityValue(Text(headingUp ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
+        // The label names what a tap shows: “3D” on the flat map, “2D” on the tilted one (B-377).
+        Button {
+            change { $0.toggleTilt() }
+        } label: {
+            Text(verbatim: perspective.tilted ? "2D" : "3D")
+                .font(.headline)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(Text("3D map"))
+        .accessibilityValue(Text(perspective.tilted ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
+    }
+
+    /// Kept free above the buttons, beside the 12 pt around them: the button for the own position and
+    /// the compass at the top right end about 165 pt from the top.
+    private static let topControlsRoom: CGFloat = 154
+
+    private var perspective: RecordingPerspective { RecordingPerspective(headingUp: headingUp, tilted: tilted) }
+
+    /// Changes how the map looks at the ride and remembers both settings.
+    private func change(_ action: (inout RecordingPerspective) -> Void) {
+        var changed = perspective
+        action(&changed)
+        headingUp = changed.headingUp
+        tilted = changed.tilted
     }
 
     /// Points at the bottom kept free for the credit of an OpenStreetMap style.
