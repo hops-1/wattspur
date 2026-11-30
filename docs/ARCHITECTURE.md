@@ -133,7 +133,7 @@ Die App legt bei jeder Änderung einen `WeekSnapshot` (Core) in die App Group `g
 | `Analysis/` | Summen und Trends, Rekorde, Vergleich, Karte (Filter, Dichte), neue Wege, Verlauf einer Strecke, Kurvigkeit, `TrackFigures` |
 | `Library/` | Filter, Quellen, Bike-Statistik und -Profil, Fahrer für „Mehr“ am iPhone (`RiderDetails`), Duplikat-Fakten, Tagesfilter, Summen für Woche und Monat, `WeekSnapshot` für das Widget |
 | `Exchange/` | `RideExchange`: das Austauschformat (JSON) und die Werte, die die iPhone-Views zeigen, aus beiden Quellen |
-| `Tour/` | Geplante Touren (B-372): `PlannedTour` (Name, Punkte mit Höhe, Strecke, Anstieg, Quelle, Schleife, Schlüssel für Doppel, Speicherformat der Punkte) und `PlannedTourReader` auf dem GPX-Leser (`trk` ohne echte Zeiten, `rte`) mit dem schnellen Blick `GPXContent` |
+| `Tour/` | Geplante Touren (B-372): `PlannedTour` (Name, Punkte mit Höhe, Strecke, Anstieg, Quelle, Schleife, Schlüssel für Doppel, Speicherformat der Punkte) und `PlannedTourReader` auf dem GPX-Leser (`trk` ohne echte Zeiten, `rte`) mit dem schnellen Blick `GPXContent`; für die Navigation (B-375) `RouteProgress` (Stelle auf der Linie, „abgekommen“, Einstieg unterwegs) und `TurnInstructions` (Abbiegehinweise nur aus der Form der Linie, Regel aus V-26) |
 | `Map/` | Kachelserver und Kachel-Rechnung (Web Mercator); kurvige Straßen von roadcurvature.com mit eigenem Dateiformat und KMZ-Leser |
 | `Support/` | Diagnosebericht, Versionen (`AppVersion`), Version und Commit der laufenden App (`AppInfo`), Links ins Handbuch für beide Apps (`HelpLinks`) |
 
