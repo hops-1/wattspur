@@ -471,24 +471,23 @@ public struct RecordingDevice: Codable, Hashable, Sendable {
         return device(activeID) ?? device(open.first?.id) ?? .without(.bike)
     }
 
-    /// The device “Navigate” starts a tour of `tourKind` with (B-375); `nil` for a car tour, which has
-    /// no navigation. A bicycle tour takes the next device of cycling. A motorcycle tour takes the
-    /// motorcycle used last, else a motorcycle without a device.
+    /// The device “Navigate” starts a tour of `tourKind` with (B-375). A bicycle tour takes the next
+    /// device of cycling. A car or motorcycle tour takes the vehicle of that kind used last, else one
+    /// without a device (B-403 for the car).
     ///
     /// - Parameters:
     ///   - lastOfSport: the last choice in the tour's sport.
-    ///   - lastRide: the device of the last ride of the tour's kind; for a motorcycle the last ride with
-    ///     one, `.without(.motorcycle)` when it had no device.
+    ///   - lastRide: the device of the last ride of the tour's kind; for a vehicle the last ride with
+    ///     one of that kind, `.without(tourKind)` when it had no device.
     public static func navigating(_ tourKind: BikeKind, last: RecordingDevice?, lastOfSport: RecordingDevice?,
                                   lastRide: RecordingDevice?, devices: [RideExchange.Bike],
-                                  activeID: UUID?) -> RecordingDevice? {
+                                  activeID: UUID?) -> RecordingDevice {
         switch tourKind.sport {
         case .vehicle:
-            guard tourKind == .motorcycle else { return nil }
-            let open = Set(devices.filter { !$0.isArchived && $0.kind == BikeKind.motorcycle.rawValue }.map(\.id))
+            let open = Set(devices.filter { !$0.isArchived && $0.kind == tourKind.rawValue }.map(\.id))
             return [last, lastOfSport, lastRide].lazy.compactMap { $0 }.first {
-                $0.kind == .motorcycle && ($0.bikeID.map(open.contains) ?? true)
-            } ?? .without(.motorcycle)
+                $0.kind == tourKind && ($0.bikeID.map(open.contains) ?? true)
+            } ?? .without(tourKind)
         case .cycling, .running:
             return next(for: .cycling, last: last, lastOfSport: lastOfSport, lastRideDeviceID: lastRide?.bikeID,
                         devices: devices, activeID: activeID)

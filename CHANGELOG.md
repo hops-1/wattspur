@@ -7,6 +7,13 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.8 (57)] – 2026-11-30
+
+iPhone and iPad 1.8 (57); the Mac stays at 1.11.3. The library and the iCloud schema are unchanged.
+
+### Changed
+- iPhone: navigation works for car tours too. “Navigate” starts the recording with the car you used last, else with “Car” without a device; the info window keeps the lateral acceleration (B-403).
+
 ## [iOS 1.8] – 2026-11-30
 
 Navigation along a planned tour and a tilted 3D map. iPhone and iPad 1.8 (56); the Mac stays at 1.11.3. The library and the iCloud schema are unchanged.

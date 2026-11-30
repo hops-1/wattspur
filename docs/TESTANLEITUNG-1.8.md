@@ -1,14 +1,14 @@
 # Testanleitung iPhone und iPad 1.8
 
-Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem Screenshot. Das Release bringt die **Navigation** entlang einer geplanten Rad- oder Motorrad-Tour (B-375), die **3D-Karte** bei der Aufnahme (B-377) und einen **neuen Aufbau** der Aufnahme. Der Mac bleibt 1.11.3.
+Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem Screenshot. Das Release bringt die **Navigation** entlang einer geplanten Rad-, Motorrad- oder Auto-Tour (B-375, Auto mit B-403 ab Build 57), die **3D-Karte** bei der Aufnahme (B-377) und einen **neuen Aufbau** der Aufnahme. Der Mac bleibt 1.11.3.
 
 Fahre nur, wenn es sicher ist. Schau auf die Straße, nicht auf das iPhone. Prüfe und notiere im Stand, oder lass es die Begleitung tun.
 
 ## 0. Vorher
 
-1. Am iPhone und iPad **1.8 (56)** aus TestFlight. *Mehr › Über Wattspur* zeigt die Nummer.
+1. Am iPhone und iPad **1.8 (57)** aus TestFlight. *Mehr › Über Wattspur* zeigt die Nummer.
 2. Zwei in komoot (oder einem anderen Planer) **geplante** Touren als GPX an Wattspur geben: eine für das **Rad**, eine für das **Motorrad** (beim Import **Motorrad** wählen, oder die Art in der Tour ändern). Gut sind Strecken mit ein paar Abzweigen, die du kennst.
-3. Dazu eine Tour der Art **Auto** (es reicht, bei einer Tour kurz die Art zu ändern).
+3. Dazu eine Tour der Art **Auto**. Hast du eine Tour zum Probieren auf **Motorrad** gestellt, stelle sie wieder auf **Auto**.
 4. Notiere unter *iOS-Einstellungen › Anzeige & Helligkeit › Automatische Sperre* den Wert. Für C.6 darf er nicht „Nie“ sein.
 
 ## A. Zu Hause (10 Minuten)
@@ -18,7 +18,7 @@ Fahre nur, wenn es sicher ist. Schau auf die Straße, nicht auf das iPhone. Prü
 3. **×** im Fenster: „Navigation beenden?“. **Abbrechen** ändert nichts. Beim zweiten Mal **Navigation beenden**: Die Aufnahme läuft weiter, ohne blaue Linie. Danach beenden und verwerfen.
 4. Noch einmal **Navigieren**, Wattspur im App-Umschalter wegwischen und wieder öffnen: Aufnahme **und** Navigation laufen weiter. Danach beenden und verwerfen.
 5. Motorrad-Tour: **Navigieren** startet mit dem zuletzt genutzten Motorrad, ohne ein solches mit **Motorrad** ohne eigenes Gerät. Danach beenden und verwerfen.
-6. Auto-Tour: **Navigieren** ist aus, darunter steht „Navigieren kannst du bei Rad- und Motorrad-Touren.“
+6. Auto-Tour: **Navigieren** startet mit dem zuletzt genutzten Auto, sonst mit **Auto** ohne eigenes Gerät. Unter Tempo, Strecke und Zeit steht die Querbeschleunigung. Danach beenden und verwerfen.
 7. iPad: **Navigieren** ist aus, darunter steht „Navigiert wird am iPhone.“
 
 ## B. Aufnahme ohne Navigation (Rad und Auto)
@@ -50,6 +50,16 @@ Fahre nur, wenn es sicher ist. Schau auf die Straße, nicht auf das iPhone. Prü
 2. **Bei höherem Tempo:** Kommen die Hinweise früh genug?
 3. **Kurvige Strecke:** Wie viele Pfeile kommen in Kurven ohne Abzweig? Stören sie? Dafür gibt es noch keine Erfahrung.
 4. Neben dem Tempo fehlt die Schräglage absichtlich. Nach der Fahrt steht sie wie gewohnt im Tour-Detail (wenn Bewegung & Fitness erlaubt ist).
+
+## D2. Autofahrt mit Navigation
+
+Das iPhone steckt in der Halterung. Bediene es nur im Stand.
+
+1. Dasselbe wie C.1, C.2, C.4 und C.9, dazu: **Kommen die Hinweise bei höherem Tempo früh genug?**
+2. **Kreisverkehr und Stadt:** Notiere fehlende, doppelte und unnötige Pfeile. Dafür gibt es noch keine Erfahrung.
+3. Hoch und quer: Hinweis, Querbeschleunigung, **Pause** und **Stopp** sind ganz zu sehen.
+4. **Sichern:** Die Fahrt steht beim Auto, mit ganzer Spur.
+5. Mit **CarPlay** verbunden: Die Aufnahme läuft wie gewohnt, Hinweise gibt es nur am iPhone.
 
 ## E. 3D-Karte (hoch und quer)
 

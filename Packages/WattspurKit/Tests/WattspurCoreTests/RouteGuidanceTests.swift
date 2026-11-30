@@ -214,20 +214,29 @@ struct NavigationDeviceTests {
     static let devices = [gravel, car, moto, oldMoto]
 
     private static func device(_ kind: BikeKind, last: RecordingDevice? = nil, lastOfSport: RecordingDevice? = nil,
-                               lastRide: RecordingDevice? = nil) -> RecordingDevice? {
+                               lastRide: RecordingDevice? = nil) -> RecordingDevice {
         RecordingDevice.navigating(kind, last: last, lastOfSport: lastOfSport, lastRide: lastRide, devices: devices,
                                    activeID: moto.id)
     }
 
-    @Test("No navigation for a car tour")
+    @Test("A car tour takes the car used last, else a car without a device (B-403)")
     func carTour() {
-        #expect(Self.device(.car, last: .without(.car)) == nil)
+        let car = RecordingDevice(bikeID: Self.car.id, kind: .car)
+        let moto = RecordingDevice(bikeID: Self.moto.id, kind: .motorcycle)
+        #expect(Self.device(.car, last: car) == car)
+        #expect(Self.device(.car, last: moto, lastOfSport: moto, lastRide: car) == car)
+        #expect(Self.device(.car, last: .without(.car), lastRide: car) == .without(.car))
+        // Never used, even with a car among the devices: without one.
+        #expect(Self.device(.car, last: moto, lastOfSport: moto) == .without(.car))
+        // A deleted car does not count.
+        let gone = RecordingDevice(bikeID: UUID(), kind: .car)
+        #expect(Self.device(.car, last: gone, lastRide: gone) == .without(.car))
     }
 
     @Test("A bicycle tour starts with a bicycle, also right after a car ride")
     func bicycleTour() {
         let car = RecordingDevice(bikeID: Self.car.id, kind: .car)
-        #expect(Self.device(.bike, last: car)?.bikeID == Self.gravel.id)
+        #expect(Self.device(.bike, last: car).bikeID == Self.gravel.id)
         #expect(Self.device(.bike, last: car, lastOfSport: .without(.bike)) == .without(.bike))
     }
 

@@ -221,15 +221,15 @@ struct PlannedTourDetailView: View {
 
     // MARK: - Sections
 
-    /// Starts the recording along the tour (B-375) with a device of its kind; not for a car tour,
-    /// and not on the iPad, which records no rides.
+    /// Starts the recording along the tour (B-375) with a device of its kind; not on the iPad, which
+    /// records no rides.
     private var navigateSection: some View {
-        let forVehicle = tour.kind != .car
-        let possible = RecordingAvailability.isSupported && forVehicle && (detail?.points.count ?? 0) > 1
+        let possible = RecordingAvailability.isSupported && (detail?.points.count ?? 0) > 1
         return Section {
             Button {
-                guard let points = detail?.points, let device = library.navigationDevice(for: tour.kind) else { return }
-                recorder.start(device: device, tour: RecordedTour(id: tour.id, name: tour.name, points: points))
+                guard let points = detail?.points else { return }
+                recorder.start(device: library.navigationDevice(for: tour.kind),
+                               tour: RecordedTour(id: tour.id, name: tour.name, points: points))
             } label: {
                 Label("Navigate", systemImage: "location.north.line.fill")
                     .frame(maxWidth: .infinity)
@@ -243,12 +243,10 @@ struct PlannedTourDetailView: View {
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
         } footer: {
-            if !RecordingAvailability.isSupported {
-                Text("You navigate on the iPhone.")
-            } else if forVehicle {
+            if RecordingAvailability.isSupported {
                 Text("Starts the recording and guides you along the tour.")
             } else {
-                Text("Navigation is for bicycle and motorcycle tours.")
+                Text("You navigate on the iPhone.")
             }
         }
     }

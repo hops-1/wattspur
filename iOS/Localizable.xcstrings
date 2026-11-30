@@ -1119,16 +1119,6 @@
         }
       }
     },
-    "Navigation is for bicycle and motorcycle tours." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigieren kannst du bei Rad- und Motorrad-Touren."
-          }
-        }
-      }
-    },
     "Segment" : {
       "localizations" : {
         "de" : {
