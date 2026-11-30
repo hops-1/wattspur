@@ -671,7 +671,7 @@ Ideen von Nils und Claude gesammelt, von Nils geordnet; Stories im BACKLOG „iO
 
 ### 10.23 Geplante Touren und Navigation (22.11.2026)
 
-Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten von Nils; Stories im BACKLOG „Geplante Touren und Navigation“ (B-371 bis B-378, V-22). Betrifft IDEA-26. Ergänzt am 30.11.2026 mit dem Plan für iOS 1.8 (V-26, B-402).
+Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten von Nils; Stories im BACKLOG „Geplante Touren und Navigation“ (B-371 bis B-378, V-22). Betrifft IDEA-26. Ergänzt am 30.11.2026 mit dem Plan für iOS 1.8 (V-26, B-402) und für iOS 1.8.1 (V-27, B-390, B-391).
 
 | Thema | Entscheidung | Auswirkung |
 |---|---|---|
@@ -695,3 +695,6 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Design Teil 2 (30.11.2026) | Hinweis unten im Info-Fenster bei den Werten; Zustände ruhig (die Karte zeigt es); runde Knöpfe; geplante Linie breit und halb durchsichtig; eigener Punkt im unteren Drittel; Motorrad ohne Schräglage | B-374, B-375, B-377 |
 | Aufnahme ohne Navigation (30.11.2026) | sieht ähnlich aus wie beim Navigieren, ohne Navigationshinweise, mit kleinerem Info-Fenster | B-375 |
 | Dicht folgende Hinweise (30.11.2026) | klein „dann“ mit dem nächsten Pfeil, wenn er höchstens 100 m danach kommt | B-375 |
+| Google-Maps-Route (30.11.2026) | kommt als GPX-Datei, die die Nutzerin oder der Nutzer selbst erzeugt; Wattspur berechnet nichts aus dem Link, lädt ihn nicht und verbindet sich weder mit Google noch mit einem Umwandler. Grund: Apples Entwickler-Vertrag erlaubt nicht, berechnete Routen zu speichern, und Googles Linie darf Wattspur nicht holen (BACKLOG „iOS 1.8.1“) | B-390 |
+| Hinweis und Handbuch (30.11.2026) | ein geteilter Google-Maps-Link erklärt den Weg über eine Datei; kein Umwandler wird genannt; vorher werden die Abbiegepfeile an einer umgewandelten Route geprüft; iOS 1.8.1, Mac bleibt 1.11.3 | V-27, B-390 |
+| Apple Karten (30.11.2026) | Routen aus Apple Karten sind zurückgestellt (gleiches Speicher-Verbot); kein KML-Import | B-391, V-24 |
