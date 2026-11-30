@@ -62,16 +62,16 @@ The tab **Tours** is between **Rides** and **Map**.
 The sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour on the right, as on the iPhone. A narrow window shows the list first. You navigate on the iPhone.
 
 ## Navigating
-From iPhone 1.8. Wattspur guides you along a bicycle or motorcycle tour. The button does not work for car tours, nor on the iPad and Mac.
+From iPhone 1.8. Wattspur guides you along a bicycle, motorcycle or car tour (cars from 1.8, build 57). The button does not work on the iPad and Mac. In a car the iPhone belongs in a mount; use it only while standing. The navigation does not show in CarPlay.
 
-**Starting:** open the tour and tap **Navigate**. That begins a recording like **Start Ride**. A bicycle tour starts with your bike, a motorcycle tour with the motorcycle you used last, else with **Motorcycle** without a device of your own.
+**Starting:** open the tour and tap **Navigate**. That begins a recording like **Start Ride**. A bicycle tour starts with your bike, a motorcycle tour with the motorcycle you used last, else with **Motorcycle** without a device of your own. A car tour likewise starts with the car you used last, else with **Car**. You can still change the device when you save.
 
 **The map:** the planned line lies on the map wide, blue and half transparent, your track on top. The direction of travel is always up and your position in the lower third. Two round buttons sit at the bottom right:
 
 - **3D** and **2D** switch between the tilted and the flat map (on Apple's maps only).
 - The **sun** keeps the screen on. It is on at first and works only while Wattspur is in front. Off, the iPhone dims after its usual time.
 
-**The info window** shows the next hint at the top: an arrow in the blue field, the distance to it, what is left of the tour and the ascent still to go (without heights in the tour only the distance). If the next turn follows at most 100 m later, **then** and its arrow stand below. Under it are speed, distance and time; a swipe shows the profile of your ride. Held sideways, all of it is in the bar on the left.
+**The info window** shows the next hint at the top: an arrow in the blue field, the distance to it, what is left of the tour and the ascent still to go (without heights in the tour only the distance). If the next turn follows at most 100 m later, **then** and its arrow stand below. Under it are speed, distance and time, in a car the lateral acceleration too; a swipe shows the profile of your ride. Held sideways, all of it is in the bar on the left.
 
 **On the way:**
 

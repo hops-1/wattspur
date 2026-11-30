@@ -25,6 +25,9 @@ Stories: V-26, B-374, B-375 und B-377 (iOS 1.8, 30.11.2026). Davor: [Lern-Notiz 
 - **Berechnete Eigenschaft statt zweitem Zustand:** `tilted` ergibt sich aus Wunsch, „Fahrtrichtung oben“ und Kartenstil. So bleibt der Wunsch nach 3D erhalten, während eine OpenStreetMap-Karte flach ist.
 - **Altes Format lesen:** Neue Felder im Aufnahme-Protokoll sind optional. Aufnahmen von früher lassen sich weiter lesen.
 
+## Nachtrag: Auto-Touren (B-403)
+Nach dem ersten Test wollte Nils auch im Auto navigieren. Die Rechnung wusste nie etwas vom Fahrzeug; gesperrt waren nur der Knopf und die Wahl des Geräts. `RecordingDevice.navigating` gibt jetzt immer ein Gerät zurück, darum ist der Rückgabewert nicht mehr optional und der Compiler zeigt jede Stelle, die noch mit „keins“ rechnete.
+
 ## Selbst nachprüfen
 1. `swift test --no-parallel --filter 'RouteProgress|TurnInstructions|RouteGuidance|RecordingPerspective|RecordingMapZoom'` im Paket `WattspurKit`: alle Tests grün.
 2. Die iPhone-App im Simulator mit erfundenen Touren (`-WattspurDemoTours 5`) starten, eine Rad-Tour öffnen und **Navigieren** tippen: Das Fenster zeigt den Abstand zur Route, der Start ist grün.

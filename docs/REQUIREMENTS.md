@@ -688,6 +688,7 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Neuberechnen | bei Abweichung, eigene Story, darf später kommen; zuerst ohne Dienst, dann Spike zu Radrouten von MapKit | B-378 |
 | Design | vor Teil 1 und vor Teil 2 Designvorschläge im Hoch- und Querformat, Nils wählt | B-371, B-374 |
 | Fahrzeuge (30.11.2026) | Navigation für Rad- und Motorrad-Touren, nicht für Auto-Touren; die Aufnahme startet mit einem Gerät zur Art der Tour | B-375 |
+| Auto (30.11.2026, nach dem ersten Test) | Navigation auch für Auto-Touren, das ersetzt „nicht für Auto-Touren“; die Aufnahme startet mit dem zuletzt genutzten Auto, sonst „Auto“ ohne Gerät | B-403 |
 | 3D-Karte (30.11.2026) | kommt zusammen mit der Navigation in iOS 1.8 | B-377 |
 | 3D und Kartenstile (30.11.2026) | 3D nur mit den Apple-Karten; auf den OpenStreetMap-Stilen bleibt die Karte flach, ohne Knopf „2D/3D“, und die Wahl bleibt gemerkt | B-377 |
 | Mac (30.11.2026) | bleibt bei iOS 1.8 auf 1.11.3; ein neues Mac-Release kommt, wenn es am Mac etwas Neues gibt | – |

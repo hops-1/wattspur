@@ -116,15 +116,15 @@ final class PhoneLibrary {
         return nextRecordingDevice(in: shownSport(stored))
     }
 
-    /// The device “Navigate” starts a tour with (B-375); `nil` for a car tour.
-    func navigationDevice(for kind: BikeKind) -> RecordingDevice? {
+    /// The device “Navigate” starts a tour with (B-375).
+    func navigationDevice(for kind: BikeKind) -> RecordingDevice {
         let bikes = state?.bikes ?? []
-        // The newest ride of the tour's kind: for a motorcycle only rides with a motorcycle.
+        // The newest ride of the tour's kind: for a vehicle only rides with one of that kind.
         let lastRide = state?.only(kind.sport).rides
             .compactMap { ride -> (Date, RecordingDevice)? in
                 let bike = bikes.first { $0.id == ride.bikeID }
                 let rideKind = BikeKind.of(device: bike?.kind, ride: ride.kind)
-                guard kind != .motorcycle || rideKind == .motorcycle else { return nil }
+                guard kind.sport != .vehicle || rideKind == kind else { return nil }
                 return (ride.startDate, RecordingDevice(bikeID: bike?.id, kind: rideKind))
             }
             .max { $0.0 < $1.0 }?.1

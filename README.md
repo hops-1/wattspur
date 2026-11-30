@@ -7,7 +7,7 @@ Auswerte-App für Fahrten mit dem eBike, Rad, Auto und Motorrad, für Mac, iPhon
 - **Fahrten:** Detail mit Karte und verknüpften Diagrammen (Höhe, Geschwindigkeit, Leistung, Trittfrequenz), Fahrten zusammenfügen, Tourenvergleich, PDF- und GPX-Export.
 - **Auswertung** nach Zeitraum oder Auswahl, **Highlights** mit Jahresrückblick, Rekorden und Zielen, **Karte aller Fahrten** mit Heatmap und neuen Wegen.
 - **Profil und mehrere Geräte:** jede Fahrt gehört zu einem Gerät (Bikes, E-Scooter, Autos, Motorräder), jede Ansicht lässt sich nach Gerät und Quelle filtern. Fahrzeuge stehen in einer eigenen Rubrik und nicht in den Rad-Summen.
-- **iPhone und iPad:** Aufnahme am iPhone mit Karte (auf Apple-Karten auch in 3D), Navigation entlang geplanter Rad- und Motorrad-Touren, Live-Aktivität und Siri, Auto-Start im Auto über eine Kurzbefehl-Automation, Übersicht mit Highlights, Karte aller Fahrten; am iPad dazu Analyse, Highlights und Vergleich wie am Mac. Sync mit dem Mac über das eigene iCloud-Konto.
+- **iPhone und iPad:** Aufnahme am iPhone mit Karte (auf Apple-Karten auch in 3D), Navigation entlang geplanter Touren (Rad, Motorrad, Auto), Live-Aktivität und Siri, Auto-Start im Auto über eine Kurzbefehl-Automation, Übersicht mit Highlights, Karte aller Fahrten; am iPad dazu Analyse, Highlights und Vergleich wie am Mac. Sync mit dem Mac über das eigene iCloud-Konto.
 
 ## Download
 **iPhone und iPad:** ab iOS 26, über TestFlight; Version 1.5 ist die Version für den App Store. Neue Versionen kommen zuerst in TestFlight.

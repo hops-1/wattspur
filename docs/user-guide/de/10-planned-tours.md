@@ -62,16 +62,16 @@ Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 In der Seitenleiste steht **Geplante Touren** nach **Fahrten**: links die Touren, rechts die gewählte Tour, wie am iPhone. In einem schmalen Fenster steht erst die Liste. Navigiert wird am iPhone.
 
 ## Navigieren
-Ab iPhone 1.8. Wattspur führt dich entlang einer Rad- oder Motorrad-Tour. Bei Auto-Touren geht der Knopf nicht, am iPad und Mac auch nicht.
+Ab iPhone 1.8. Wattspur führt dich entlang einer Rad-, Motorrad- oder Auto-Tour (Auto ab 1.8, Build 57). Am iPad und Mac geht der Knopf nicht. Im Auto gehört das iPhone in eine Halterung; bediene es nur im Stand. In CarPlay erscheint die Navigation nicht.
 
-**Starten:** Öffne die Tour und tippe auf **Navigieren**. Damit beginnt eine Aufnahme wie mit **Fahrt starten**. Eine Rad-Tour startet mit deinem Rad, eine Motorrad-Tour mit dem zuletzt genutzten Motorrad, sonst mit **Motorrad** ohne eigenes Gerät.
+**Starten:** Öffne die Tour und tippe auf **Navigieren**. Damit beginnt eine Aufnahme wie mit **Fahrt starten**. Eine Rad-Tour startet mit deinem Rad, eine Motorrad-Tour mit dem zuletzt genutzten Motorrad, sonst mit **Motorrad** ohne eigenes Gerät. Eine Auto-Tour startet ebenso mit dem zuletzt genutzten Auto, sonst mit **Auto**. Beim Sichern kannst du das Gerät noch ändern.
 
 **Die Karte:** Die geplante Linie liegt breit, blau und halb durchsichtig auf der Karte, deine Spur darüber. Die Fahrtrichtung ist immer oben und dein Punkt im unteren Drittel. Rechts unten sitzen zwei runde Knöpfe:
 
 - **3D** und **2D** wechseln zwischen geneigter und flacher Karte (nur auf den Apple-Karten).
 - Die **Sonne** hält den Bildschirm an. Sie ist zu Beginn eingeschaltet und wirkt nur, solange Wattspur vorn ist. Aus, wird das iPhone nach seiner gewohnten Zeit dunkel.
 
-**Das Info-Fenster** zeigt oben den nächsten Hinweis: ein Pfeil im blauen Feld, der Abstand, die restliche Strecke und die restlichen Höhenmeter (ohne Höhen in der Tour nur die Strecke). Folgt der nächste Abzweig höchstens 100 m danach, steht darunter **dann** mit seinem Pfeil. Darunter stehen Tempo, Strecke und Zeit; ein Wisch zeigt das Profil deiner Fahrt. Quer gehalten steht alles in der Leiste links.
+**Das Info-Fenster** zeigt oben den nächsten Hinweis: ein Pfeil im blauen Feld, der Abstand, die restliche Strecke und die restlichen Höhenmeter (ohne Höhen in der Tour nur die Strecke). Folgt der nächste Abzweig höchstens 100 m danach, steht darunter **dann** mit seinem Pfeil. Darunter stehen Tempo, Strecke und Zeit, beim Auto auch die Querbeschleunigung; ein Wisch zeigt das Profil deiner Fahrt. Quer gehalten steht alles in der Leiste links.
 
 **Unterwegs:**
 
