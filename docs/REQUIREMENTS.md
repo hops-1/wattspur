@@ -671,7 +671,7 @@ Ideen von Nils und Claude gesammelt, von Nils geordnet; Stories im BACKLOG „iO
 
 ### 10.23 Geplante Touren und Navigation (22.11.2026)
 
-Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten von Nils; Stories im BACKLOG „Geplante Touren und Navigation“ (B-371 bis B-378, V-22). Betrifft IDEA-26. Ergänzt am 30.11.2026 mit dem Plan für iOS 1.8 (V-26, B-402) und für iOS 1.8.1 (V-27, V-28, B-390, B-391, B-404).
+Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten von Nils; Stories im BACKLOG „Geplante Touren und Navigation“ (B-371 bis B-378, V-22). Betrifft IDEA-26. Ergänzt am 30.11.2026 mit dem Plan für iOS 1.8 (V-26, B-402) und für iOS 1.8.1 (V-27, V-28, B-390, B-391, B-404, B-405).
 
 | Thema | Entscheidung | Auswirkung |
 |---|---|---|
@@ -700,3 +700,4 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Apple Karten (30.11.2026) | Routen aus Apple Karten sind zurückgestellt (gleiches Speicher-Verbot); kein KML-Import | B-391, V-24 |
 | Selbst über Google rechnen (30.11.2026) | wird nicht gebaut: Tour nur 30 Tage, nicht teilbar, Google-Konto mit Zahlungsmittel, neuer Datenweg; falls je neu geplant, mit eigenem Schlüssel je Person; Googles Webseite wird nicht ausgelesen | – |
 | Test-Schalter Umwandler (30.11.2026) | unter „Mehr“, aus als Standard: Wattspur zeigt mapstogpx.com (fest in der App) in der App, die Nutzerin oder der Nutzer bedient die Seite selbst, die GPX-Datei landet unter „Touren“; kein automatischer Aufruf, weil der Betreiber automatischen Verkehr sperrt und keine Erlaubnis vorliegt; keine Anfrage an den Betreiber; nur TestFlight, vor dem App Store neu entscheiden; `PRIVACY.md` nennt den Datenweg | V-28, B-404 |
+| Pfeil-Regel nach V-27 (30.11.2026) | auf der umgewandelten Route bleibt die Regel, nur der falsche Pfeil durch einen winzigen Rückschritt wird zuerst behoben (iOS 1.8.1, vor dem Google-Hinweis) | V-27, B-405 |
