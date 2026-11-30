@@ -70,65 +70,6 @@ extension Sequence where Element: PlannedTourListed {
     public func tours(of sport: Sport) -> [Element] { filter { $0.kind.sport == sport } }
 }
 
-/// The two ends of a filter slider (B-399); `nil` on a side means no limit there.
-public struct ValueLimits: Sendable, Equatable {
-    public var lower: Double?
-    public var upper: Double?
-
-    public init(lower: Double? = nil, upper: Double? = nil) {
-        self.lower = lower
-        self.upper = upper
-    }
-
-    public var isSet: Bool { lower != nil || upper != nil }
-
-    /// Both limits belong to the range.
-    public func contains(_ value: Double) -> Bool {
-        if let lower, value < lower { return false }
-        if let upper, value > upper { return false }
-        return true
-    }
-}
-
-/// The scale of a filter slider (B-399): from 0 to the largest value of the tours shown, rounded up
-/// to a step that suits its size. A thumb at an end sets no limit.
-public struct SliderScale: Sendable, Equatable {
-    public var step: Double
-    public var maximum: Double
-
-    /// - Parameter steps: pairs of "up to this value" and the step there, ascending; larger values
-    ///   take `coarsest`.
-    init(values: [Double], steps: [(upTo: Double, step: Double)], coarsest: Double) {
-        let largest = max(values.max() ?? 0, 0)
-        let step = steps.first { largest <= $0.upTo }?.step ?? coarsest
-        self.step = step
-        maximum = max((largest / step).rounded(.up), 1) * step
-    }
-
-    /// Kilometres in steps of 1, 5 or 10 km; values in metres.
-    public static func distance(_ tours: some Sequence<some PlannedTourListed>) -> SliderScale {
-        SliderScale(values: tours.map(\.distance), steps: [(50_000, 1_000), (200_000, 5_000)], coarsest: 10_000)
-    }
-
-    /// Metres of ascent in steps of 10, 50 or 100 m.
-    public static func ascent(_ tours: some Sequence<some PlannedTourListed>) -> SliderScale {
-        SliderScale(values: tours.compactMap { $0.ascent.map(Double.init) }, steps: [(500, 10), (2_000, 50)], coarsest: 100)
-    }
-
-    /// Where the thumbs stand for the limits; limits beyond the scale stand at its ends.
-    public func positions(of limits: ValueLimits) -> (low: Double, high: Double) {
-        let low = min(max(limits.lower ?? 0, 0), maximum)
-        return (low, max(min(limits.upper ?? maximum, maximum), low))
-    }
-
-    /// The limits for two thumb positions, snapped to the step.
-    public func limits(low: Double, high: Double) -> ValueLimits {
-        func snapped(_ value: Double) -> Double { min(max((value / step).rounded() * step, 0), maximum) }
-        let low = snapped(low), high = max(snapped(high), low)
-        return ValueLimits(lower: low > 0 ? low : nil, upper: high < maximum ? high : nil)
-    }
-}
-
 /// Search and filters of the tour lists (B-373, B-399): the name, length and ascent between two
 /// limits, car or motorcycle, loop or one way, and where the tour comes from.
 public struct PlannedTourFilter: Sendable, Equatable {
@@ -180,9 +121,7 @@ public struct PlannedTourFilter: Sendable, Equatable {
         let search = trimmedText
         if !search.isEmpty, !tour.name.localizedStandardContains(search) { return false }
         if !distance.contains(tour.distance) { return false }
-        if ascent.isSet {
-            guard let metres = tour.ascent, ascent.contains(Double(metres)) else { return false }
-        }
+        if !ascent.contains(optional: tour.ascent) { return false }
         if let kind, tour.kind != kind { return false }
         switch shape {
         case .all: break

@@ -13,8 +13,9 @@ enum SettingsKey {
     static let multiSelectTipDone = "multiSelectTipDone"
     static let rideSortOrder = "rideSortOrder"
     static let ridePeriod = "ridePeriod"
-    /// The distance band of the ride list (B-244), shared rule with the iPhone (`RideFilter`).
-    static let rideDistance = "rideDistance"
+    /// Length and ascent of the ride list, from … to (B-401), as `ValueLimits` text.
+    static let rideDistanceLimits = "rideDistanceLimits"
+    static let rideAscentLimits = "rideAscentLimits"
     static let bikeFilterRides = "bikeFilter.rides"
     /// The sport the main window shows (B-288); not synced, each device has its own.
     static let shownSport = "shownSport"

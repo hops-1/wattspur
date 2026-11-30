@@ -161,7 +161,7 @@ If you do not want the screen to turn, switch on the orientation lock in the Con
 Above the ride list:
 - **Search** for a name, for example “Michelstadt”. Upper and lower case do not matter.
 - **Period:** this week, this month, this year, the last 30 or 365 days, or all rides.
-- **Distance:** under 10 km, 10–25 km, 25–50 km or over 50 km.
+- **Length** and **Ascent:** one slider each from **from** to **to** (from iPhone and iPad 1.7.2; before there were fixed steps for the distance). The sliders run up to the longest ride and the biggest ascent of the chosen sport; a handle at an end sets no limit. When set, the pill shows both values.
 - **Bike:** only from two bikes on.
 - **Source:** **Bosch FIT** or **GPX**. GPX includes your recordings from the iPhone, because Wattspur saves them as GPX. The menu shows once there is a GPX ride.
 

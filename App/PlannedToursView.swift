@@ -147,11 +147,10 @@ struct PlannedToursView: View {
     }
 
     private var filterPanel: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            PlannedTourLimitControl(value: .distance, scale: .distance(inSport), limits: $filter.distance)
-            if inSport.contains(where: { $0.ascent != nil }) {
-                PlannedTourLimitControl(value: .ascent, scale: .ascent(inSport), limits: $filter.ascent)
-            }
+        FilterSliderPanel(distanceScale: .distance(inSport),
+                          ascentScale: inSport.contains { $0.ascent != nil } ? .ascent(inSport) : nil,
+                          distance: $filter.distance, ascent: $filter.ascent,
+                          isSet: filter.hasFilters, reset: { filter.reset() }) {
             if sport == .vehicle {
                 Picker("Type", selection: $filter.kind) {
                     Text("All Types").tag(BikeKind?.none)
@@ -161,14 +160,7 @@ struct PlannedToursView: View {
                 }
                 .pickerStyle(.segmented)
             }
-            HStack {
-                Spacer()
-                Button("Reset") { filter.reset() }
-                    .disabled(!filter.hasFilters)
-            }
         }
-        .padding(16)
-        .frame(width: 300)
     }
 
     private var noMatches: some View {

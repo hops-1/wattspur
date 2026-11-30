@@ -304,11 +304,6 @@ struct PlannedTourFilterBar: View {
     var shown: Int
     var importFiles: () -> Void
     @Environment(\.isPadLayout) private var isPadLayout
-    /// The pill whose slider is open, and its limits when it opened: the pill keeps that look until
-    /// the slider closes, so the popover does not move under the finger.
-    @State private var slider: PlannedTourLimitControl.Value?
-    @State private var limitsAtOpening = ValueLimits()
-
     private var applied: PlannedTourFilter { filter.resolved(sport: sport) }
     /// The source pill only when the tours come from more than one source.
     private var hasSeveralSources: Bool { Set(tours.map(\.source)).count > 1 }
@@ -350,9 +345,9 @@ struct PlannedTourFilterBar: View {
 
     @ViewBuilder private var pills: some View {
         SportMenu()
-        sliderPill(.distance, scale: .distance(tours), limits: $filter.distance)
+        SliderPill(value: .distance, scale: .distance(tours), limits: $filter.distance)
         if tours.contains(where: { $0.ascent != nil }) {
-            sliderPill(.ascent, scale: .ascent(tours), limits: $filter.ascent)
+            SliderPill(value: .ascent, scale: .ascent(tours), limits: $filter.ascent)
         }
         if sport == .vehicle {
             Menu {
@@ -400,33 +395,6 @@ struct PlannedTourFilterBar: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Reset"))
-        }
-    }
-
-    /// A pill that opens the slider “from … to” (B-399); set, it shows the two values.
-    private func sliderPill(_ value: PlannedTourLimitControl.Value, scale: SliderScale,
-                            limits: Binding<ValueLimits>) -> some View {
-        let shown = slider == value ? limitsAtOpening : limits.wrappedValue
-        let positions = scale.positions(of: shown)
-        let range = "\(value.text(positions.low)) – \(value.text(positions.high))"
-        return Button {
-            limitsAtOpening = limits.wrappedValue
-            slider = value
-        } label: {
-            FilterChip(verbatim: shown.isSet ? range : value.title, active: shown.isSet)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: value.title))
-        .accessibilityValue(Text(verbatim: shown.isSet ? range : ""))
-        .popover(isPresented: Binding(get: { slider == value }, set: { if !$0 { slider = nil } })) {
-            VStack(alignment: .trailing, spacing: 12) {
-                PlannedTourLimitControl(value: value, scale: scale, limits: limits)
-                Button("Reset") { limits.wrappedValue = ValueLimits() }
-                    .disabled(!limits.wrappedValue.isSet)
-            }
-            .padding(16)
-            .frame(width: 300)
-            .presentationCompactAdaptation(.popover)
         }
     }
 

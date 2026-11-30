@@ -74,7 +74,7 @@ struct RidesView: View {
     private func filterBar(_ state: RideExchange.Library, months: [RideExchange.Library.Month]) -> some View {
         RideFilterBar(filter: $filter, compact: sideBySide, sport: sport,
                       bikes: state.devices(of: sport).filter { !$0.isArchived || $0.id == filter.bike.bikeID },
-                      hasGPXRides: hasGPXRides(state),
+                      rides: state.only(sport).rides, hasGPXRides: hasGPXRides(state),
                       shown: months.reduce(0) { $0 + $1.rides.count }, total: state.only(sport).rides.count,
                       importFiles: { phoneImport.choosingFiles = true })
     }
