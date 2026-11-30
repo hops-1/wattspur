@@ -70,6 +70,23 @@ struct PlannedTourReaderTests {
         #expect(tour.points.count > 2)
     }
 
+    @Test("A converted route: dense points with wide gaps, waypoints, no heights, a time only in the metadata (B-390)")
+    func convertedRoute() throws {
+        let data = try GPXFixture.data("converted-planned-tour")
+        #expect(PlannedTourReader.content(of: data) == .plannedTour)
+        #expect(PlannedTourReader.content(of: data).isTourWithoutAsking)
+        let tour = try reader.read(data)
+        #expect(tour.name == "Erfundene umgewandelte Route")
+        #expect(tour.source == .gpx)
+        #expect(tour.points.count > 80, "the waypoints are left out, the track is read")
+        #expect(tour.points.allSatisfy { $0.altitude == nil })
+        #expect(tour.ascent == nil && tour.descent == nil)
+        #expect(abs(tour.distance - 1440) < 5)
+        let steps = zip(PlannedTour.distances(of: tour.points).dropFirst(), PlannedTour.distances(of: tour.points)).map { $0 - $1 }
+        #expect(steps.filter { $0 > 200 }.count == 2)
+        #expect(TurnInstructions(points: tour.points).turns.map(\.direction) == [.right, .right])
+    }
+
     @Test("A loop ends where it starts")
     func loop() throws {
         let out = (0..<5).map { "<trkpt lat=\"\(Tour.latitude($0, spacing: 200))\" lon=\"9.0\"></trkpt>" }

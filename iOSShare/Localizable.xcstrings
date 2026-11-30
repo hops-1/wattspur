@@ -101,6 +101,16 @@
         }
       }
     },
+    "Google Maps shares only a link.\n1. Turn the route into a GPX file with a converter of your choice.\n2. Share that file to Wattspur.\n3. Choose the type when Wattspur asks. The tour lands under Tours." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Maps teilt nur einen Link.\n1. Mach aus der Route eine GPX-Datei, mit einem Umwandler deiner Wahl.\n2. Teile diese Datei an Wattspur.\n3. Wähle die Art, wenn Wattspur fragt. Die Tour liegt unter „Touren“."
+          }
+        }
+      }
+    },
     "In Garmin Connect, open the activity and export it as GPX or as the original FIT file, then share the file to Wattspur." : {
       "localizations" : {
         "de" : {

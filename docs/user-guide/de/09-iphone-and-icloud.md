@@ -86,7 +86,7 @@ Ab 0.7.0 steht **Wattspur** in der Reihe der Apps im Teilen-Menü, auch bei Apps
 
 - **Puls, Trittfrequenz und Leistung** liest Wattspur auch aus GPX-Dateien anderer Tracker, wenn die Datei sie hat (Garmin, Wahoo, Strava).
 - **Eine geplante Tour aus komoot** wird ab iPhone 1.7 eine geplante Tour im Tab **Touren** (siehe [Geplante Touren](10-planned-tours.md)). Bis 1.6 sagte Wattspur: „Das ist eine geplante Route, keine Fahrt.“
-- **Ein Link** (zum Beispiel komoot.com/tour/…) ist keine Fahrt. Wattspur lädt keine Links, sagt dir aber, wie du in dieser App die GPX-Datei exportierst.
+- **Ein Link** (zum Beispiel komoot.com/tour/…) ist keine Fahrt. Wattspur lädt keine Links, sagt dir aber, wie du in dieser App die GPX-Datei exportierst. Bei einem Link aus Google Maps erklärt es ab 1.8.1 den Weg über eine [Datei](10-planned-tours.md#eine-route-aus-google-maps).
 
 Diese Apps sind getestet:
 
@@ -96,6 +96,7 @@ Diese Apps sind getestet:
 | komoot | gefahrene Tour als GPX-Datei | geht (geprüft mit 0.7.0); eine geplante Tour kommt ab 1.7 unter **Touren**, ein Link gibt den Hinweis |
 | Strava | Aktivität als GPX-Datei | noch nicht geprüft |
 | Garmin Connect | Aktivität als GPX- oder FIT-Datei | noch nicht geprüft |
+| Google Maps | nur ein Link | ab 1.8.1 ein Hinweis; die Route kommt als [GPX-Datei](10-planned-tours.md#eine-route-aus-google-maps) |
 
 ## FIT und GPX aus der Dateien-App
 Ab 0.6.2 holt Wattspur auch Dateien, die schon in der Dateien-App liegen, ganz ohne Mac:

@@ -2,8 +2,8 @@ import Foundation
 
 /// What the share extension of the iPhone app makes of the things another app shares (B-301).
 /// Apps share a real file (Flow, Files), plain data with or without a name (some trackers), or only a
-/// link (komoot, Strava). Wattspur reads FIT and GPX; a link it does not load, but says how to get
-/// the file.
+/// link (komoot, Strava, Google Maps). Wattspur reads FIT and GPX; a link it does not load, but says
+/// how to get the file.
 public enum SharedItem {
     /// The file type of shared data, from its content first and its name second: `"fit"`, `"gpx"`,
     /// or nil when it is neither. Data without a name still gets its type this way.
@@ -48,7 +48,7 @@ public enum SharedItem {
 
     /// The service a shared link comes from, for the hint how to export the file there.
     public enum LinkSource: String, Sendable, Equatable {
-        case komoot, strava, garmin, other
+        case komoot, strava, garmin, googleMaps, other
     }
 
     /// A shared web link (`http`, `https`): where it is from. Nil for other URLs, such as files.
@@ -59,7 +59,22 @@ public enum SharedItem {
         if on("komoot.com") || on("komoot.de") { return .komoot }
         if on("strava.com") || on("strava.app.link") { return .strava }
         if on("garmin.com") { return .garmin }
+        if isGoogleMaps(host: host, path: url.path()) { return .googleMaps }
         return .other
+    }
+
+    /// A link to Google Maps (B-390): the short links its apps share, and `/maps` on Google's own
+    /// domains (`google.com`, `google.de`, `google.co.uk`, `google.com.au`, with or without `www` or
+    /// `maps` in front).
+    static func isGoogleMaps(host: String, path: String) -> Bool {
+        let toMaps = path == "/maps" || path.hasPrefix("/maps/")
+        if host == "maps.app.goo.gl" { return true }
+        if host == "goo.gl" { return toMaps }
+        // The whole host, so that `google.example.com` or `google.com.example.org` do not count.
+        guard let match = host.wholeMatch(of: /(www\.|maps\.)?google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})/) else {
+            return false
+        }
+        return match.1 == "maps." || toMaps
     }
 
     /// Finds a web link in shared text (“Look at my tour on komoot: https://…”).

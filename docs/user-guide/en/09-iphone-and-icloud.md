@@ -86,7 +86,7 @@ If Wattspur does not open by itself, open the app. It then picks up the shared f
 
 - **Heart rate, cadence and power** are read from GPX files of other trackers too, when the file has them (Garmin, Wahoo, Strava).
 - **A planned tour from komoot** becomes a planned tour in the tab **Tours** from iPhone 1.7 (see [Planned tours](10-planned-tours.md)). Up to 1.6 Wattspur said: “this is a planned route, not a ride”.
-- **A link** (for example komoot.com/tour/…) is not a ride. Wattspur does not load links, but tells you how to export the GPX file in that app.
+- **A link** (for example komoot.com/tour/…) is not a ride. Wattspur does not load links, but tells you how to export the GPX file in that app. For a Google Maps link it explains from 1.8.1 the way through a [file](10-planned-tours.md#a-route-from-google-maps).
 
 These apps are tested:
 
@@ -96,6 +96,7 @@ These apps are tested:
 | komoot | ridden tour as a GPX file | works (checked with 0.7.0); a planned tour goes to **Tours** from 1.7, a link gives the hint |
 | Strava | activity as a GPX file | not checked yet |
 | Garmin Connect | activity as a GPX or FIT file | not checked yet |
+| Google Maps | only a link | a hint from 1.8.1; the route comes as a [GPX file](10-planned-tours.md#a-route-from-google-maps) |
 
 ## FIT and GPX from the Files app
 From 0.6.2 on, Wattspur also takes files that are already in the Files app, without a Mac:

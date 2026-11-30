@@ -47,6 +47,32 @@ struct SharedItemTests {
         #expect(SharedItem.linkSource(of: try #require(URL(string: "mailto:a@example.org"))) == nil)
     }
 
+    @Test("Google Maps links, short and long (B-390)", arguments: [
+        "https://maps.app.goo.gl/AbCdEf123", "https://maps.app.goo.gl/AbCdEf123?g_st=ic", "https://goo.gl/maps/AbCdEf",
+        "https://www.google.com/maps/dir/A/B/@50.0,9.0,12z/data=!3m1!4b1", "https://google.com/maps/dir/?api=1&origin=A",
+        "https://www.google.de/maps/place/Irgendwo", "https://www.google.co.uk/maps", "https://google.com.au/maps/dir/A/B",
+        "https://maps.google.com/?q=Irgendwo", "http://maps.google.de/maps?saddr=A&daddr=B", "https://WWW.GOOGLE.AT/maps/dir/A/B",
+    ])
+    func googleMapsLinks(link: String) throws {
+        #expect(SharedItem.linkSource(of: try #require(URL(string: link))) == .googleMaps)
+    }
+
+    @Test("Other Google pages and look-alikes are not Google Maps", arguments: [
+        "https://www.google.com/search?q=maps", "https://google.com/mapsearch", "https://docs.google.com/maps/d/1",
+        "https://goo.gl/AbCdEf", "https://app.goo.gl/maps", "https://google.example.org/maps/dir/A/B",
+        "https://www.google.com.example.org/maps", "https://notgoogle.com/maps", "https://maps.apple.com/?daddr=A",
+        "https://maps.google.example.org/", "https://maps.app.goo.gl.example.org/x",
+    ])
+    func notGoogleMaps(link: String) throws {
+        #expect(SharedItem.linkSource(of: try #require(URL(string: link))) == .other)
+    }
+
+    @Test("A Google Maps link is found in the text the app shares")
+    func googleMapsInText() throws {
+        let url = try #require(SharedItem.link(in: "Route von A nach B über C\nhttps://maps.app.goo.gl/AbCdEf123"))
+        #expect(SharedItem.linkSource(of: url) == .googleMaps)
+    }
+
     @Test("A link is found in shared text")
     func linkInText() {
         let url = SharedItem.link(in: "Schau dir meine Tour auf komoot an: https://www.komoot.com/tour/99 Viel Spaß!")
