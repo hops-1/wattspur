@@ -66,6 +66,9 @@ struct RideMapView: View {
     /// The spot shared with the charts (B-062); not there in the PDF.
     @Environment(RideCursor.self) private var cursor: RideCursor?
 
+    /// MapKit draws its scale bar at the top left; buttons there start this far down.
+    static let topBelowScale: CGFloat = 46
+
     private var coordinates: [CLLocationCoordinate2D] {
         route.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
     }

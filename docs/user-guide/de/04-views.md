@@ -64,6 +64,7 @@ Der Vergleich zeigt 2 bis 4 Fahrten nebeneinander, rechts neben der Liste. Die i
 
 ## Tour-Detail
 - **Karte** mit Route, Start (grün) und Ziel (rot). **Karte anpassen** oben rechts wählt den [Kartenstil](#kartenstile); die Voreinstellung legst du in den Einstellungen fest.
+- **Karte daneben** (ab 1.11.2): Bei breitem Fenster steht neben **Karte anpassen** ein Knopf mit zwei Feldern. Er legt die Karte links über die volle Höhe; Titel, Kennzahlen, Details und Diagramme stehen rechts in einer eigenen Spalte, die allein scrollt. Die Linie dazwischen lässt sich ziehen. Wattspur merkt sich Wahl und Breite. Wird das Fenster schmal, ist alles wie gewohnt untereinander, und der Knopf verschwindet.
 - **Kennzahlen:** Fahrzeit, Strecke, Ø Geschwindigkeit, Anstieg, Ø Leistung, Ø Trittfrequenz, Kalorien und CO₂-Einsparung. Werte mit ⓘ sind Schätzungen, siehe [Kennzahlen](05-metrics.md). Bei einer Fahrt aus einer GPX-Datei kennzeichnet ein kleines ≈ Fahrzeit, Strecke, Ø Geschwindigkeit und Anstieg (aus dem Track berechnet, siehe [GPX-Dateien importieren](08-importing-gpx.md)), und was die Datei nicht enthält, steht als „–“ mit „Nicht in der Datei“.
 - **Neue Wege:** wie viel der Fahrt auf Wegen lag, die du vorher noch nie gefahren bist, etwa „23 % · 4,5 km“. Auf der Karte sind diese Stücke breiter und orange. Siehe [Kennzahlen](05-metrics.md#karte).
 - **Strecke:** Liegt die Fahrt auf einer gespeicherten Strecke, nennt die Zeile unter dem Titel sie; ein Klick listet die Fahrten darauf, siehe [Gespeicherte Strecken](#gespeicherte-strecken).

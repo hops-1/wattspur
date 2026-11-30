@@ -90,25 +90,20 @@ private struct RideDetailContent: View {
     @State private var joins: [RideMerge.Join] = []
     /// The spot shared by the charts and the map (B-062).
     @State private var cursor = RideCursor()
+    /// On a wide window the map beside name, figures and charts (B-397), and how wide that column is.
+    @AppStorage(SettingsKey.rideSideBySide) private var sideBySide = false
+    @AppStorage(SettingsKey.rideColumnWidth) private var columnWidth = SideBySide.defaultColumn
     @State private var showDetails = true
     @State private var exporting = false
 
     var body: some View {
         GeometryReader { proxy in
-            // The map stays in view, so the spot the charts point at never scrolls away (B-170);
-            // only what is below it scrolls.
-            VStack(spacing: 0) {
-                header(mapHeight: Self.mapHeight(forWindow: proxy.size.height))
-                    .padding(.horizontal, 28)
-                    .padding(.top, 28)
-                    .padding(.bottom, 12)
-                    .column()
-                Divider()
-                ScrollView {
-                    content
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 22)
-                        .column()
+            let range = SideBySide.columnRange(width: proxy.size.width)
+            Group {
+                if let range, sideBySide {
+                    besideLayout(columnRange: range)
+                } else {
+                    stackedLayout(height: proxy.size.height, canSplit: range != nil)
                 }
             }
             .environment(cursor)
@@ -227,8 +222,55 @@ extension RideDetailContent {
         min(340, max(200, height * 0.36))
     }
 
-    /// What stays in place: PDF and GPX export, name, source and the map.
-    private func header(mapHeight: CGFloat) -> some View {
+    /// Map above, the rest below. The map stays in view, so the spot the charts point at never
+    /// scrolls away (B-170); only what is below it scrolls.
+    private func stackedLayout(height: CGFloat, canSplit: Bool) -> some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                titleBlock
+                map(canSplit: canSplit)
+                    .frame(height: Self.mapHeight(forWindow: height))
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 28)
+            .padding(.bottom, 12)
+            .column()
+            Divider()
+            ScrollView {
+                content(figureSpacing: 32)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 22)
+                    .column()
+            }
+        }
+    }
+
+    /// A wide window (B-397): the map takes the whole height, name, figures and charts scroll beside it.
+    private func besideLayout(columnRange: ClosedRange<Double>) -> some View {
+        let column = min(max(columnWidth, columnRange.lowerBound), columnRange.upperBound)
+        return HStack(spacing: 0) {
+            map(canSplit: true)
+                .padding(EdgeInsets(top: 28, leading: 20, bottom: 16, trailing: 14))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ColumnResizeHandle(width: Binding(get: { column }, set: { columnWidth = $0 }), range: columnRange,
+                               growsLeftwards: true)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    titleBlock
+                    content(figureSpacing: 20)
+                }
+                .padding(.horizontal, SideBySide.columnPadding)
+                .padding(.bottom, 22)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // Outside the scroll view: one that reaches the title bar draws a bar over this column only.
+            .padding(.top, 28)
+            .frame(width: column)
+        }
+    }
+
+    /// PDF and GPX export, name, bike and source.
+    private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
             // PDF export at the top left, as in the comparison (P-20).
             HStack(spacing: 8) {
@@ -271,121 +313,146 @@ extension RideDetailContent {
             // Where a GPX ride comes from and why its totals are estimated (B-145).
             RideSourceLine(ride: ride)
             routeLine
-
-            // A colouring of the route (curves, lean angle, surface, height, slope) hides the new
-            // stretches, which would cover it in red too (B-247, B-278).
-            RideMapView(route: route, mapType: mapType, joins: joins,
-                        newStretches: showsCurves || showsLean || showsSurface || showsElevation || showsSlope
-                            ? [] : newPaths.result(for: ride)?.stretches ?? [],
-                        curves: colourByCurves ? curves : [], leanStretches: showsLean ? leanStretches : [],
-                        side: motion?.side ?? .leanAngle,
-                        surfaceStretches: showsSurface ? surfaceStretches : [],
-                        curvyRoads: curvyRoads.set(enabled: showsCurvyRoads),
-                        elevation: showsElevation ? elevation : nil,
-                        slope: showsSlope ? slope?.stretches ?? [] : [])
-                .frame(height: mapHeight)
-                // A fresh map for each ride; route and new paths update it in place,
-                // drawn in a fixed order (B-127).
-                .id(ride.id)
-                .overlay(alignment: .topTrailing) {
-                    MapCustomizeButton(mapType: $mapType)
-                        .padding(12)
-                }
-                .overlay(alignment: .topLeading) {
-                    HStack(spacing: 8) {
-                        if !curves.isEmpty {
-                            Button {
-                                colourByCurves.toggle()
-                                if colourByCurves { colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
-                            } label: {
-                                Image(systemName: "road.lanes.curved.right")
-                            }
-                            .buttonStyle(.glass)
-                            .buttonBorderShape(.circle)
-                            .tint(colourByCurves ? Color.accentColor : nil)
-                            .help(Text("Color the route by curves"))
-                            .accessibilityLabel(Text("Color the route by curves"))
-                            .accessibilityValue(Text(colourByCurves ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                            .accessibilityAddTraits(.isToggle)
-                        }
-                        // One colouring at a time: curves or lean angle (B-247).
-                        if !leanStretches.isEmpty {
-                            let on = showsLean
-                            Button {
-                                colourByLean = !on
-                                if colourByLean { colourByCurves = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
-                            } label: {
-                                Image(systemName: "angle")
-                            }
-                            .buttonStyle(.glass)
-                            .buttonBorderShape(.circle)
-                            .tint(on ? Color.accentColor : nil)
-                            .help(motion?.side == .lateralAcceleration ? Text("Color the route by lateral acceleration")
-                                                                       : Text("Color the route by lean angle"))
-                            .accessibilityLabel(motion?.side == .lateralAcceleration ? Text("Color the route by lateral acceleration")
-                                                                                     : Text("Color the route by lean angle"))
-                            .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                            .accessibilityAddTraits(.isToggle)
-                        }
-                        // Or by road surface (B-248).
-                        if !surfaceStretches.isEmpty {
-                            let on = showsSurface
-                            Button {
-                                colourBySurface = !on
-                                if colourBySurface { colourByCurves = false; colourByLean = false; colourByElevation = false; colourBySlope = false }
-                            } label: {
-                                Image(systemName: "road.lanes")
-                            }
-                            .buttonStyle(.glass)
-                            .buttonBorderShape(.circle)
-                            .tint(on ? Color.accentColor : nil)
-                            .help(Text("Color the route by road surface"))
-                            .accessibilityLabel(Text("Color the route by road surface"))
-                            .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                            .accessibilityAddTraits(.isToggle)
-                        }
-                        // Or by height (B-063).
-                        if elevation != nil {
-                            let on = showsElevation
-                            Button {
-                                colourByElevation = !on
-                                if colourByElevation { colourByCurves = false; colourByLean = false; colourBySurface = false; colourBySlope = false }
-                            } label: {
-                                Image(systemName: "mountain.2")
-                            }
-                            .buttonStyle(.glass)
-                            .buttonBorderShape(.circle)
-                            .tint(on ? Color.accentColor : nil)
-                            .help(Text("Color the route by elevation"))
-                            .accessibilityLabel(Text("Color the route by elevation"))
-                            .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                            .accessibilityAddTraits(.isToggle)
-                        }
-                        // Or by slope, on the map and in the elevation chart (B-396).
-                        if slope != nil {
-                            let on = showsSlope
-                            Button {
-                                colourBySlope = !on
-                                if colourBySlope { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false }
-                            } label: {
-                                Image(systemName: "chart.line.uptrend.xyaxis")
-                            }
-                            .buttonStyle(.glass)
-                            .buttonBorderShape(.circle)
-                            .tint(on ? Color.accentColor : nil)
-                            .help(Text("Color the route by slope"))
-                            .accessibilityLabel(Text("Color the route by slope"))
-                            .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                            .accessibilityAddTraits(.isToggle)
-                        }
-                    }
-                    .padding(12)
-                }
         }
     }
 
-    /// What scrolls below the map: banners, key figures, details and charts.
-    private var content: some View {
+    /// Switches between the map above and beside the charts; only there when the window is wide enough.
+    private var sideBySideButton: some View {
+        Button {
+            sideBySide.toggle()
+        } label: {
+            Image(systemName: "rectangle.split.2x1")
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(sideBySide ? Color.accentColor : nil)
+        .help(Text("Show the map beside the charts"))
+        .accessibilityLabel(Text("Show the map beside the charts"))
+        .accessibilityValue(Text(sideBySide ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
+    }
+
+    /// The route with its colourings and the buttons on it; the caller sets the size. `canSplit`:
+    /// the window is wide enough to put the map beside the charts.
+    private func map(canSplit: Bool) -> some View {
+        // A colouring of the route (curves, lean angle, surface, height, slope) hides the new
+        // stretches, which would cover it in red too (B-247, B-278).
+        RideMapView(route: route, mapType: mapType, joins: joins,
+                    newStretches: showsCurves || showsLean || showsSurface || showsElevation || showsSlope
+                        ? [] : newPaths.result(for: ride)?.stretches ?? [],
+                    curves: colourByCurves ? curves : [], leanStretches: showsLean ? leanStretches : [],
+                    side: motion?.side ?? .leanAngle,
+                    surfaceStretches: showsSurface ? surfaceStretches : [],
+                    curvyRoads: curvyRoads.set(enabled: showsCurvyRoads),
+                    elevation: showsElevation ? elevation : nil,
+                    slope: showsSlope ? slope?.stretches ?? [] : [])
+            // A fresh map for each ride; route and new paths update it in place,
+            // drawn in a fixed order (B-127).
+            .id(ride.id)
+            .overlay(alignment: .topTrailing) {
+                HStack(spacing: 8) {
+                    if canSplit {
+                        sideBySideButton
+                    }
+                    MapCustomizeButton(mapType: $mapType)
+                }
+                .padding(12)
+            }
+            .overlay(alignment: .topLeading) {
+                HStack(spacing: 8) {
+                    if !curves.isEmpty {
+                        Button {
+                            colourByCurves.toggle()
+                            if colourByCurves { colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
+                        } label: {
+                            Image(systemName: "road.lanes.curved.right")
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .tint(colourByCurves ? Color.accentColor : nil)
+                        .help(Text("Color the route by curves"))
+                        .accessibilityLabel(Text("Color the route by curves"))
+                        .accessibilityValue(Text(colourByCurves ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                        .accessibilityAddTraits(.isToggle)
+                    }
+                    // One colouring at a time: curves or lean angle (B-247).
+                    if !leanStretches.isEmpty {
+                        let on = showsLean
+                        Button {
+                            colourByLean = !on
+                            if colourByLean { colourByCurves = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
+                        } label: {
+                            Image(systemName: "angle")
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .tint(on ? Color.accentColor : nil)
+                        .help(motion?.side == .lateralAcceleration ? Text("Color the route by lateral acceleration")
+                                                                   : Text("Color the route by lean angle"))
+                        .accessibilityLabel(motion?.side == .lateralAcceleration ? Text("Color the route by lateral acceleration")
+                                                                                 : Text("Color the route by lean angle"))
+                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                        .accessibilityAddTraits(.isToggle)
+                    }
+                    // Or by road surface (B-248).
+                    if !surfaceStretches.isEmpty {
+                        let on = showsSurface
+                        Button {
+                            colourBySurface = !on
+                            if colourBySurface { colourByCurves = false; colourByLean = false; colourByElevation = false; colourBySlope = false }
+                        } label: {
+                            Image(systemName: "road.lanes")
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .tint(on ? Color.accentColor : nil)
+                        .help(Text("Color the route by road surface"))
+                        .accessibilityLabel(Text("Color the route by road surface"))
+                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                        .accessibilityAddTraits(.isToggle)
+                    }
+                    // Or by height (B-063).
+                    if elevation != nil {
+                        let on = showsElevation
+                        Button {
+                            colourByElevation = !on
+                            if colourByElevation { colourByCurves = false; colourByLean = false; colourBySurface = false; colourBySlope = false }
+                        } label: {
+                            Image(systemName: "mountain.2")
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .tint(on ? Color.accentColor : nil)
+                        .help(Text("Color the route by elevation"))
+                        .accessibilityLabel(Text("Color the route by elevation"))
+                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                        .accessibilityAddTraits(.isToggle)
+                    }
+                    // Or by slope, on the map and in the elevation chart (B-396).
+                    if slope != nil {
+                        let on = showsSlope
+                        Button {
+                            colourBySlope = !on
+                            if colourBySlope { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false }
+                        } label: {
+                            Image(systemName: "chart.line.uptrend.xyaxis")
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .tint(on ? Color.accentColor : nil)
+                        .help(Text("Color the route by slope"))
+                        .accessibilityLabel(Text("Color the route by slope"))
+                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                        .accessibilityAddTraits(.isToggle)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, RideMapView.topBelowScale)
+            }
+    }
+
+    /// What scrolls below or beside the map: banners, key figures, details and charts.
+    private func content(figureSpacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             if ride.isSample {
                 SampleRideBanner()
@@ -404,7 +471,7 @@ extension RideDetailContent {
                 RecordBanner(records: held, onShowRecords: onShowRecords)
             }
             let fresh = newPaths.result(for: ride)
-            KeyFiguresGrid(ride: ride, records: Set(held.map(\.kind)), calories: calories, motion: motion)
+            KeyFiguresGrid(ride: ride, records: Set(held.map(\.kind)), calories: calories, motion: motion, spacing: figureSpacing)
             if let fresh, !ride.isSample {
                 NewPathsFigure(share: fresh.share, distance: fresh.share * ride.distance)
                     .frame(maxWidth: 420, alignment: .leading)
@@ -515,6 +582,8 @@ struct KeyFiguresGrid: View {
     var calories: CalorieModel = .fromWork
     /// Lean, acceleration and sprint from the motion sensors of the iPhone (B-247): a third row.
     var motion: RideMotion?
+    /// Between the columns; less in the narrow column beside the map (B-397).
+    var spacing: CGFloat = 32
 
     /// `nil` without power: the calories come from the work (B-145).
     private var kilocalories: Double? {
@@ -543,7 +612,7 @@ struct KeyFiguresGrid: View {
     private var totalsEstimated: Bool { ride.summaryEstimatedFromGPS }
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 32, verticalSpacing: 20) {
+        Grid(alignment: .leading, horizontalSpacing: spacing, verticalSpacing: 20) {
             GridRow {
                 Figure("Ride time", value: RideFormat.duration(ride.timerTime), approximate: totalsEstimated,
                        isRecord: records.contains(.longestDuration))
@@ -777,6 +846,20 @@ private struct Figure: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// When the map fits beside the charts (B-397): the column keeps room for the export buttons and
+/// four figures in a row, the map stays at least as wide as a small map.
+private enum SideBySide {
+    static let defaultColumn = 620.0
+    static let minimumColumn = 590.0
+    static let minimumMap = 480.0
+    static let columnPadding: CGFloat = 20
+
+    /// How wide the column may be in a detail of this width; `nil` where both do not fit.
+    static func columnRange(width: Double) -> ClosedRange<Double>? {
+        width >= minimumColumn + minimumMap ? minimumColumn...(width - minimumMap) : nil
     }
 }
 

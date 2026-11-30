@@ -45,6 +45,9 @@ enum SettingsKey {
     static let routeBySlope = "routeBySlope"
     /// A planned tour coloured by slope on map and profile; on unless switched off (B-394).
     static let tourColourBySlope = "tourColourBySlope"
+    /// A ride's map beside the charts on a wide window, and the width of their column (B-397).
+    static let rideSideBySide = "rideSideBySide"
+    static let rideColumnWidth = "rideColumnWidth"
     /// The layer "Curvy roads" on the maps (B-183).
     static let showsCurvyRoads = "showsCurvyRoads"
     static let compareShowsDeviation = "compareShowsDeviation"
