@@ -154,4 +154,11 @@ enum GPXGeo {
         let h = sin(dLat / 2) * sin(dLat / 2) + cos(p1) * cos(p2) * sin(dLon / 2) * sin(dLon / 2)
         return 2 * radius * asin(min(1, h.squareRoot()))
     }
+
+    /// Direction from the first place to the second, in degrees clockwise from north, -180 ... 180.
+    static func bearing(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
+        let p1 = lat1 * .pi / 180, p2 = lat2 * .pi / 180
+        let dLon = (lon2 - lon1) * .pi / 180
+        return atan2(sin(dLon) * cos(p2), cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dLon)) * 180 / .pi
+    }
 }

@@ -73,10 +73,21 @@ public struct PlannedTour: Sendable, Equatable {
 
     // MARK: - Figures
 
-    static func length(of points: [Point]) -> Double {
-        zip(points, points.dropFirst()).reduce(0) {
-            $0 + GPXGeo.distance($1.0.latitude, $1.0.longitude, $1.1.latitude, $1.1.longitude)
+    static func length(of points: [Point]) -> Double { distances(of: points).last ?? 0 }
+
+    /// Metres from the start to each point, along the line.
+    static func distances(of points: [Point]) -> [Double] {
+        var distances: [Double] = []
+        distances.reserveCapacity(points.count)
+        var along = 0.0
+        for (index, point) in points.enumerated() {
+            if index > 0 {
+                let previous = points[index - 1]
+                along += GPXGeo.distance(previous.latitude, previous.longitude, point.latitude, point.longitude)
+            }
+            distances.append(along)
         }
+        return distances
     }
 
     /// Like a GPX ride (`GPXTrack.totals`): median of 5 heights, a change counts from 2 m.

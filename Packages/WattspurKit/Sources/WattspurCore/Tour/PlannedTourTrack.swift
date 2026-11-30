@@ -49,16 +49,7 @@ public struct PlannedTourTrack: Sendable, Equatable {
 
     public init(points: [PlannedTour.Point]) {
         self.points = points
-        var distances: [Double] = []
-        distances.reserveCapacity(points.count)
-        var along = 0.0
-        for (index, point) in points.enumerated() {
-            if index > 0 {
-                let previous = points[index - 1]
-                along += GPXGeo.distance(previous.latitude, previous.longitude, point.latitude, point.longitude)
-            }
-            distances.append(along)
-        }
+        let distances = PlannedTour.distances(of: points)
         self.distances = distances
         // The median of a few heights first, then the grade over 100 m of `RideTrack` (B-200).
         let heights = RouteSlope.smoothed(points.compactMap(\.altitude))
