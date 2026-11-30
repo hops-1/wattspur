@@ -2,6 +2,8 @@
 
 Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem Screenshot. Das Release bringt die **Art** für geplante Touren (Rad, Auto, Motorrad; B-398), neue **Filter** für Touren (B-399) und die **Regler** für Länge und Anstieg auch bei den Fahrten (B-401).
 
+**Ergebnis 30.11.2026 (Nils):** alle Tests erfolgreich.
+
 ## 0. Vorher
 
 1. Am iPhone und iPad **1.7.2 (55)** aus TestFlight. *Mehr › Über Wattspur* zeigt die Nummer.
