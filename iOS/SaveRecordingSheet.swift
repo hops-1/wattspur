@@ -145,7 +145,8 @@ struct SaveRecordingSheet: View {
                                       creator: GPXWriter.iPhoneCreator, bikeID: bike?.id,
                                       sport: (bike.flatMap { BikeKind(rawValue: $0.kind) } ?? kind ?? .bike).sport,
                                       kind: kind)
-        try library.saveRecording(gpx: data, fileName: GPXWriter.fileName(name))
+        // A navigated recording links the ride with its tour (B-375).
+        try library.saveRecording(gpx: data, fileName: GPXWriter.fileName(name), plannedRouteID: recording.tour?.id)
     }
 
     private func save() {

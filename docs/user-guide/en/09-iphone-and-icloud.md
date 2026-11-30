@@ -123,6 +123,8 @@ From 0.5.1 on, the iPhone also reads its motion sensors while recording, with th
 For tests, **More › Test Tools** has the switch **Record Raw Motion**. When it is on, every recording also puts a file into the Files app (**On My iPhone › Wattspur › Bewegung**), about 20 MB per hour. Normally it stays off. The test tools are only in builds from TestFlight.
 
 ## On the road: direction, elevation and profile
+From iPhone 1.8 a small info window lies over the bottom of the map: the **speed** large, beside it **distance**, **time** and **altitude**, in a car the lateral acceleration below, then **Pause** and **Stop**. The round buttons sit above it on the right. When Wattspur guides you along a planned tour the window looks a little different, see [Navigating](10-planned-tours.md#navigating).
+
 - **Map in the direction of travel:** the arrow button at the bottom right of the recording map switches between **north up** and **direction of travel up**, like a navigation app. The direction comes from the GPS movement, not from the compass, which is wrong in a pocket. Standing still and below about 7 km/h the map does not turn. From iPhone 1.8 your position then sits in the lower third, so you see more of what lies ahead.
 - **3D map** (from iPhone 1.8): on Apple's maps (**Standard**, **Satellite** and **Hybrid**) the **3D** button tilts the map, which then also shows buildings and terrain. It turns **direction of travel up** on as well, and your position stays where it is. In 3D the button reads **2D** and brings the flat map back; **north up** is always flat. You can zoom as usual, in 3D only up to a medium distance so the map stays tilted. The OpenStreetMap styles have no 3D: the button is gone and the map stays flat, also with **direction of travel up**. Your choice counts again as soon as you pick one of Apple's maps.
 - **Track by elevation:** the mountain button colours the track so far from blue (low) to red (high); the scale grows with the heights you have ridden. In the ride detail, the pink button at the top left of the map chooses between **Lean Angle**, **Surface**, **Elevation**, **Slope** and **Plain**, depending on what the ride has. The legend sits small at the bottom left; tap it to fold it to its colours, tap again for the values.
@@ -150,7 +152,7 @@ At the top right of a ride's detail, or by touching and holding a ride in the li
 
 ## In the handlebar mount (landscape)
 Most handlebar mounts hold the iPhone sideways. Wattspur works in landscape too:
-- **While recording** the map fills the screen. On the left a bar shows the speed large, with the average, distance, time, height and ascent below it, and Pause and Stop at the bottom. From iPhone 1.6 the speed is the mean of the last 2 seconds: it still updates every second, but jumps less with poor GPS (in a forest, say).
+- **While recording** the map fills the screen. On the left a bar shows the speed large, with distance, time, height and ascent below it, and Pause and Stop at the bottom. From iPhone 1.8 the bar sits at the bottom left and is only as high as it needs; before, it also showed the average. While [navigating](10-planned-tours.md#navigating) it is as high as the screen. From iPhone 1.6 the speed is the mean of the last 2 seconds: it still updates every second, but jumps less with poor GPS (in a forest, say).
 - **Clock and battery:** in landscape iOS hides the status bar. From iPhone 1.6.11 the recording therefore shows a small capsule at the top right with the time and the iPhone's battery, with a green bolt while charging. Below 20 % the battery symbol turns orange. The map style button sits below it. In portrait iOS shows both itself.
 - **The tab bar** sits at the bottom left, in every section.
 - **Overview:** the last ride on the left, the week, month, year and all rides on the right.
@@ -256,7 +258,7 @@ From version 1.4 the iPad does what the Mac does. After the map the sidebar show
 
 Under **Rides**, tap **Select** beside the month above the list and then two to four rides: the comparison appears on the right with a map, a chart and a table. **Merge…** makes one ride of the chosen ones; the originals stay inside it, and the Mac can split them again. Drag FIT and GPX files from the Files app (Split View) onto the list. The share button of a ride offers **Share GPX** and **Share PDF**; the PDF is one page with the map, the key figures, speed and elevation.
 
-From version 1.7 the sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour with map, elevation profile and figures on the right, as on the iPhone (see [Planned tours](10-planned-tours.md)). You navigate on the iPhone, with a later version.
+From version 1.7 the sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour with map, elevation profile and figures on the right, as on the iPhone (see [Planned tours](10-planned-tours.md)). You navigate on the iPhone (from 1.8).
 
 From version 1.5 the switch **Difference from Average** above the table shows under each value of the comparison how far it is from your average, as on the Mac. The share symbol beside **Merge…** exports the comparison as a PDF (map, then table). **Cancel** beside the month above the list ends the selection.
 

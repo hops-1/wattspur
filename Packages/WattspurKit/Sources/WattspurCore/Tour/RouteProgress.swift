@@ -72,6 +72,10 @@ public struct RouteProgress: Sendable, Equatable {
     /// Metres still to ride; the whole line while approaching.
     public var remaining: Double { length - (distanceAlong ?? 0) }
 
+    /// `true` once the ride surely joined the line; before that `distanceAlong` is only the likeliest
+    /// place.
+    var isSure: Bool { reached != nil }
+
     /// Takes the next position of the ride.
     public mutating func update(latitude: Double, longitude: Double) {
         guard points.count > 1, latitude.isFinite, longitude.isFinite else { return }

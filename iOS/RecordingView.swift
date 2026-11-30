@@ -3,11 +3,15 @@ import SwiftUI
 import WattspurCore
 import WattspurMap
 
-/// The recording in full screen (B-211, design C): the map with the track and the own position,
-/// time, distance, speed and altitude, Pause and Stop. Opened by “Start Ride” in the overview.
+/// The recording in full screen (B-211): the map with the track and the own position, below it (in
+/// landscape on the left) the info window with speed, distance, time, Pause and Stop. Opened by
+/// “Start Ride” in the overview and by “Navigate” in a planned tour; then the map shows the tour’s
+/// line and the window the next turn (B-375, design “B” of B-374).
 struct RecordingView: View {
     @Environment(Recorder.self) private var recorder
     @State private var ending = false
+    /// “End navigation?” after the × of the hint (B-375).
+    @State private var endingNavigation = false
     /// Figures or profile below the map and in the bar on the left (B-277).
     enum Page: Hashable { case figures, profile }
     @State private var page = Page.figures
@@ -17,13 +21,18 @@ struct RecordingView: View {
     @AppStorage(PhoneSettingsKey.recordingMapHeadingUp) private var headingUp = false
     /// The map tilted, in 3D (B-377); remembered, also while an OpenStreetMap style shows it flat.
     @AppStorage(PhoneSettingsKey.recordingMap3D) private var wantsTilt = false
-    /// The direction the map points in while `headingUp`; kept while standing.
+    /// The direction the map points in while the direction of travel is up; kept while standing.
     @State private var mapHeading: Double?
     /// The track by height while recording (B-283); remembered.
     @AppStorage(PhoneSettingsKey.recordingTrackByElevation) private var byElevation = false
+    /// The screen stays on while navigating (B-375); remembered.
+    @AppStorage(PhoneSettingsKey.navigationKeepsScreenOn) private var keepsScreenOn = true
     /// The style of every map (B-226), chosen in the ride's detail or under More.
     @AppStorage(PhoneSettingsKey.mapType) private var mapType: RideMapType = .standard
     @Environment(\.isLandscape) private var isLandscape
+
+    /// A planned tour is being navigated: the hint, its line, the direction of travel up.
+    private var isNavigating: Bool { recorder.navigationTour != nil }
 
     var body: some View {
         Group {
@@ -45,22 +54,31 @@ struct RecordingView: View {
                 recorder.endRequested = false
             }
         }
+        .alert("End navigation?", isPresented: $endingNavigation) {
+            Button("End Navigation") { recorder.endNavigation() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The recording goes on.")
+        }
     }
 
     private var portrait: some View {
         VStack(spacing: 0) {
-            map
-            VStack(spacing: 16) {
+            map(coveredBottom: Self.windowOverlap)
+            VStack(spacing: 10) {
                 gpsStatus
                 if recorder.isReady {
                     ReadyPanel()
-                        .frame(height: 210 + Self.dotsRoom)
+                        .frame(height: 150)
                 } else if let recording = recorder.shown {
+                    if isNavigating {
+                        NavigationHint(display: recorder.navigation) { endingNavigation = true }
+                        Divider()
+                    }
                     // Swipe from the figures to the profile of the ride so far (B-277).
                     // The page dots sit at the bottom: the figures keep room for them below (B-320).
                     TabView(selection: $page) {
-                        RecordingFigures(recording: recording)
-                            .padding(.top, 28)
+                        RecordingFigures(recording: recording, isNavigating: isNavigating)
                             .padding(.bottom, Self.dotsRoom)
                             .frame(maxHeight: .infinity, alignment: .top)
                             .tag(Page.figures)
@@ -70,32 +88,56 @@ struct RecordingView: View {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .always))
                     .indexViewStyle(.page(backgroundDisplayMode: .always))
-                    // A car adds the bar of the lateral acceleration (B-287); every sport keeps room for the dots.
-                    .frame(height: recording.vehicle == .car ? 330 : 210 + Self.dotsRoom)
+                    // The window is only as high as its figures; the profile needs more room.
+                    .frame(height: Self.pageHeight(page, vehicle: recording.vehicle) + Self.dotsRoom)
                 }
                 buttons
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+            .background {
+                UnevenRoundedRectangle(topLeadingRadius: Self.windowOverlap, topTrailingRadius: Self.windowOverlap)
+                    .fill(Color(.secondarySystemGroupedBackground))
+                    .shadow(color: .black.opacity(0.2), radius: 10, y: -4)
+                    .ignoresSafeArea(edges: .bottom)
+            }
+            .overlay(alignment: .top) {
+                if recorder.shown?.isPaused == true {
+                    PausedBadge().offset(y: -12)
+                }
+            }
+            // The window lies a little over the map, so its round corners show it.
+            .padding(.top, -Self.windowOverlap)
+            // Fixed heights hold the figures: very large type would not fit.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
+        .animation(.snappy, value: page)
     }
 
-    /// Landscape for the handlebar mount (B-243, variant B2): the map over the whole screen, on the
-    /// left an upright glass bar with the speed large, the average below it, distance, time,
-    /// altitude and ascent in two by two, Pause and Stop at the bottom. Only values from the iPhone.
+    /// Landscape for the handlebar mount (B-243): the map over the whole screen, on the left an
+    /// upright glass bar with the speed large, distance and time (without navigation also altitude and
+    /// ascent), Pause and Stop at the bottom. Without navigation the bar sits at the bottom left, only
+    /// as high as it needs (B-375).
     private var landscape: some View {
-        map
+        let full = isNavigating || recorder.isReady
+        return map(coveredBottom: 0)
             .ignoresSafeArea()
-            .overlay(alignment: .leading) {
-                VStack(alignment: .leading, spacing: 10) {
+            .overlay(alignment: full ? .leading : .bottomLeading) {
+                VStack(alignment: .leading, spacing: 8) {
                     gpsStatus
                     if recorder.isReady {
                         ReadyPanel()
                         Spacer(minLength: 0)
                     } else if let recording = recorder.shown {
+                        if isNavigating {
+                            NavigationHint(display: recorder.navigation, compact: true) { endingNavigation = true }
+                            Divider()
+                        }
                         // Swipe from the figures to a small profile of the ride so far (B-277).
                         TabView(selection: $page) {
                             // Room for the page dots at the bottom, so they cover no figure (B-320).
-                            LandscapeRecordingFigures(recording: recording)
+                            LandscapeRecordingFigures(recording: recording, isNavigating: isNavigating)
                                 .padding(.bottom, Self.dotsRoom)
                                 .frame(maxHeight: .infinity, alignment: .top)
                                 .tag(Page.figures)
@@ -105,23 +147,25 @@ struct RecordingView: View {
                         }
                         .tabViewStyle(.page(indexDisplayMode: .always))
                         .indexViewStyle(.page(backgroundDisplayMode: .always))
+                        .frame(height: full ? nil : Self.barPageHeight(recording.vehicle))
                     } else {
                         Spacer(minLength: 0)
                     }
                     buttons
                 }
                 .padding(14)
-                .frame(width: 250)
-                .frame(maxHeight: .infinity)
+                .frame(width: 270)
+                .frame(maxHeight: full ? .infinity : nil)
                 .glassEffect(.regular, in: .rect(cornerRadius: 30))
                 .padding(.vertical, 8)
                 // The bar keeps clear of the camera side; the map under it does not.
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxX } action: { barEdge = $0 }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .overlay(alignment: .trailing) {
                 if ending, let recording = recorder.shown {
                     SaveRecordingSheet(recording: recording) { ending = false }
-                        .frame(width: 440)
+                        .frame(width: 420)
                         .clipShape(.rect(cornerRadius: 30))
                         .shadow(radius: 20)
                         .padding(.vertical, 8)
@@ -135,6 +179,22 @@ struct RecordingView: View {
 
     /// Points at the bottom of a page for the page dots.
     static let dotsRoom: CGFloat = 28
+    /// How far the info window in portrait lies over the map: its corner radius.
+    static let windowOverlap: CGFloat = 30
+
+    /// The height of a page of the info window in portrait, without the dots: one row of figures, a
+    /// car's lateral acceleration below it, or the profile.
+    private static func pageHeight(_ page: Page, vehicle: RecordingVehicle) -> CGFloat {
+        switch page {
+        case .figures: vehicle == .car ? 146 : 76
+        case .profile: 180
+        }
+    }
+
+    /// The height of a page in the bar in landscape without navigation, dots included.
+    private static func barPageHeight(_ vehicle: RecordingVehicle) -> CGFloat {
+        (vehicle == .car ? 222 : 178) + dotsRoom
+    }
 
     /// Why there is no position, or that the GPS is still settling.
     @ViewBuilder private var gpsStatus: some View {
@@ -155,23 +215,26 @@ struct RecordingView: View {
         }
     }
 
-    private var map: some View {
+    /// `coveredBottom`: how far the info window lies over the map’s lower edge.
+    private func map(coveredBottom: CGFloat) -> some View {
         // Worked out once per drawing (B-365): before, the route of the ride so far was built up to
         // three times for every fix, thousands of points on a long car ride.
         let route = recorder.shown?.route
-        let elevation = byElevation ? route.flatMap(RouteElevation.stretches) : nil
+        // While navigating the track keeps its own colour beside the tour's line.
+        let elevation = byElevation && !isNavigating ? route.flatMap(RouteElevation.stretches) : nil
         return RecordingMapView(mapType: mapType, segments: Self.segments(of: route),
                          colouring: elevation.map { .elevation($0.stretches) } ?? .plain,
                          perspective: perspective, heading: mapHeading,
                          center: recorder.movement.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
                          // In landscape the bar with the figures covers the left side.
-                         coveredLeading: isLandscape ? barEdge : 0)
+                         coveredLeading: isLandscape ? barEdge : 0, coveredBottom: coveredBottom,
+                         planned: recorder.navigationLine, marks: marks)
         // The direction at once when the screen comes back, not only with the next movement.
         .onAppear { follow(recorder.movement) }
         .onChange(of: recorder.movement) { _, movement in
             follow(movement)
         }
-        .onChange(of: headingUp) { _, on in
+        .onChange(of: perspective.headingUp) { _, on in
             mapHeading = nil
             if on { follow(recorder.movement) }
         }
@@ -184,7 +247,7 @@ struct RecordingView: View {
                 HStack(spacing: 10) { mapButtons }
             }
             .padding(12)
-            .padding(.bottom, creditRoom)
+            .padding(.bottom, creditRoom + coveredBottom)
             .padding(.top, Self.topControlsRoom)
         }
         .overlay(alignment: .bottomLeading) {
@@ -193,7 +256,7 @@ struct RecordingView: View {
                     .padding(isLandscape ? 0 : 8)
                     // In landscape the bar with the figures covers the left side, camera side included (B-325).
                     .padding(.leading, isLandscape ? barEdge + 12 : 0)
-                    .padding(.bottom, (isLandscape ? 12 : 0) + creditRoom)
+                    .padding(.bottom, (isLandscape ? 12 : coveredBottom) + creditRoom)
             }
         }
         .overlay(alignment: .topTrailing) {
@@ -207,58 +270,88 @@ struct RecordingView: View {
         }
     }
 
-    /// Color by elevation, direction of travel up and, on Apple's maps, 2D/3D; the last one sits at
-    /// the bottom right.
+    /// What the navigation marks on the map (design B-374, states “B”): before the line is reached the
+    /// distance to it at the own position and the start of the tour; off it the own position orange
+    /// with the distance; at the destination a flag.
+    private var marks: RecordingMapMarks {
+        var marks = RecordingMapMarks()
+        guard isNavigating, let stage = recorder.navigation?.stage else { return marks }
+        switch stage {
+        case .approaching(let metres):
+            marks.note = metres.map { String(localized: "\(NavigationText.distance($0)) to the route") }
+            marks.start = recorder.navigationLine.first
+        case .offRoute(let metres):
+            marks.note = metres.map(NavigationText.distance)
+            marks.isOffRoute = true
+        case .arrived:
+            marks.goal = recorder.navigationLine.last
+        case .onRoute:
+            break
+        }
+        return marks
+    }
+
+    /// Without navigation colour by elevation, direction of travel up and, on Apple's maps, 2D/3D;
+    /// while navigating 2D/3D and “screen on”. The column sits at the bottom right.
     @ViewBuilder private var mapButtons: some View {
-        Button {
-            byElevation.toggle()
-        } label: {
-            Image(systemName: "mountain.2")
-                .font(.title3)
-                .frame(width: 44, height: 44)
+        if !isNavigating {
+            roundButton(on: byElevation, label: "Color the route by elevation") {
+                byElevation.toggle()
+            } symbol: {
+                Image(systemName: "mountain.2")
+            }
+            roundButton(on: headingUp, label: "Direction of travel up") {
+                change { $0.toggleHeadingUp() }
+            } symbol: {
+                Image(systemName: headingUp ? "location.north.line.fill" : "location.north.line")
+            }
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .tint(byElevation ? Color.track : nil)
-        .accessibilityLabel(Text("Color the route by elevation"))
-        .accessibilityValue(Text(byElevation ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-        .accessibilityAddTraits(.isToggle)
-        Button {
-            change { $0.toggleHeadingUp() }
-        } label: {
-            Image(systemName: headingUp ? "location.north.line.fill" : "location.north.line")
-                .font(.title3)
-                .frame(width: 44, height: 44)
-        }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .tint(headingUp ? Color.track : nil)
-        .accessibilityLabel(Text("Direction of travel up"))
-        .accessibilityValue(Text(headingUp ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-        .accessibilityAddTraits(.isToggle)
         // The label names what a tap shows: “3D” on the flat map, “2D” on the tilted one (B-377).
         if perspective.canTilt {
-            Button {
-                change { $0.toggleTilt() }
-            } label: {
-                Text(verbatim: perspective.tilted ? "2D" : "3D")
-                    .font(.headline)
-                    .frame(width: 44, height: 44)
+            roundButton(on: perspective.tilted, label: "3D map", tinted: false) {
+                // While navigating the direction of travel is up anyway; the choice without navigation stays.
+                if isNavigating {
+                    wantsTilt = !perspective.tilted
+                } else {
+                    change { $0.toggleTilt() }
+                }
+            } symbol: {
+                Text(verbatim: perspective.tilted ? "2D" : "3D").font(.headline)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel(Text("3D map"))
-            .accessibilityValue(Text(perspective.tilted ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-            .accessibilityAddTraits(.isToggle)
         }
+        if isNavigating {
+            roundButton(on: keepsScreenOn, label: "Keep screen on") {
+                keepsScreenOn.toggle()
+            } symbol: {
+                Image(systemName: keepsScreenOn ? "sun.max.fill" : "sun.max")
+            }
+        }
+    }
+
+    /// A round glass button on the map that switches something on and off; in the accent colour while
+    /// on, if `tinted`.
+    private func roundButton(on: Bool, label: LocalizedStringKey, tinted: Bool = true, action: @escaping () -> Void,
+                             @ViewBuilder symbol: () -> some View) -> some View {
+        Button(action: action) {
+            symbol()
+                .font(.title3)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .tint(on && tinted ? Color.track : nil)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .accessibilityAddTraits(.isToggle)
     }
 
     /// Kept free above the buttons, beside the 12 pt around them: the button for the own position and
     /// the compass at the top right end about 165 pt from the top.
     private static let topControlsRoom: CGFloat = 154
 
+    /// While navigating the direction of travel is always up (B-375).
     private var perspective: RecordingPerspective {
-        RecordingPerspective(headingUp: headingUp, wantsTilt: wantsTilt, canTilt: mapType.offers3D)
+        RecordingPerspective(headingUp: headingUp || isNavigating, wantsTilt: wantsTilt, canTilt: mapType.offers3D)
     }
 
     /// Changes how the map looks at the ride and remembers both settings.
@@ -282,7 +375,7 @@ struct RecordingView: View {
     /// With the direction of travel up, the map turns to the course of the GPS; standing, it keeps its
     /// direction (B-280). North up, MapKit follows the position itself.
     private func follow(_ movement: Recorder.Movement?) {
-        guard headingUp, let movement else { return }
+        guard perspective.headingUp, let movement else { return }
         mapHeading = MapHeading.next(current: mapHeading, course: movement.course,
                                      courseAccuracy: movement.courseAccuracy, speed: movement.speed)
     }
@@ -349,31 +442,37 @@ private struct ReadyPanel: View {
     }
 }
 
-/// The figures of the landscape bar (B-243): the speed large with the average below, then
-/// distance, time, altitude and ascent.
-struct LandscapeRecordingFigures: View {
+/// The figures of the landscape bar (B-243): the speed large, then distance and time, and without
+/// navigation altitude and ascent (B-375).
+private struct LandscapeRecordingFigures: View {
     var recording: RideRecording
+    var isNavigating: Bool
+
+    /// A car's bar holds the lateral acceleration too, so everything is a little closer.
+    private var isCar: Bool { recording.vehicle == .car }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        // Where the bar is short of room, as on a small iPhone while navigating with a line about
+        // the GPS above, everything gets smaller instead of running into the page dots.
+        ViewThatFits(in: .vertical) {
+            figures(compact: isCar)
+            figures(compact: true, speedSize: 36)
+        }
+    }
+
+    private func figures(compact: Bool, speedSize: CGFloat? = nil) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 4 : 8) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("Speed")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    if recording.isPaused {
-                        Text("Paused")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 2)
-                            .background(.orange, in: .capsule)
-                            .foregroundStyle(.white)
-                    }
+                    if recording.isPaused { PausedBadge() }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(RideFormat.speedNumber(recording.currentSpeed))
-                        .font(.system(size: 60, weight: .bold))
+                        .font(.system(size: speedSize ?? (compact ? 44 : 52), weight: .bold))
                         .monospacedDigit()
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
@@ -381,28 +480,21 @@ struct LandscapeRecordingFigures: View {
                         .font(.headline)
                         .foregroundStyle(.secondary)
                 }
-                Text(verbatim: "Ø \(RideFormat.speed(recording.averageSpeed))")
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
-            Divider()
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: compact ? 2 : 6) {
                 GridRow {
                     figure("Distance", RideFormat.distance(recording.distance))
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        figure("Time", Duration.seconds(context.date.timeIntervalSince(recording.startDate))
-                            .formatted(.time(pattern: .hourMinuteSecond)))
+                    RideTime(start: recording.startDate) { figure("Time", $0) }
+                }
+                if !isNavigating {
+                    GridRow {
+                        figure("Altitude", recording.lastPoint?.fix.altitude.map(RideFormat.altitude) ?? "–")
+                        figure("Ascent", recording.ascent.map(RideFormat.ascent) ?? "–")
                     }
                 }
-                GridRow {
-                    figure("Altitude", recording.lastPoint?.fix.altitude.map(RideFormat.altitude) ?? "–")
-                    figure("Ascent", recording.ascent.map(RideFormat.ascent) ?? "–")
-                }
             }
-            if recording.vehicle == .car {
-                Divider()
+            if isCar {
                 LateralBar(recording: recording)
             }
         }
@@ -424,60 +516,66 @@ struct LandscapeRecordingFigures: View {
     }
 }
 
-/// Time, distance, speed and altitude in large type.
-struct RecordingFigures: View {
+/// One row of the info window in portrait: the speed large, distance and time, and without
+/// navigation the altitude (B-375). A car shows its lateral acceleration below.
+private struct RecordingFigures: View {
     var recording: RideRecording
+    var isNavigating: Bool
 
     var body: some View {
-        Grid(horizontalSpacing: 16, verticalSpacing: 12) {
-            GridRow {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    figure("Time", Duration.seconds(context.date.timeIntervalSince(recording.startDate))
-                        .formatted(.time(pattern: .hourMinuteSecond)))
+        VStack(spacing: 10) {
+            // The titles in one line, the values centred below them, the speed the largest.
+            HStack(alignment: .top, spacing: 8) {
+                figure(Text("Speed km/h"), RideFormat.speedNumber(recording.currentSpeed), size: 40)
+                figure(Text("Distance"), RideFormat.distance(recording.distance))
+                RideTime(start: recording.startDate) { figure(Text("Time"), $0) }
+                if !isNavigating {
+                    figure(Text("Altitude"), recording.lastPoint?.fix.altitude.map(RideFormat.altitude) ?? "–")
                 }
-                figure("Distance", RideFormat.distance(recording.distance))
-            }
-            GridRow {
-                figure("Speed", RideFormat.speed(recording.currentSpeed))
-                figure("Altitude", recording.lastPoint?.fix.altitude.map(RideFormat.altitude) ?? "–")
             }
             if recording.vehicle == .car {
-                GridRow {
-                    LateralBar(recording: recording)
-                        .padding(12)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 16))
-                        .gridCellColumns(2)
-                }
-            }
-        }
-        .overlay(alignment: .top) {
-            if recording.isPaused {
-                Text("Paused")
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(.orange, in: .capsule)
-                    .foregroundStyle(.white)
-                    .offset(y: -28)
+                LateralBar(recording: recording)
             }
         }
     }
 
-    private func figure(_ title: LocalizedStringKey, _ value: String) -> some View {
+    private func figure(_ title: Text, _ value: String, size: CGFloat = 23) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
+            title
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(value)
-                .font(.title.weight(.bold))
+                .font(.system(size: size, weight: .bold))
                 .monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
+                .frame(height: 48)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The time since the ride began, drawn again every second.
+private struct RideTime<Content: View>: View {
+    var start: Date
+    @ViewBuilder var content: (String) -> Content
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            content(Duration.seconds(context.date.timeIntervalSince(start)).formatted(.time(pattern: .hourMinuteSecond)))
+        }
+    }
+}
+
+private struct PausedBadge: View {
+    var body: some View {
+        Text("Paused")
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(.orange, in: .capsule)
+            .foregroundStyle(.white)
     }
 }
 

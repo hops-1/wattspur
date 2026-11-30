@@ -6,7 +6,7 @@ import WattspurKit
 import WattspurMap
 
 /// A planned tour (B-373, detail C of B-371): the map with the elevation profile over its lower
-/// edge, below it a grouped list with the figures, “Navigate” (on only with part 2), “Planned vs.
+/// edge, below it a grouped list with the figures, “Navigate” (B-375), “Planned vs.
 /// Ridden” (empty until part 3) and the actions: share the GPX, rename, move to the trash.
 ///
 /// Line and profile are coloured by slope (B-394) or blue; a finger on the profile or a tap on the
@@ -15,6 +15,7 @@ import WattspurMap
 /// The line and the profile are loaded once in `.task`, never in the body (rule 16).
 struct PlannedTourDetailView: View {
     @Environment(PhoneLibrary.self) private var library
+    @Environment(Recorder.self) private var recorder
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isLandscape) private var isLandscape
     @Environment(\.isPadLayout) private var isPadLayout
@@ -220,25 +221,35 @@ struct PlannedTourDetailView: View {
 
     // MARK: - Sections
 
-    /// Visible but off in 1.7 (B-373): navigation comes with part 2.
+    /// Starts the recording along the tour (B-375) with a device of its kind; not for a car tour,
+    /// and not on the iPad, which records no rides.
     private var navigateSection: some View {
-        Section {
+        let forVehicle = tour.kind != .car
+        let possible = RecordingAvailability.isSupported && forVehicle && (detail?.points.count ?? 0) > 1
+        return Section {
             Button {
+                guard let points = detail?.points, let device = library.navigationDevice(for: tour.kind) else { return }
+                recorder.start(device: device, tour: RecordedTour(id: tour.id, name: tour.name, points: points))
             } label: {
                 Label("Navigate", systemImage: "location.north.line.fill")
                     .frame(maxWidth: .infinity)
                     .font(.headline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(possible ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .tint(PlannedTourColor.line(scheme))
-            .disabled(true)
+            .tint(PlannedTourColor.banner(scheme))
+            .disabled(!possible)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
         } footer: {
-            DeviceText.text("Navigation comes with a later version of Wattspur.",
-                            pad: "You navigate on the iPhone, with a later version of Wattspur.")
+            if !RecordingAvailability.isSupported {
+                Text("You navigate on the iPhone.")
+            } else if forVehicle {
+                Text("Starts the recording and guides you along the tour.")
+            } else {
+                Text("Navigation is for bicycle and motorcycle tours.")
+            }
         }
     }
 

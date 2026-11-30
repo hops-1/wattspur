@@ -6,6 +6,13 @@ struct RideService: LibraryService {
     let env: LibraryEnvironment
     init(_ env: LibraryEnvironment) { self.env = env }
 
+    /// Not undoable: it is part of saving a recording (B-375).
+    func link(_ ride: Ride, toPlannedRoute id: UUID) {
+        guard ride.plannedRouteID != id else { return }
+        ride.plannedRouteID = id
+        LibrarySave.save(context)
+    }
+
     func rename(_ ride: Ride, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed != ride.name else { return }

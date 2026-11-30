@@ -116,6 +116,22 @@ final class PhoneLibrary {
         return nextRecordingDevice(in: shownSport(stored))
     }
 
+    /// The device “Navigate” starts a tour with (B-375); `nil` for a car tour.
+    func navigationDevice(for kind: BikeKind) -> RecordingDevice? {
+        let bikes = state?.bikes ?? []
+        // The newest ride of the tour's kind: for a motorcycle only rides with a motorcycle.
+        let lastRide = state?.only(kind.sport).rides
+            .compactMap { ride -> (Date, RecordingDevice)? in
+                let bike = bikes.first { $0.id == ride.bikeID }
+                let rideKind = BikeKind.of(device: bike?.kind, ride: ride.kind)
+                guard kind != .motorcycle || rideKind == .motorcycle else { return nil }
+                return (ride.startDate, RecordingDevice(bikeID: bike?.id, kind: rideKind))
+            }
+            .max { $0.0 < $1.0 }?.1
+        return RecordingDevice.navigating(kind, last: RecordingChoice.last, lastOfSport: RecordingChoice.last(of: kind.sport),
+                                          lastRide: lastRide, devices: bikes, activeID: activeDeviceID)
+    }
+
     /// The device for the next recording in a sport (B-324).
     func nextRecordingDevice(in sport: Sport) -> RecordingDevice {
         RecordingChoice.next(for: sport, devices: state?.bikes ?? [], activeID: activeDeviceID,
@@ -325,11 +341,14 @@ final class PhoneLibrary {
     /// Makes a finished recording a ride (B-216): the GPX goes through the Kit's import, as on the Mac.
     /// Returns the id of the new ride, or that of the ride it duplicates.
     @discardableResult
-    func saveRecording(gpx: Data, fileName: String) throws -> UUID {
+    func saveRecording(gpx: Data, fileName: String, plannedRouteID: UUID? = nil) throws -> UUID {
         guard let database else { throw CocoaError(.featureUnsupported) }
         defer { reload() }
         // Held, so iOS does not suspend the app while the store writes (B-366).
-        switch LibraryWriteHold.writing({ database.saveRecording(gpx: gpx, fileName: fileName) }).outcome {
+        let result = LibraryWriteHold.writing {
+            database.saveRecording(gpx: gpx, fileName: fileName, plannedRouteID: plannedRouteID)
+        }
+        switch result.outcome {
         case .imported(let id), .attached(let id), .duplicate(let id), .fitForGPX(let id): return id
         // Recordings are imported as rides (B-372); a tour would be a mistake.
         case .unsupported, .plannedTour, .plannedTourDuplicate: throw CocoaError(.fileReadCorruptFile)

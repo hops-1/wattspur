@@ -43,6 +43,17 @@ final class Recorder {
     private(set) var movement: Movement?
     @ObservationIgnored private var latestMovement: Movement?
 
+    /// The planned tour being navigated (B-375) and its line for the map; both set once, so the map
+    /// is not told about them with every position.
+    private(set) var navigationTour: RecordedTour?
+    private(set) var navigationLine: [CLLocationCoordinate2D] = []
+    /// What the navigation shows, brought up to date like `shown`; `nil` for the moment the turns of
+    /// the tour are worked out.
+    private(set) var navigation: RouteGuidance.Display?
+    /// Where the ride is on the tour; fed with the positions the recording keeps.
+    @ObservationIgnored private var guidance: RouteGuidance?
+    @ObservationIgnored private var guidanceTask: Task<Void, Never>?
+
     private(set) var isRecording = false
     /// Waiting for the vehicle to move (auto-start, B-311): the track begins above 10 km/h.
     private(set) var isReady = false
@@ -149,6 +160,7 @@ final class Recorder {
     private func publish() {
         if RecordingDisplay.publishes(recording, over: shown, isVisible: isVisible) { shown = recording }
         if isVisible, movement != latestMovement { movement = latestMovement }
+        if isVisible, navigation != guidance?.display { navigation = guidance?.display }
         let recordingNow = recording != nil
         if isRecording != recordingNow { isRecording = recordingNow }
         let readyNow = recording?.isReady == true
@@ -156,14 +168,16 @@ final class Recorder {
     }
 
     /// Starts a recording with `device` (B-286), or the next one (the last device used) without.
-    /// `ready`: auto-start (B-311), the recording waits until the vehicle moves.
-    func start(at date: Date = .now, device: RecordingDevice? = nil, ready: Bool = false) {
+    /// `ready`: auto-start (B-311), the recording waits until the vehicle moves. `tour`: “Navigate”
+    /// (B-375), the recording follows this planned tour.
+    func start(at date: Date = .now, device: RecordingDevice? = nil, ready: Bool = false, tour: RecordedTour? = nil) {
         guard recording == nil else { return }
         unfinished = nil
         let device = device ?? nextDevice()
         RecordingChoice.last = device
         let vehicle = device.vehicle
         recording = RideRecording(startDate: date, device: device)
+        recording?.tour = tour
         if ready { recording?.waitForMovement() }
         publish()
         logProblem = nil
@@ -172,10 +186,12 @@ final class Recorder {
         write(.start(date))
         write(.vehicle(vehicle))
         write(.device(device))
+        if let tour { write(.tour(tour)) }
         if ready {
             write(.ready)
             watchStandstill(since: date)
         }
+        startNavigation()
         startUpdates()
         if let recording { activity.start(recording) }
     }
@@ -204,6 +220,7 @@ final class Recorder {
             recording?.resume()
             write(.resume)
         }
+        startNavigation()
         publish()
         startUpdates()
         // An auto-started ride can still end by itself when the vehicle stands (B-339).
@@ -224,6 +241,50 @@ final class Recorder {
             let background = UIApplication.shared.applicationState == .background
             self?.diagnostics?.note("continued after the app was ended; in the background 3 s after launch: \(background ? "yes" : "no"); gap: \(gap) s")
         }
+    }
+
+    // MARK: - Navigation (B-375)
+
+    /// “End Navigation”: the recording goes on, the saved ride stays linked with the tour.
+    func endNavigation() {
+        guard recording?.navigationTour != nil else { return }
+        recording?.endNavigation()
+        write(.endNavigation)
+        stopNavigation()
+        publish()
+    }
+
+    /// Follows the tour of the recording, if it has one: works out its turns off the main thread and
+    /// rides the positions kept so far again, so a continued recording (B-383) is back where it was.
+    private func startNavigation() {
+        stopNavigation()
+        guard let tour = recording?.navigationTour, let points = tour.points else { return }
+        navigationTour = tour
+        navigationLine = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+        let kept = recording?.segments.flatMap { $0 }.map(\.fix) ?? []
+        guidanceTask = Task { [weak self] in
+            var guidance = await Task.detached(priority: .userInitiated) {
+                var guidance = RouteGuidance(points: points)
+                for fix in kept { guidance.update(latitude: fix.latitude, longitude: fix.longitude) }
+                return guidance
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            // The positions that came in meanwhile.
+            for fix in (self.recording?.segments.flatMap { $0 } ?? []).dropFirst(kept.count).map(\.fix) {
+                guidance.update(latitude: fix.latitude, longitude: fix.longitude)
+            }
+            self.guidance = guidance
+            self.navigation = guidance.display
+        }
+    }
+
+    private func stopNavigation() {
+        guidanceTask?.cancel()
+        guidanceTask = nil
+        guidance = nil
+        navigationTour = nil
+        navigationLine = []
+        navigation = nil
     }
 
     func pause() {
@@ -315,6 +376,7 @@ final class Recorder {
         let finished = recording ?? unfinished
         stopUpdates()
         activity.end(recording)
+        stopNavigation()
         recording = nil
         latestMovement = nil
         movement = nil
@@ -413,6 +475,7 @@ final class Recorder {
         if recording?.add(fix) == true {
             droppedMotion = nil
             write(.fix(fix))
+            guidance?.update(latitude: fix.latitude, longitude: fix.longitude)
             // When the ride begins (B-311) its time counts from now; the Live Activity takes that in an
             // update, as an app in the background may not start a new one (B-370).
             if let recording { activity.update(recording, force: wasReady) }

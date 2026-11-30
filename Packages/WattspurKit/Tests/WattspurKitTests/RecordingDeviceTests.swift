@@ -166,4 +166,37 @@ struct RecordingDeviceTests {
         let own = try #require(state.bikes.first)
         #expect(state.usage(of: own.id).rides == 0)
     }
+
+    @Test("A navigated recording links the saved ride with its planned tour (B-375), also saved again")
+    func linksPlannedTour() throws {
+        let container = try ModelContainer(for: Schema(WattspurSchema.models),
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let database = PhoneDatabase(container: container, defaultBikeName: "Mein eBike")
+        let tour = UUID()
+        guard case .imported(let id) = database.saveRecording(gpx: gpx(kind: .bike), fileName: "Runde.gpx",
+                                                              plannedRouteID: tour).outcome else {
+            Issue.record("not imported")
+            return
+        }
+        #expect(database.library.ride(withID: id)?.plannedRouteID == tour)
+        // The same recording again, e.g. after a crash while saving: the ride found keeps the link,
+        // and one without a link gets it.
+        _ = database.saveRecording(gpx: gpx(kind: .bike), fileName: "Runde.gpx")
+        #expect(database.library.ride(withID: id)?.plannedRouteID == tour)
+        let other = UUID()
+        _ = database.saveRecording(gpx: gpx(kind: .bike), fileName: "Runde.gpx", plannedRouteID: other)
+        #expect(database.library.ride(withID: id)?.plannedRouteID == other)
+    }
+
+    @Test("A recording without navigation is linked with no tour")
+    func noPlannedTour() throws {
+        let container = try ModelContainer(for: Schema(WattspurSchema.models),
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let database = PhoneDatabase(container: container, defaultBikeName: "Mein eBike")
+        guard case .imported(let id) = database.saveRecording(gpx: gpx(kind: .bike), fileName: "Runde.gpx").outcome else {
+            Issue.record("not imported")
+            return
+        }
+        #expect(database.library.ride(withID: id)?.plannedRouteID == nil)
+    }
 }

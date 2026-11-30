@@ -120,6 +120,8 @@ struct AppRoot: View {
     /// Whether the recording covers the screen; until then the tabs stay, so its cover slides in
     /// over them (B-382).
     @State private var recordingCovers = false
+    /// The switch “Screen on” of the navigation (B-375).
+    @AppStorage(PhoneSettingsKey.navigationKeepsScreenOn) private var navigationKeepsScreenOn = true
 
     init(start: AppStart) {
         _library = State(initialValue: start.library)
@@ -341,8 +343,10 @@ struct AppRoot: View {
             }
         }
         // While a ride is recorded and the app is in front, the screen stays on; otherwise
-        // iOS dims it and locks the phone after the auto-lock time (B-276).
-        .onChange(of: recorder.isRecording && scenePhase == .active, initial: true) { _, keepOn in
+        // iOS dims it and locks the phone after the auto-lock time (B-276). While navigating the
+        // rider may switch that off (B-375).
+        .onChange(of: recorder.isRecording && scenePhase == .active
+                      && (recorder.navigationTour == nil || navigationKeepsScreenOn), initial: true) { _, keepOn in
             UIApplication.shared.isIdleTimerDisabled = keepOn
         }
         // iCloud may have brought changes while the app was in the background.

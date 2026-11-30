@@ -32,12 +32,32 @@
         }
       }
     },
+    "%@ to go" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch %@"
+          }
+        }
+      }
+    },
     "%@ to go · %lld days left · %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "noch %1$@ · %2$lld Tage übrig · %3$@"
+          }
+        }
+      }
+    },
+    "%@ to the route" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zur Route"
           }
         }
       }
@@ -60,6 +80,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld Hm"
+          }
+        }
+      }
+    },
+    "%@ · the recording goes on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Aufnahme läuft weiter"
           }
         }
       }
@@ -857,6 +887,26 @@
         }
       }
     },
+    "Ascent to go" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstieg noch"
+          }
+        }
+      }
+    },
+    "Ascent to go %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstieg noch %@"
+          }
+        }
+      }
+    },
     "Average Cadence" : {
       "localizations" : {
         "de" : {
@@ -988,6 +1038,26 @@
         }
       }
     },
+    "Destination" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel"
+          }
+        }
+      }
+    },
+    "Destination reached" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel erreicht"
+          }
+        }
+      }
+    },
     "Elevation profile" : {
       "localizations" : {
         "de" : {
@@ -1009,12 +1079,52 @@
         }
       }
     },
+    "End Navigation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation beenden"
+          }
+        }
+      }
+    },
+    "End navigation?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigation beenden?"
+          }
+        }
+      }
+    },
+    "Keep screen on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm bleibt an"
+          }
+        }
+      }
+    },
     "Length" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Länge"
+          }
+        }
+      }
+    },
+    "Navigation is for bicycle and motorcycle tours." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigieren kannst du bei Rad- und Motorrad-Touren."
           }
         }
       }
@@ -1039,12 +1149,162 @@
         }
       }
     },
+    "Sharp left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scharf links"
+          }
+        }
+      }
+    },
+    "Sharp right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scharf rechts"
+          }
+        }
+      }
+    },
+    "Slight left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht links"
+          }
+        }
+      }
+    },
+    "Slight right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht rechts"
+          }
+        }
+      }
+    },
     "Slope" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steigung"
+          }
+        }
+      }
+    },
+    "Speed km/h" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo km/h"
+          }
+        }
+      }
+    },
+    "Start of the tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start der Tour"
+          }
+        }
+      }
+    },
+    "Starts the recording and guides you along the tour." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet die Aufnahme und führt dich entlang der Tour."
+          }
+        }
+      }
+    },
+    "The recording goes on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufnahme läuft weiter."
+          }
+        }
+      }
+    },
+    "then" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dann"
+          }
+        }
+      }
+    },
+    "to go" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch"
+          }
+        }
+      }
+    },
+    "to go on the tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch auf der Tour"
+          }
+        }
+      }
+    },
+    "Turn left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links abbiegen"
+          }
+        }
+      }
+    },
+    "Turn right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechts abbiegen"
+          }
+        }
+      }
+    },
+    "U-turn to the left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kehre links"
+          }
+        }
+      }
+    },
+    "U-turn to the right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kehre rechts"
           }
         }
       }
@@ -4648,6 +4908,16 @@
         }
       }
     },
+    "You navigate on the iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigiert wird am iPhone."
+          }
+        }
+      }
+    },
     "Your %@" : {
       "localizations" : {
         "de" : {
@@ -7306,26 +7576,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im Papierkorb kannst du sie 30 Tage lang wiederherstellen."
-          }
-        }
-      }
-    },
-    "Navigation comes with a later version of Wattspur." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Navigation kommt mit einer späteren Version von Wattspur."
-          }
-        }
-      }
-    },
-    "You navigate on the iPhone, with a later version of Wattspur." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigiert wird am iPhone, mit einer späteren Version von Wattspur."
           }
         }
       }

@@ -1,6 +1,6 @@
 # Geplante Touren
 
-Ab Mac 1.11 und iPhone/iPad 1.7. Eine **geplante Tour** ist eine Strecke, die du noch fahren willst, zum Beispiel aus komoot: die Linie mit Höhen, ohne Zeiten. Sie zählt nicht als Fahrt und taucht in keiner Summe auf. Navigieren kann Wattspur noch nicht, das kommt mit einer späteren Version.
+Ab Mac 1.11 und iPhone/iPad 1.7. Eine **geplante Tour** ist eine Strecke, die du noch fahren willst, zum Beispiel aus komoot: die Linie mit Höhen, ohne Zeiten. Sie zählt nicht als Fahrt und taucht in keiner Summe auf. Ab iPhone 1.8 führt Wattspur dich am iPhone entlang der Tour, siehe [Navigieren](#navigieren).
 
 ![Geplante Touren am Mac mit Karte und Höhenprofil](../images/de/planned-tours.png)
 
@@ -54,12 +54,34 @@ Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 
 - **Importieren:** eine Datei an **Wattspur** teilen, oder mit **+** neben dem Suchfeld aus der Dateien-App holen. Waren es nur Touren, zeigt die App danach den Tab **Touren**.
 - **Liste:** jede Tour als Karte mit ihrer Linie in Blau, mit Kilometern, Höhenmetern, Rundtour oder **Von A nach B** und der Quelle. Oben suchst du nach dem Namen. Die Pillen **Länge**, **Anstieg**, **Rundtouren**, **Von A nach B** und, bei Touren aus mehreren Quellen, **Quelle** grenzen die Liste ein (siehe oben); ✕ setzt sie zurück. Eine Rundtour endet höchstens 200 m vom Start.
-- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** ist schon zu sehen, geht aber erst mit einer späteren Version. **Geplant vs. gefahren** bleibt bis dahin leer.
+- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** startet die Fahrt entlang der Tour (ab 1.8, siehe [Navigieren](#navigieren)). **Geplant vs. gefahren** bleibt noch leer.
 - **GPX teilen**, **Umbenennen …**, **In den Papierkorb**, auch mit langem Druck auf eine Tour in der Liste.
 - Quer gehalten stehen Liste und Tour nebeneinander, wie bei den Fahrten.
 
 ## Am iPad
-In der Seitenleiste steht **Geplante Touren** nach **Fahrten**: links die Touren, rechts die gewählte Tour, wie am iPhone. In einem schmalen Fenster steht erst die Liste. Navigiert wird am iPhone, mit einer späteren Version.
+In der Seitenleiste steht **Geplante Touren** nach **Fahrten**: links die Touren, rechts die gewählte Tour, wie am iPhone. In einem schmalen Fenster steht erst die Liste. Navigiert wird am iPhone.
+
+## Navigieren
+Ab iPhone 1.8. Wattspur führt dich entlang einer Rad- oder Motorrad-Tour. Bei Auto-Touren geht der Knopf nicht, am iPad und Mac auch nicht.
+
+**Starten:** Öffne die Tour und tippe auf **Navigieren**. Damit beginnt eine Aufnahme wie mit **Fahrt starten**. Eine Rad-Tour startet mit deinem Rad, eine Motorrad-Tour mit dem zuletzt genutzten Motorrad, sonst mit **Motorrad** ohne eigenes Gerät.
+
+**Die Karte:** Die geplante Linie liegt breit, blau und halb durchsichtig auf der Karte, deine Spur darüber. Die Fahrtrichtung ist immer oben und dein Punkt im unteren Drittel. Rechts unten sitzen zwei runde Knöpfe:
+
+- **3D** und **2D** wechseln zwischen geneigter und flacher Karte (nur auf den Apple-Karten).
+- Die **Sonne** hält den Bildschirm an. Sie ist zu Beginn eingeschaltet und wirkt nur, solange Wattspur vorn ist. Aus, wird das iPhone nach seiner gewohnten Zeit dunkel.
+
+**Das Info-Fenster** zeigt oben den nächsten Hinweis: ein Pfeil im blauen Feld, der Abstand, die restliche Strecke und die restlichen Höhenmeter (ohne Höhen in der Tour nur die Strecke). Folgt der nächste Abzweig höchstens 100 m danach, steht darunter **dann** mit seinem Pfeil. Darunter stehen Tempo, Strecke und Zeit; ein Wisch zeigt das Profil deiner Fahrt. Quer gehalten steht alles in der Leiste links.
+
+**Unterwegs:**
+
+- **Noch nicht auf der Route:** Der Start der Tour ist grün markiert, neben deinem Punkt steht zum Beispiel „350 m zur Route“. Du kannst auch mitten in der Tour einsteigen; nach etwa 60 m in Fahrtrichtung weiß Wattspur, wo du bist.
+- **Abgekommen** (ab etwa 40 m neben der Linie): Dein Punkt wird orange, daneben steht der Abstand. Es gibt keinen Ton und keine Mitteilung. Zurück auf der Linie geht es weiter, auch nach einer Abkürzung. Eine neue Route berechnet Wattspur nicht.
+- **Ziel erreicht:** Eine Fahne markiert das Ziel, das Fenster nennt die Länge der Tour. Die Aufnahme läuft weiter, bis du sie beendest.
+
+**Beenden:** Das **×** im Hinweis beendet nach einer Rückfrage nur die Navigation, die Aufnahme läuft weiter. **Stopp** beendet die Fahrt wie gewohnt. Beim Sichern, auch beim automatischen Ende, merkt sich die Fahrt ihre Tour, auch wenn du die Navigation vorher beendet hast.
+
+**Grenzen:** Die Hinweise kommen nur aus der Form der Linie. Wattspur kennt keine Straßen und nennt keine Namen. Manche Kurve bekommt darum einen unnötigen Pfeil, und eine flache Gabelung manchmal keinen; die blaue Linie auf der Karte zeigt immer den Weg. Es gibt keine Sprachansage und keine Vibration. Bei gesperrtem iPhone siehst du keine Hinweise; die Aufnahme läuft weiter. Beendet iOS Wattspur während der Fahrt, geht beim Weiterfahren auch die Navigation weiter. Schau beim Fahren auf die Straße.
 
 ## Steigung und Position
 Ab Mac 1.11.1 und iPhone/iPad 1.7.1, wie auch der Wechsel zum Tab **Touren** nach einem Import und die Kartenstile am Mac.

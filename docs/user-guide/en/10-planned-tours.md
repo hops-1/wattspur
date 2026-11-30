@@ -1,6 +1,6 @@
 # Planned tours
 
-From Mac 1.11 and iPhone/iPad 1.7. A **planned tour** is a route you still want to ride, for example from komoot: the line with heights, without times. It does not count as a ride and shows up in no total. Wattspur cannot navigate yet; that comes with a later version.
+From Mac 1.11 and iPhone/iPad 1.7. A **planned tour** is a route you still want to ride, for example from komoot: the line with heights, without times. It does not count as a ride and shows up in no total. From iPhone 1.8 Wattspur guides you along the tour on the iPhone, see [Navigating](#navigating).
 
 ![Planned tours on the Mac with map and elevation profile](../images/en/planned-tours.png)
 
@@ -54,12 +54,34 @@ The tab **Tours** is between **Rides** and **Map**.
 
 - **Import:** share a file to **Wattspur**, or fetch it from the Files app with **+** beside the search field. If there were only tours, the app then shows the tab **Tours**.
 - **List:** each tour as a card with its line in blue, with kilometres, metres of ascent, loop or **One Way** and the source. At the top you search by name. The pills **Length**, **Ascent**, **Loops**, **One Way** and, with tours from more than one source, **Source** narrow the list (see above); ✕ resets them. A loop ends at most 200 m from its start.
-- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, shape, source and when you imported it. **Navigate** is already there but works only with a later version. **Planned vs. Ridden** stays empty until then.
+- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, shape, source and when you imported it. **Navigate** starts the ride along the tour (from 1.8, see [Navigating](#navigating)). **Planned vs. Ridden** stays empty for now.
 - **Share GPX**, **Rename …**, **Move to Trash**, also with a long press on a tour in the list.
 - Held sideways, the list and the tour stand side by side, as with the rides.
 
 ## On the iPad
-The sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour on the right, as on the iPhone. A narrow window shows the list first. You navigate on the iPhone, with a later version.
+The sidebar shows **Planned Tours** after **Rides**: the tours on the left, the chosen tour on the right, as on the iPhone. A narrow window shows the list first. You navigate on the iPhone.
+
+## Navigating
+From iPhone 1.8. Wattspur guides you along a bicycle or motorcycle tour. The button does not work for car tours, nor on the iPad and Mac.
+
+**Starting:** open the tour and tap **Navigate**. That begins a recording like **Start Ride**. A bicycle tour starts with your bike, a motorcycle tour with the motorcycle you used last, else with **Motorcycle** without a device of your own.
+
+**The map:** the planned line lies on the map wide, blue and half transparent, your track on top. The direction of travel is always up and your position in the lower third. Two round buttons sit at the bottom right:
+
+- **3D** and **2D** switch between the tilted and the flat map (on Apple's maps only).
+- The **sun** keeps the screen on. It is on at first and works only while Wattspur is in front. Off, the iPhone dims after its usual time.
+
+**The info window** shows the next hint at the top: an arrow in the blue field, the distance to it, what is left of the tour and the ascent still to go (without heights in the tour only the distance). If the next turn follows at most 100 m later, **then** and its arrow stand below. Under it are speed, distance and time; a swipe shows the profile of your ride. Held sideways, all of it is in the bar on the left.
+
+**On the way:**
+
+- **Not on the route yet:** the start of the tour is marked green, and beside your position it says, for example, “350 m to the route”. You can also join in the middle of the tour; after about 60 m in its direction Wattspur knows where you are.
+- **Off the route** (from about 40 m beside the line): your position turns orange, with the distance beside it. There is no sound and no notification. Back on the line it goes on, also after a shortcut. Wattspur does not calculate a new route.
+- **Destination reached:** a flag marks the destination and the window names the length of the tour. The recording goes on until you end it.
+
+**Ending:** the **×** in the hint ends only the navigation, after asking; the recording goes on. **Stop** ends the ride as usual. When it is saved, also by an automatic end, the ride remembers its tour, even if you ended the navigation before.
+
+**Limits:** the hints come from the shape of the line only. Wattspur knows no roads and names none. So some bends get an arrow you do not need, and a flat fork sometimes gets none; the blue line on the map always shows the way. There is no voice and no vibration. With the iPhone locked you see no hints; the recording goes on. If iOS ends Wattspur during the ride, the navigation continues with the recording. Keep your eyes on the road.
 
 ## Slope and position
 From Mac 1.11.1 and iPhone/iPad 1.7.1, as are the switch to the tab **Tours** after an import and the map styles on the Mac.
