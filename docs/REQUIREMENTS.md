@@ -679,7 +679,7 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Komoot | nur GPX-Austausch, keine Anbindung an Komoot; ein geteilter Link wird mit Hinweis abgelehnt | V-22, B-372 |
 | Rubrik | „Geplante Touren“ mit Karte, km, Höhenmetern, Höhenprofil und „Geplant vs. gefahren“, auf iPhone, iPad und Mac | B-373, B-376 |
 | Umfang der Navigation | Linie vorab in eigener Farbe, Karte in Fahrtrichtung, Rest-km und Rest-Höhenmeter, Abbiegehinweise aus der Form der Linie ohne Straßennamen | B-375 |
-| Hinweise | Banner oben in der App und Live Activity; keine Sprachansage, keine Vibration | B-375, B-376 |
+| Hinweise | Banner oben in der App (seit der Designwahl vom 30.11.2026 unten im Info-Fenster, siehe unten) und Live Activity; keine Sprachansage, keine Vibration | B-375, B-376 |
 | Abgekommen | zeigt nur die Karte, ohne Ton und Mitteilung | B-375 |
 | Bosch-Display | zeigt keine Navigation mehr; das iPhone reicht | – |
 | Bildschirm | Schalter in der Navigation, Standard „bleibt an“ | B-375 |
@@ -690,3 +690,6 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Fahrzeuge (30.11.2026) | Navigation für Rad- und Motorrad-Touren, nicht für Auto-Touren; die Aufnahme startet mit einem Gerät zur Art der Tour | B-375 |
 | 3D-Karte (30.11.2026) | kommt zusammen mit der Navigation in iOS 1.8 | B-377 |
 | Mac (30.11.2026) | bleibt bei iOS 1.8 auf 1.11.3; ein neues Mac-Release kommt, wenn es am Mac etwas Neues gibt | – |
+| Design Teil 2 (30.11.2026) | Hinweis unten im Info-Fenster bei den Werten; Zustände ruhig (die Karte zeigt es); runde Knöpfe; geplante Linie breit und halb durchsichtig; eigener Punkt im unteren Drittel; Motorrad ohne Schräglage | B-374, B-375, B-377 |
+| Aufnahme ohne Navigation (30.11.2026) | sieht ähnlich aus wie beim Navigieren, ohne Navigationshinweise, mit kleinerem Info-Fenster | B-375 |
+| Dicht folgende Hinweise (30.11.2026) | klein „dann“ mit dem nächsten Pfeil, wenn er höchstens 100 m danach kommt | B-375 |
