@@ -5,7 +5,9 @@ import Foundation
 ///
 /// The rule chosen in V-26 (docs/BACKLOG.md, “Ergebnis V-26”):
 /// 1. For the hints only, points closer than `minimumStep` to the one before are dropped, and so are
-///    out-and-back stubs: the line leaves a point and comes back to it within `spurLength`.
+///    out-and-back stubs (the line leaves a point and comes back to it within `spurLength`) and the
+///    tips of tiny steps back (B-405): the line reverses by `reversal` degrees or more and, within
+///    `stepBackLength`, turns on the same way until more than `stepBackSum` degrees add up.
 /// 2. A turn is a change of direction of more than `threshold` within `window` metres of the line.
 ///    Points at its edges that turn `edgeAngle` or less do not belong to it.
 /// 3. Turns the same way up to `mergeGap` apart are one, opposite ones only up to `jogGap`. What
@@ -55,6 +57,12 @@ public struct TurnInstructions: Sendable, Equatable {
     static let spurWidth = 3.0
     /// The longest stub, there and back, in metres.
     static let spurLength = 120.0
+    /// A change of direction this large at one point reverses the line, in degrees.
+    static let reversal = 150.0
+    /// How far from a reversal a step back is looked for, in metres along the line.
+    static let stepBackLength = 5.0
+    /// More degrees than this to one side within a step back are no real turn.
+    static let stepBackSum = 210.0
     static let threshold = 45.0
     static let window = 25.0
     static let edgeAngle = 3.0
@@ -95,6 +103,7 @@ public struct TurnInstructions: Sendable, Equatable {
             let distances = PlannedTour.distances(of: points)
             var kept = Self.spaced(points, Array(points.indices))
             kept = Self.spaced(points, Self.withoutSpurs(points, kept))
+            kept = Self.spaced(points, Self.withoutStepsBack(points, kept))
             for (position, index) in kept.enumerated() {
                 original.append(distances[index])
                 if position == 0 {
@@ -106,13 +115,8 @@ public struct TurnInstructions: Sendable, Equatable {
             angle = Array(repeating: 0, count: kept.count)
             guard kept.count > 2 else { return }
             for position in 1..<(kept.count - 1) {
-                let point = points[kept[position]]
-                let before = Self.bearing(points[kept[position - 1]], point)
-                let after = Self.bearing(point, points[kept[position + 1]])
-                var change = (after - before).truncatingRemainder(dividingBy: 360)
-                if change > 180 { change -= 360 }
-                if change <= -180 { change += 360 }
-                angle[position] = change
+                angle[position] = Self.change(points[kept[position - 1]], points[kept[position]],
+                                              points[kept[position + 1]])
             }
         }
 
@@ -154,6 +158,64 @@ public struct TurnInstructions: Sendable, Equatable {
                 i = (back ?? i) + 1
             }
             return result
+        }
+
+        /// The indices without the tips of tiny steps back: the line runs a little past a point, comes
+        /// back and goes on. Both changes of direction there turn the same way and add up to more than
+        /// a half turn, which would show a U-turn to the wrong side (B-405, V-27).
+        private static func withoutStepsBack(_ points: [PlannedTour.Point], _ indices: [Int]) -> [Int] {
+            var result: [Int] = []
+            result.reserveCapacity(indices.count)
+            var next = 0
+            while next < indices.count {
+                // Without its tip, the point before may turn out to be one too.
+                if result.count >= 2, isTipOfStepBack(points, result, indices[next...]) {
+                    result.removeLast()
+                } else {
+                    result.append(indices[next])
+                    next += 1
+                }
+            }
+            return result
+        }
+
+        /// Whether the last of the points `before` is such a tip, with the points `after` it.
+        private static func isTipOfStepBack(_ points: [PlannedTour.Point], _ before: [Int],
+                                            _ after: ArraySlice<Int>) -> Bool {
+            let tip = before.count - 1
+            guard let first = after.first else { return false }
+            let turn = change(points[before[tip - 1]], points[before[tip]], points[first])
+            guard abs(turn) >= reversal else { return false }
+            let side: Double = turn < 0 ? -1 : 1
+
+            var sum = abs(turn), length = 0.0, last = before[tip]
+            for (here, then) in zip(after, after.dropFirst()) {
+                length += metres(points[last], points[here])
+                if length > stepBackLength { break }
+                sum += side * change(points[last], points[here], points[then])
+                if sum > stepBackSum { return true }
+                last = here
+            }
+
+            sum = abs(turn)
+            length = 0
+            var ahead = before[tip]
+            for position in stride(from: tip - 1, to: 0, by: -1) {
+                length += metres(points[before[position]], points[ahead])
+                if length > stepBackLength { break }
+                sum += side * change(points[before[position - 1]], points[before[position]], points[ahead])
+                if sum > stepBackSum { return true }
+                ahead = before[position]
+            }
+            return false
+        }
+
+        /// The change of direction at `b` on the way from `a` to `c` in degrees, positive to the right.
+        private static func change(_ a: PlannedTour.Point, _ b: PlannedTour.Point, _ c: PlannedTour.Point) -> Double {
+            var change = (bearing(b, c) - bearing(a, b)).truncatingRemainder(dividingBy: 360)
+            if change > 180 { change -= 360 }
+            if change <= -180 { change += 360 }
+            return change
         }
 
         private static func metres(_ a: PlannedTour.Point, _ b: PlannedTour.Point) -> Double {
