@@ -671,7 +671,7 @@ Ideen von Nils und Claude gesammelt, von Nils geordnet; Stories im BACKLOG „iO
 
 ### 10.23 Geplante Touren und Navigation (22.11.2026)
 
-Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten von Nils; Stories im BACKLOG „Geplante Touren und Navigation“ (B-371 bis B-378, V-22). Betrifft IDEA-26.
+Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten von Nils; Stories im BACKLOG „Geplante Touren und Navigation“ (B-371 bis B-378, V-22). Betrifft IDEA-26. Ergänzt am 30.11.2026 mit dem Plan für iOS 1.8 (V-26, B-402).
 
 | Thema | Entscheidung | Auswirkung |
 |---|---|---|
@@ -687,3 +687,6 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | 3D-Karte | geneigte Karte wie in Flow als Option, eigene Story, darf vor der Navigation kommen | B-377 |
 | Neuberechnen | bei Abweichung, eigene Story, darf später kommen; zuerst ohne Dienst, dann Spike zu Radrouten von MapKit | B-378 |
 | Design | vor Teil 1 und vor Teil 2 Designvorschläge im Hoch- und Querformat, Nils wählt | B-371, B-374 |
+| Fahrzeuge (30.11.2026) | Navigation für Rad- und Motorrad-Touren, nicht für Auto-Touren; die Aufnahme startet mit einem Gerät zur Art der Tour | B-375 |
+| 3D-Karte (30.11.2026) | kommt zusammen mit der Navigation in iOS 1.8 | B-377 |
+| Mac (30.11.2026) | bleibt bei iOS 1.8 auf 1.11.3; ein neues Mac-Release kommt, wenn es am Mac etwas Neues gibt | – |
