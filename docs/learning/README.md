@@ -46,6 +46,7 @@ Zu jeder Story steht hier kurz: **was** gebaut wurde, **warum** so und **welche 
 | [40](40-leichter-im-hintergrund.md) | Leichter im Hintergrund: `LibraryReading` und `@ModelActor`, Speicher messen mit `footprint`, Karte im Hintergrund abbauen | B-381, B-382 |
 | [41](41-weiter-nach-abbruch.md) | Weiter nach dem Abbruch: Speicherberichte von iOS lesen, Aufnahme beim Start fortsetzen, Live-Aktivität übernehmen, CarPlay Simulator mit dem iPhone am Kabel | B-383, B-384 |
 | [42](42-geplante-touren.md) | Geplante Touren: GPX mit geschätzten Zeiten erkennen, neue CloudKit-Tabelle, Doppel nach dem Sync, alte Sicherungen im Test | B-372, B-373, B-385, B-386 |
+| [43](43-navigation-und-3d-karte.md) | Navigation entlang einer geplanten Tour und 3D-Karte: Spike zu Abbiegehinweisen, Position auf der Linie, Tour im Aufnahme-Protokoll, Kamera in MapKit | V-26, B-374, B-375, B-377 |
 
 **Begriffe, die oft vorkommen**
 - **Swift Package (`WattspurKit`)**: ein eigenständiges Code-Modul ohne Oberfläche. Es lässt sich mit `swift test` allein testen und später unverändert in der iOS-App nutzen.
