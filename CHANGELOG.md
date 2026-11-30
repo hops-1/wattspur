@@ -7,13 +7,17 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.8] – 2026-11-30
+
+Navigation along a planned tour and a tilted 3D map. iPhone and iPad 1.8 (56); the Mac stays at 1.11.3. The library and the iCloud schema are unchanged.
+
 ### Added
 - iPhone: navigation along a planned bicycle or motorcycle tour. “Navigate” in the tour starts a recording that shows the tour’s line, turn hints from the shape of the line (no street names, no sound), what is left of the tour and its ascent, “then” for a turn that follows closely, the distance when you are not on the route or left it, and “Destination reached”. A switch keeps the screen on. The saved ride remembers its tour. Car tours cannot be navigated; the iPad says that you navigate on the iPhone (B-375).
-- iPhone and iPad: a tilted 3D map while recording on Apple’s maps (Standard, Satellite, Hybrid), switched with the round “2D/3D” button. The choice is remembered; the OpenStreetMap styles stay flat (B-377).
+- iPhone: a tilted 3D map while recording on Apple’s maps (Standard, Satellite, Hybrid), switched with the round “2D/3D” button. The choice is remembered; the OpenStreetMap styles stay flat (B-377).
 
 ### Changed
 - iPhone: the recording has a new layout, with a smaller info window over the bottom of the map: speed, distance, time and altitude. In landscape the bar sits at the bottom left, only as high as it needs, and no longer shows the average speed (B-375).
-- iPhone and iPad: with the direction of travel up, your position sits in the lower third of the recording map (B-377).
+- iPhone: with the direction of travel up, your position sits in the lower third of the recording map (B-377).
 
 ## [iOS 1.7.2] – 2026-11-30
 
