@@ -21,6 +21,25 @@ Ein **geteilter Link** auf eine Tour reicht nicht. Teilst du ihn am iPhone oder 
 
 Wegpunkte (`wpt`) liest Wattspur nicht. Den Namen nimmt Wattspur aus der Datei, ohne Namen den Dateinamen. Dieselbe Tour noch einmal importiert ergibt keine zweite; lag sie im Papierkorb, kommt sie zurück.
 
+## Art: Rad, Auto, Motorrad
+Ab Mac 1.11.3 und iPhone/iPad 1.7.2. Jede Tour ist eine Tour für das **Fahrrad**, das **Auto** oder das **Motorrad**. Der Umschalter **Rad | Fahrzeuge** (siehe [Ansichten](04-views.md)) wirkt dann auch auf die Touren: Unter **Rad** stehen die Rad-Touren, unter **Fahrzeuge** die mit Auto und Motorrad. Hast du noch keine Fahrzeuge, erscheint der Umschalter, sobald eine Tour für Auto oder Motorrad da ist.
+
+- **Beim Import:** Gibt es Fahrzeuge, fragt Wattspur nach der Art. Bei einer Datei mit geschätzten Zeiten steht die Wahl im Blatt **Fahrt oder geplante Tour?**. Für Dateien ohne Zeiten kommt das Blatt **Welche Art von Tour?**, einmal für alle Dateien eines Imports. Vorgewählt ist **Auto**, wenn du gerade **Fahrzeuge** siehst, sonst **Fahrrad**.
+- Der **überwachte Ordner** fragt nicht: Seine Touren sind Rad-Touren. Das gilt auch für Touren, die schon vorher da waren.
+- **Art ändern:** am Mac per Rechtsklick in der Liste oder mit dem Knopf mit dem Fahrzeug neben dem Namen (⌘Z nimmt es zurück), am iPhone und iPad mit langem Druck auf die Tour oder unten in der Tour. Der Umschalter geht mit, die Tour bleibt zu sehen.
+- Eine Tour, die du noch einmal importierst, behält ihre Art.
+
+Geräte mit einer älteren Version zeigen alle Touren zusammen.
+
+## Suchen und filtern
+Ab Mac 1.11.3 und iPhone/iPad 1.7.2.
+
+- **Name:** das Suchfeld über der Liste.
+- **Länge** und **Anstieg:** je ein Regler mit zwei Punkten, **von** und **bis**. Der Regler reicht bis zur längsten und steilsten Tour, die gerade zur Wahl steht. Steht ein Punkt am Ende, gilt dort keine Grenze. Mit einer Grenze beim Anstieg sind Touren ohne Höhen ausgeblendet.
+- **Art** (nur unter **Fahrzeuge**): **Alle**, **Auto** oder **Motorrad**.
+
+Am Mac liegen die Regler hinter dem Filter-Knopf neben dem Suchfeld, am iPhone und iPad hinter den Pillen **Länge**, **Anstieg** und **Art**.
+
 ## Am Mac
 In der Seitenleiste **Geplante Touren** (⌘7).
 
@@ -34,8 +53,8 @@ In der Seitenleiste **Geplante Touren** (⌘7).
 Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 
 - **Importieren:** eine Datei an **Wattspur** teilen, oder mit **+** neben dem Suchfeld aus der Dateien-App holen. Waren es nur Touren, zeigt die App danach den Tab **Touren**.
-- **Liste:** jede Tour als Karte mit ihrer Linie in Blau, mit Kilometern, Höhenmetern, Rundtour oder **Von A nach B** und der Quelle. Oben suchst du nach dem Namen. Die Pillen **Rundtouren**, **Von A nach B**, **Strecke** und, bei Touren aus mehreren Quellen, **Quelle** grenzen die Liste ein; ✕ setzt sie zurück. Eine Rundtour endet höchstens 200 m vom Start.
-- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Quelle und wann du sie importiert hast. **Navigieren** ist schon zu sehen, geht aber erst mit einer späteren Version. **Geplant vs. gefahren** bleibt bis dahin leer.
+- **Liste:** jede Tour als Karte mit ihrer Linie in Blau, mit Kilometern, Höhenmetern, Rundtour oder **Von A nach B** und der Quelle. Oben suchst du nach dem Namen. Die Pillen **Länge**, **Anstieg**, **Rundtouren**, **Von A nach B** und, bei Touren aus mehreren Quellen, **Quelle** grenzen die Liste ein (siehe oben); ✕ setzt sie zurück. Eine Rundtour endet höchstens 200 m vom Start.
+- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** ist schon zu sehen, geht aber erst mit einer späteren Version. **Geplant vs. gefahren** bleibt bis dahin leer.
 - **GPX teilen**, **Umbenennen …**, **In den Papierkorb**, auch mit langem Druck auf eine Tour in der Liste.
 - Quer gehalten stehen Liste und Tour nebeneinander, wie bei den Fahrten.
 

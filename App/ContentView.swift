@@ -74,7 +74,7 @@ struct ContentView: View {
     @Query(filter: PlannedRoute.listedPredicate) private var plannedRoutes: [PlannedRoute]
     private var rideCount: Int { allRides.count }
     /// The sports there are: the switch shows from the second one on (B-288).
-    private var sports: [Sport] { SportChoice.available(bikes: openBikes, rides: allRides) }
+    private var sports: [Sport] { SportChoice.available(bikes: openBikes, rides: allRides, tours: plannedRoutes) }
     /// The sport the areas show: the stored choice while there is that sport, else the first one.
     private var shownSport: Sport { SportChoice.resolved(storedSport, available: sports) }
     /// Tab and year shown in Highlights; the year tile and the record links open them.
@@ -180,7 +180,8 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if section == .plannedTours {
-                PlannedToursView(selection: $selectedTourID)
+                PlannedToursView(selection: $selectedTourID,
+                                 sport: Binding(get: { shownSport }, set: { storedSport = $0 }))
                     .frame(width: listWidth)
                 ColumnResizeHandle(width: $listWidth, range: 260...520, showsDivider: true)
                 plannedTourDetail

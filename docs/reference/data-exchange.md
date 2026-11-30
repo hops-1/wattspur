@@ -238,6 +238,7 @@ A planned tour, e.g. from komoot (B-372; from Mac 1.11 and iPhone 1.7). A backup
 | `ZCREATEDAT` | date | When the tour was imported |
 | `ZDELETEDAT` | date | In the trash since; empty otherwise |
 | `ZSOURCERAWVALUE` | text | `komoot` or `gpx` |
+| `ZKINDRAWVALUE` | text | `bike`, `car` or `motorcycle`; empty counts as a bicycle (from Mac 1.11.3 and iPhone 1.7.2) |
 | `ZDISTANCE` | m | Length along the line |
 | `ZASCENT`, `ZDESCENT` | m | Metres up and down from the smoothed heights; empty without heights |
 | `ZPOINTCOUNT` | number | Points of the line |

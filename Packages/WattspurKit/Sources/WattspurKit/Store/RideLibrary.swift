@@ -54,8 +54,8 @@ public final class RideLibrary {
     /// komoot tour (`ImportKind.automatic`, B-372).
     @discardableResult
     public func importFile(at url: URL, bike: Bike? = nil, detectDuplicates: Bool = true,
-                           as kind: ImportKind = .automatic) -> ImportResult {
-        imports.importFile(at: url, bike: bike, detectDuplicates: detectDuplicates, as: kind)
+                           as kind: ImportKind = .automatic, tourKind: BikeKind? = nil) -> ImportResult {
+        imports.importFile(at: url, bike: bike, detectDuplicates: detectDuplicates, as: kind, tourKind: tourKind)
     }
 
     /// Imports file contents for `bike` (default: the active bike). Duplicates are skipped (IMP-02);
@@ -65,8 +65,9 @@ public final class RideLibrary {
     /// no Bosch ID, so the ID keeps belonging to the first ride.
     @discardableResult
     public func importFile(data: Data, fileName: String, bike: Bike? = nil, detectDuplicates: Bool = true,
-                           as kind: ImportKind = .automatic) -> ImportResult {
-        imports.importFile(data: data, fileName: fileName, bike: bike, detectDuplicates: detectDuplicates, as: kind)
+                           as kind: ImportKind = .automatic, tourKind: BikeKind? = nil) -> ImportResult {
+        imports.importFile(data: data, fileName: fileName, bike: bike, detectDuplicates: detectDuplicates, as: kind,
+                           tourKind: tourKind)
     }
 
     /// Refreshes an existing ride from a file on disk (security-scoped URLs allowed).
@@ -286,6 +287,12 @@ public final class RideLibrary {
     public func plannedRoutes(includingTrash: Bool = false) -> [PlannedRoute] { tours.routes(includingTrash: includingTrash) }
     public func plannedRoute(withID id: UUID) -> PlannedRoute? { tours.route(withID: id) }
     public func rename(_ route: PlannedRoute, to name: String) { tours.rename(route, to: name) }
+    /// Bicycle, car or motorcycle (B-398).
+    public func setKind(_ kind: BikeKind, of route: PlannedRoute) { tours.setKind(kind, of: route) }
+    /// Whether the library has the tour already, in the trash or not.
+    public func hasPlannedTour(contentKey: String) -> Bool { tours.hasTour(contentKey: contentKey) }
+    /// Whether an import asks for the kind of a planned tour (B-398).
+    public var asksForTourKind: Bool { tours.asksForKind }
     /// Moves tours to the trash with one save; they stay restorable for 30 days, like rides.
     public func moveToTrash(_ routes: [PlannedRoute], at date: Date = .now) { tours.moveToTrash(routes, at: date) }
     public func restore(_ routes: [PlannedRoute]) { tours.restore(routes) }

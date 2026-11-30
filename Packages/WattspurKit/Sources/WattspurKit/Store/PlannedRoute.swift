@@ -14,6 +14,9 @@ public final class PlannedRoute {
     public var createdAt: Date = Date.now
     /// `PlannedTour.Source` raw value.
     public var sourceRawValue: String = PlannedTour.Source.gpx.rawValue
+    /// `BikeKind` raw value: bicycle, car or motorcycle (B-398, new in iOS 1.7.2 / Mac 1.11.3);
+    /// `nil` where nobody chose one, which counts as a bicycle.
+    public var kindRawValue: String?
     /// Metres along the line.
     public var distance: Double = 0
     /// Whole metres; `nil` without heights.
@@ -53,6 +56,8 @@ public final class PlannedRoute {
 
     public var source: PlannedTour.Source { PlannedTour.Source(rawValue: sourceRawValue) ?? .gpx }
 
+    public var kind: BikeKind { PlannedTour.kind(rawValue: kindRawValue) }
+
     public var isInTrash: Bool { deletedAt != nil }
 
     /// The points of the line; empty when none are stored or they cannot be read.
@@ -73,3 +78,5 @@ public final class PlannedRoute {
         #Predicate<PlannedRoute> { $0.deletedAt == nil }
     }
 }
+
+extension PlannedRoute: PlannedTourListed {}

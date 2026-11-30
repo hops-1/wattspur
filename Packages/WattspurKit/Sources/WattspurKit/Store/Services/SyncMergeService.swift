@@ -221,6 +221,7 @@ struct SyncMergeService: LibraryService {
             let keeper = sorted[0]
             for other in sorted.dropFirst() {
                 if keeper.name == keeper.originalName, other.name != other.originalName { keeper.name = other.name }
+                if keeper.kindRawValue == nil { keeper.kindRawValue = other.kindRawValue }
                 if other.deletedAt == nil { keeper.deletedAt = nil }
                 let otherID: UUID? = other.id
                 let keeperID = keeper.id

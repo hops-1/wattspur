@@ -13,7 +13,7 @@ struct SportMenu: View {
     @Environment(\.isPadLayout) private var isPadLayout
 
     var body: some View {
-        let sports = library.state?.availableSports ?? [.cycling]
+        let sports = library.availableSports
         if !isPadLayout && SportChoice.showsSwitch(available: sports) {
             let shown = SportChoice.resolved(stored, available: sports)
             Menu {
@@ -66,7 +66,7 @@ struct SportSwitch: View {
     var compact = false
 
     var body: some View {
-        let sports = library.state?.availableSports ?? [.cycling]
+        let sports = library.availableSports
         if SportChoice.showsSwitch(available: sports), compact {
             let shown = SportChoice.resolved(stored, available: sports)
             VStack(spacing: 4) {
@@ -102,7 +102,7 @@ struct ShownSport: DynamicProperty {
     @Environment(PhoneLibrary.self) private var library
     @AppStorage(PhoneSettingsKey.shownSport) private var stored: Sport = .cycling
 
-    @MainActor var wrappedValue: Sport { library.state?.shownSport(stored) ?? .cycling }
+    @MainActor var wrappedValue: Sport { library.shownSport(stored) }
 }
 
 extension Sport {

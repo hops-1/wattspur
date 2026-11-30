@@ -7,6 +7,8 @@ import WattspurKit
 /// and source, a drop zone for GPX files from komoot, the detail beside it (`PlannedTourDetailView`).
 struct PlannedToursView: View {
     @Binding var selection: UUID?
+    /// The sport of the sidebar (B-398): only its tours are listed.
+    @Binding var sport: Sport
 
     @Environment(RideLibrary.self) private var sharedLibrary
     @Environment(ImportLog.self) private var importLog
@@ -15,6 +17,20 @@ struct PlannedToursView: View {
 
     @Query(filter: PlannedRoute.listedPredicate, sort: \PlannedRoute.createdAt, order: .reverse)
     private var routes: [PlannedRoute]
+
+    /// Name, length, ascent and, among the vehicles, car or motorcycle (B-399).
+    @State private var filter = PlannedTourFilter()
+    @State private var showingFilters = false
+
+    private var inSport: [PlannedRoute] { routes.tours(of: sport) }
+    private var shown: [PlannedRoute] { filter.resolved(sport: sport).apply(inSport) }
+
+    /// Id and kind of every tour: an import adds one, a new kind (also by ⌘Z or iCloud) moves one.
+    private struct Stamp: Equatable {
+        var id: UUID
+        var kind: BikeKind
+    }
+    private var stamps: [Stamp] { routes.map { Stamp(id: $0.id, kind: $0.kind) } }
 
     /// The manual import with its question “Ride or planned tour?” (B-372), as in the ride list.
     @State private var flow = ImportFlow()
@@ -30,8 +46,10 @@ struct PlannedToursView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            if routes.isEmpty {
+            if inSport.isEmpty {
                 empty
+            } else if shown.isEmpty {
+                noMatches
             } else {
                 table
             }
@@ -62,32 +80,110 @@ struct PlannedToursView: View {
             }
             Button("Cancel", role: .cancel) { renaming = nil }
         }
-        .onChange(of: routes.map(\.id), initial: true) { _, ids in
-            selectImported(ids)
-            if let id = selection, !ids.contains(id) { selection = nil }
-            if selection == nil { selection = ids.first }
-        }
+        .onChange(of: stamps, initial: true) { old, new in follow(old, new) }
+        .onChange(of: sport) { keepSelectionShown(sport: sport) }
+        .onChange(of: filter) { keepSelectionShown(sport: sport) }
         .task(id: routes.map(\.id)) { loadShapes() }
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Planned Tours").font(.title2.bold())
-                Text("\(routes.count) tours")
+        VStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Planned Tours").font(.title2.bold())
+                    Group {
+                        if filter.resolved(sport: sport).isActive {
+                            Text("\(shown.count) of \(inSport.count) tours")
+                        } else {
+                            Text("\(inSport.count) tours")
+                        }
+                    }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                }
+                Spacer(minLength: 8)
+                Button("Import GPX…") { showingImporter = true }
             }
-            Spacer(minLength: 8)
-            Button("Import GPX…") { showingImporter = true }
+            if !inSport.isEmpty { filterRow }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
     }
 
+    /// The search by name and the button with the other filters.
+    private var filterRow: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Search tours", text: $filter.text)
+                    .textFieldStyle(.plain)
+                if !filter.text.isEmpty {
+                    Button { filter.text = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Clear search"))
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(.quaternary.opacity(0.6), in: Capsule())
+            let filtering = filter.resolved(sport: sport).hasFilters
+            Button { showingFilters.toggle() } label: {
+                Image(systemName: filtering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                    .font(.title3)
+                    .foregroundStyle(filtering ? Color.accentColor : Color.secondary)
+            }
+            .buttonStyle(.plain)
+            .help(Text("Filter"))
+            .accessibilityLabel(Text("Filter"))
+            .accessibilityValue(Text(filtering ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+            .popover(isPresented: $showingFilters, arrowEdge: .bottom) { filterPanel }
+        }
+    }
+
+    private var filterPanel: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            PlannedTourLimitControl(value: .distance, scale: .distance(inSport), limits: $filter.distance)
+            if inSport.contains(where: { $0.ascent != nil }) {
+                PlannedTourLimitControl(value: .ascent, scale: .ascent(inSport), limits: $filter.ascent)
+            }
+            if sport == .vehicle {
+                Picker("Type", selection: $filter.kind) {
+                    Text("All Types").tag(BikeKind?.none)
+                    ForEach(PlannedTour.kinds.filter { $0.sport == .vehicle }) { kind in
+                        Text(verbatim: PlannedTourKind.name(kind)).tag(BikeKind?.some(kind))
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+            HStack {
+                Spacer()
+                Button("Reset") { filter.reset() }
+                    .disabled(!filter.hasFilters)
+            }
+        }
+        .padding(16)
+        .frame(width: 300)
+    }
+
+    private var noMatches: some View {
+        ContentUnavailableView {
+            Label("No Matches", systemImage: "magnifyingglass")
+        } description: {
+            Text("Change the search or the filters.")
+        } actions: {
+            Button("Show All Tours") { filter = PlannedTourFilter() }
+        }
+        .frame(maxHeight: .infinity)
+    }
+
     private var table: some View {
-        Table(routes, selection: $selection) {
+        Table(shown, selection: $selection) {
             TableColumn("Name") { route in
                 HStack(spacing: 8) {
                     TourShape(points: shapes[route.id] ?? [])
@@ -116,6 +212,11 @@ struct PlannedToursView: View {
         .contextMenu(forSelectionType: UUID.self) { ids in
             if let id = ids.first, ids.count == 1, let route = routes.first(where: { $0.id == id }) {
                 Button("Rename…") { startRenaming(route) }
+                PlannedTourKindMenu(route: route) { kind in
+                    // The list goes with the tour (`follow`).
+                    selection = route.id
+                    library.setKind(kind, of: route)
+                }
                 if let file = PlannedTourFile(route: route) {
                     ShareLink(item: file, preview: SharePreview(file.fileName)) {
                         Label("Share GPX", systemImage: "square.and.arrow.up")
@@ -164,11 +265,33 @@ struct PlannedToursView: View {
         flow.start(urls, library: library, record: importLog.record)
     }
 
-    /// After an import the new tour is selected, as a new ride is in the ride list.
-    private func selectImported(_ ids: [UUID]) {
-        guard let before = routesBeforeImport, let new = ids.first(where: { !before.contains($0) }) else { return }
-        routesBeforeImport = nil
-        selection = new
+    /// After an import the new tour is selected, as a new ride is in the ride list. It and a selected
+    /// tour whose kind changed stay in sight: the sidebar goes to their sport, and filters that would
+    /// hide them are taken back (B-398).
+    private func follow(_ old: [Stamp], _ new: [Stamp]) {
+        var target: Stamp?
+        if let before = routesBeforeImport, let imported = new.first(where: { !before.contains($0.id) }) {
+            routesBeforeImport = nil
+            selection = imported.id
+            target = imported
+        } else if let selected = new.first(where: { $0.id == selection }),
+                  old.first(where: { $0.id == selected.id }).map({ $0.kind != selected.kind }) == true {
+            target = selected
+        }
+        guard let target, let route = routes.first(where: { $0.id == target.id }) else {
+            keepSelectionShown(sport: sport)
+            return
+        }
+        if !filter.resolved(sport: target.kind.sport).matches(route) { filter = PlannedTourFilter() }
+        sport = target.kind.sport
+        keepSelectionShown(sport: target.kind.sport)
+    }
+
+    /// The selected tour is one of the list; else the first one is.
+    private func keepSelectionShown(sport: Sport) {
+        let ids = filter.resolved(sport: sport).apply(routes.tours(of: sport)).map(\.id)
+        if let id = selection, ids.contains(id) { return }
+        selection = ids.first
     }
 
     private func startRenaming(_ route: PlannedRoute) {
@@ -193,6 +316,23 @@ struct PlannedToursView: View {
 
 // MARK: - Shared pieces of the list and the detail
 
+/// “Type ▸ Bicycle, Car, Motorcycle” with a check mark (B-398), in the context menu and the detail.
+struct PlannedTourKindMenu: View {
+    let route: PlannedRoute
+    let choose: (BikeKind) -> Void
+
+    var body: some View {
+        Picker(selection: Binding(get: { route.kind }, set: { choose($0) })) {
+            ForEach(PlannedTour.kinds) { kind in
+                Label(PlannedTourKind.name(kind), systemImage: PlannedTourKind.symbol(kind)).tag(kind)
+            }
+        } label: {
+            Text("Change Type")
+        }
+        .pickerStyle(.menu)
+    }
+}
+
 /// The words for a tour's source.
 enum PlannedTourText {
     static func source(_ source: PlannedTour.Source) -> String {
@@ -202,9 +342,10 @@ enum PlannedTourText {
         }
     }
 
-    /// “komoot · 34.0 km · ↑ 630 m · ↓ 630 m”
+    /// “komoot · 34.0 km · ↑ 630 m · ↓ 630 m”, for a car or motorcycle tour with the kind first.
     static func figures(of route: PlannedRoute) -> String {
-        var parts = [source(route.source), ValueFormat.distance(route.distance)]
+        var parts = route.kind.sport == .vehicle ? [PlannedTourKind.name(route.kind)] : []
+        parts += [source(route.source), ValueFormat.distance(route.distance)]
         if let ascent = route.ascent { parts.append("↑ \(ascent.formatted()) m") }
         if let descent = route.descent { parts.append("↓ \(descent.formatted()) m") }
         return parts.joined(separator: " · ")

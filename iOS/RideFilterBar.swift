@@ -223,7 +223,7 @@ extension RideDistanceBand {
 }
 
 /// Lays the filter chips out in rows, starting a new row when the next chip does not fit.
-private struct ChipFlow: Layout {
+struct ChipFlow: Layout {
     var spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

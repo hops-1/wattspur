@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import WattspurCore
 
 /// Planned tours (B-372): saving one from a GPX file, renaming and the trash, like rides.
 struct PlannedRouteService: LibraryService {
@@ -21,9 +22,24 @@ struct PlannedRouteService: LibraryService {
         return fetch(descriptor).first
     }
 
-    /// Saves the tour in a GPX file. The same tour again gives `plannedTourDuplicate` and comes back
-    /// from the trash if it was there (as rides do, R-44).
-    func importTour(data: Data, fileName: String, now: Date = .now) -> ImportResult {
+    /// Whether there are vehicles to tell apart (B-398): a vehicle among the open devices, the rides
+    /// that count or the tours.
+    var asksForKind: Bool {
+        let bikes = BikeService(env).bikes(includingArchived: false)
+        return SportChoice.available(bikes: bikes, rides: fetch(), tours: routes()).contains(.vehicle)
+    }
+
+    /// Whether the library has the tour already, in the trash or not.
+    func hasTour(contentKey key: String) -> Bool {
+        var descriptor = FetchDescriptor<PlannedRoute>(predicate: #Predicate { $0.contentKey == key })
+        descriptor.fetchLimit = 1
+        return !fetch(descriptor).isEmpty
+    }
+
+    /// Saves the tour in a GPX file, with the kind the rider chose (`nil`: a bicycle tour, B-398).
+    /// The same tour again gives `plannedTourDuplicate`, keeps its kind and comes back from the trash
+    /// if it was there (as rides do, R-44).
+    func importTour(data: Data, fileName: String, kind: BikeKind? = nil, now: Date = .now) -> ImportResult {
         let tour: PlannedTour
         do {
             tour = try PlannedTourReader().read(data)
@@ -53,6 +69,7 @@ struct PlannedRouteService: LibraryService {
         let suggested = tour.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let route = PlannedRoute(name: suggested.isEmpty ? ImportService.parseFileName(fileName).title : suggested, tour: tour)
         route.createdAt = now
+        route.kindRawValue = kind?.rawValue
         route.sourceFileName = fileName
         route.sourceData = data
         context.insert(route)
@@ -70,6 +87,24 @@ struct PlannedRouteService: LibraryService {
         registerUndo { service in
             guard let route = service.route(withID: id) else { return }
             service.rename(route, to: old)
+        }
+    }
+
+    /// Bicycle, car or motorcycle (B-398).
+    func setKind(_ kind: BikeKind, of route: PlannedRoute) {
+        guard kind != route.kind else { return }
+        setKind(rawValue: kind.rawValue, of: route)
+    }
+
+    /// The stored value, so undo also brings back "nobody chose one".
+    private func setKind(rawValue: String?, of route: PlannedRoute) {
+        let old = route.kindRawValue
+        route.kindRawValue = rawValue
+        LibrarySave.save(context)
+        let id = route.id
+        registerUndo { service in
+            guard let route = service.route(withID: id) else { return }
+            service.setKind(rawValue: old, of: route)
         }
     }
 

@@ -14,6 +14,8 @@ private struct ImportFlowModifier: ViewModifier {
     @Bindable var flow: ImportFlow
     @Environment(\.undoManager) private var undoManager
     @Environment(ImportLog.self) private var importLog
+    /// The sport of the sidebar: what the kind of a planned tour starts with (B-398).
+    @AppStorage(SettingsKey.shownSport) private var shownSport: Sport = .cycling
 
     @Environment(RideLibrary.self) private var sharedLibrary
     private var library: RideLibrary { sharedLibrary.using(undoManager) }
@@ -27,14 +29,24 @@ private struct ImportFlowModifier: ViewModifier {
             }
             // “Ride or planned tour?” (B-372): only the buttons close it; Esc is “Cancel”.
             .sheet(item: Binding(get: { flow.tourQuestion }, set: { _ in })) { question in
-                TourChoiceSheet(question: question) {
+                TourChoiceSheet(question: question, suggestedKind: PlannedTourKind.suggestion(for: shownSport)) {
                     TourPreviewMap(points: question.tour.points)
-                } onChoose: { asTour in
-                    flow.answer(question, asTour: asTour)
+                } onChoose: { asTour, kind in
+                    flow.answer(question, asTour: asTour, kind: kind)
                 } onCancel: {
                     flow.skip(question)
                 }
                 .frame(width: 440)
+                .interactiveDismissDisabled()
+            }
+            // “Which type of tour?” (B-398), once for the tours that are not asked anything else.
+            .sheet(item: Binding(get: { flow.tourKindQuestion }, set: { _ in })) { question in
+                TourKindSheet(question: question, suggestedKind: PlannedTourKind.suggestion(for: shownSport)) { kind in
+                    flow.confirm(question, kind: kind)
+                } onCancel: {
+                    flow.skip(question)
+                }
+                .frame(width: 400)
                 .interactiveDismissDisabled()
             }
             // Only the buttons close it, so a decision is never skipped by accident; Esc is "Skip".

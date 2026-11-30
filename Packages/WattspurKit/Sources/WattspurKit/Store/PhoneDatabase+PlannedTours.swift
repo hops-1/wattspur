@@ -7,7 +7,7 @@ extension PlannedRoute {
     public var summary: PlannedTourSummary {
         PlannedTourSummary(id: id, name: name, createdAt: createdAt, source: source, distance: distance,
                            ascent: ascent, descent: descent, isLoop: isLoop, pointCount: pointCount,
-                           preview: PlannedTour.thinned(points, to: PlannedTour.previewPointCount))
+                           preview: PlannedTour.thinned(points, to: PlannedTour.previewPointCount), kind: kind)
     }
 }
 
@@ -34,6 +34,14 @@ extension PhoneDatabase {
         let old = route.name
         library.rename(route, to: name)
         return route.name != old
+    }
+
+    /// Bicycle, car or motorcycle (B-398). Returns whether the kind changed.
+    @discardableResult
+    public func setPlannedTourKind(id: UUID, to kind: BikeKind) -> Bool {
+        guard let route = library.plannedRoute(withID: id), route.kind != kind else { return false }
+        library.setKind(kind, of: route)
+        return true
     }
 
     /// Into the trash for 30 days, like a ride; over iCloud on the other devices too.

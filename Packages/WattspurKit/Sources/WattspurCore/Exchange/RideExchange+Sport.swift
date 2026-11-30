@@ -2,10 +2,11 @@ import Foundation
 
 /// The sport menu on the iPhone (B-289): Overview, Rides and Map show one sport at a time.
 extension RideExchange.Library {
-    /// The sports there are: open devices and listed rides (`SportChoice.available`).
-    public var availableSports: [Sport] {
+    /// The sports there are: open devices, listed rides and planned tours (`SportChoice.available`).
+    /// The tours are not part of this state, so their sports are passed in.
+    public func availableSports(tourSports: [Sport] = []) -> [Sport] {
         SportChoice.available(deviceKinds: bikes.filter { !$0.isArchived }.map(\.kind),
-                              rideSports: rides.map { sport(of: $0) })
+                              rideSports: rides.map { sport(of: $0) }, tourSports: tourSports)
     }
 
     /// The same library with only the rides of one sport; the devices stay, for names and symbols.
@@ -28,7 +29,7 @@ extension RideExchange.Library {
 
 extension RideExchange.Library {
     /// The sport shown for a stored choice: the choice while there is that sport, else the first one.
-    public func shownSport(_ stored: Sport) -> Sport {
-        SportChoice.resolved(stored, available: availableSports)
+    public func shownSport(_ stored: Sport, tourSports: [Sport] = []) -> Sport {
+        SportChoice.resolved(stored, available: availableSports(tourSports: tourSports))
     }
 }
