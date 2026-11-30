@@ -318,17 +318,32 @@ public final class PhoneDatabase {
     /// saved before a crash) is not dropped (R-53): it updates that ride, which keeps its name and
     /// bike and takes the recording's lean angle, acceleration and road surface; a Bosch ride keeps
     /// its own values and gets them added.
+    ///
+    /// `plannedRouteID`: the planned tour the recording followed (B-375); the ride is linked with it.
     @discardableResult
-    public func saveRecording(gpx: Data, fileName: String) -> ImportResult {
+    public func saveRecording(gpx: Data, fileName: String, plannedRouteID: UUID? = nil) -> ImportResult {
         // A recording is always a ride, however few points it has (B-372).
         let result = library.importFile(data: gpx, fileName: fileName, bike: library.activeBike(), as: .ride)
-        guard case .duplicate(let id) = result.outcome, let ride = library.ride(withID: id) else { return result }
-        do {
-            try library.update(ride, with: gpx, fileName: fileName)
-        } catch {
-            return ImportResult(fileName: fileName, outcome: .failed(error))
+        switch result.outcome {
+        case .imported(let id), .attached(let id):
+            link(rideID: id, to: plannedRouteID)
+        case .duplicate(let id):
+            guard let ride = library.ride(withID: id) else { return result }
+            do {
+                try library.update(ride, with: gpx, fileName: fileName)
+            } catch {
+                return ImportResult(fileName: fileName, outcome: .failed(error))
+            }
+            link(rideID: id, to: plannedRouteID)
+        case .fitForGPX, .unsupported, .failed, .plannedTour, .plannedTourDuplicate:
+            break
         }
         return result
+    }
+
+    private func link(rideID: UUID, to plannedRouteID: UUID?) {
+        guard let plannedRouteID, let ride = library.ride(withID: rideID) else { return }
+        library.link(ride, toPlannedRoute: plannedRouteID)
     }
 
     // MARK: - Editing (B-240)

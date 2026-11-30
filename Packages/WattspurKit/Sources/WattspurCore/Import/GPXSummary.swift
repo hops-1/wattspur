@@ -128,9 +128,19 @@ extension GPXTrack {
 
     /// Ascent and descent: a change counts once it exceeds the last counted height by `threshold`.
     static func climb(_ heights: [Double], threshold: Double) -> (up: Double, down: Double) {
-        guard var reference = heights.first else { return (0, 0) }
+        let counted = counting(heights, threshold: threshold)
+        return (counted.last?.up ?? 0, counted.last?.down ?? 0)
+    }
+
+    /// The ascent counted up to each height, as `climb` counts it (for what is left of a tour, B-375).
+    static func ascents(_ heights: [Double], threshold: Double) -> [Double] {
+        counting(heights, threshold: threshold).map(\.up)
+    }
+
+    private static func counting(_ heights: [Double], threshold: Double) -> [(up: Double, down: Double)] {
+        guard var reference = heights.first else { return [] }
         var up = 0.0, down = 0.0
-        for height in heights.dropFirst() {
+        return heights.map { height in
             if height - reference >= threshold {
                 up += height - reference
                 reference = height
@@ -138,8 +148,8 @@ extension GPXTrack {
                 down += reference - height
                 reference = height
             }
+            return (up, down)
         }
-        return (up, down)
     }
 }
 

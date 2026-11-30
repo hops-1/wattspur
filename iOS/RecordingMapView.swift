@@ -6,7 +6,8 @@ import WattspurMap
 /// The map while recording (B-211, B-226): an `MKMapView` in the chosen map style with the track so far
 /// and the own position. North up it follows the position itself; with the direction of travel up
 /// (B-280) the app turns it to the course of the GPS, keeps the zoom the rider chose and puts the own
-/// position in the lower third, flat or tilted in 3D (B-377).
+/// position in the lower third, flat or tilted in 3D (B-377). While navigating it also shows the line
+/// of the planned tour below the track and the marks of the navigation (B-375).
 struct RecordingMapView: View {
     var mapType: RideMapType
     /// The track so far, one line per recording segment.
@@ -20,6 +21,11 @@ struct RecordingMapView: View {
     /// The width at the left that something lies over (the figures in landscape): while turned, the
     /// own position sits in the middle of the rest.
     var coveredLeading: CGFloat = 0
+    /// The height at the bottom that the info window lies over in portrait.
+    var coveredBottom: CGFloat = 0
+    /// The line of the planned tour being navigated; empty without navigation.
+    var planned: [CLLocationCoordinate2D] = []
+    var marks = RecordingMapMarks()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     /// The zoom the rider chose, kept while the map is taken down in the background.
@@ -39,16 +45,35 @@ struct RecordingMapView: View {
     private var map: some View {
         RecordingMapRepresentable(mapType: mapType, segments: segments, colouring: colouring,
                                   perspective: perspective, heading: heading, center: center,
-                                  coveredLeading: coveredLeading, dark: colorScheme == .dark, phase: scenePhase,
-                                  distance: $distance)
+                                  coveredLeading: coveredLeading, coveredBottom: coveredBottom, planned: planned,
+                                  marks: marks, dark: colorScheme == .dark, phase: scenePhase, distance: $distance)
             .overlay(alignment: .bottomTrailing) {
                 // At the bottom right as on every other map; the buttons and the legend leave room for it.
                 if let source = mapType.tileSource {
                     TileAttribution(source: source)
                         .padding(.trailing, 6)
-                        .padding(.bottom, 4)
+                        .padding(.bottom, 4 + coveredBottom)
                 }
             }
+    }
+}
+
+/// What the navigation marks on the recording map (B-375).
+struct RecordingMapMarks: Equatable {
+    /// Beside the own position, e.g. “350 m to the route”.
+    var note: String?
+    /// The own position is shown in orange.
+    var isOffRoute = false
+    /// The start of the tour, while the ride is on its way to it.
+    var start: CLLocationCoordinate2D?
+    /// A flag at the destination, once reached.
+    var goal: CLLocationCoordinate2D?
+
+    static func == (a: Self, b: Self) -> Bool {
+        func same(_ x: CLLocationCoordinate2D?, _ y: CLLocationCoordinate2D?) -> Bool {
+            x?.latitude == y?.latitude && x?.longitude == y?.longitude
+        }
+        return a.note == b.note && a.isOffRoute == b.isOffRoute && same(a.start, b.start) && same(a.goal, b.goal)
     }
 }
 
@@ -60,6 +85,9 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
     let heading: Double?
     let center: CLLocationCoordinate2D?
     let coveredLeading: CGFloat
+    let coveredBottom: CGFloat
+    let planned: [CLLocationCoordinate2D]
+    let marks: RecordingMapMarks
     let dark: Bool
     /// Only here so the map draws at once when the app comes back, also standing without a new position.
     let phase: ScenePhase
@@ -102,8 +130,12 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
             coordinator.mapType = mapType
             map.show(mapType)
         }
+        // The tour's line first: the track lies on top of it.
+        coordinator.draw(map, planned: planned, dark: dark)
         coordinator.draw(map, segments: segments, colouring: colouring, dark: dark, tilted: perspective.tilted)
+        coordinator.show(marks, on: map)
         map.coveredLeading = coveredLeading
+        map.coveredBottom = coveredBottom
         map.lowersCenter = perspective.headingUp
         // A new size or other margins (the iPhone turned) move the position: put it back at once.
         map.placeCamera = { [weak map, weak coordinator] in
@@ -152,6 +184,71 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
             var distance: Double
         }
         private var lastShot: Shot?
+
+        /// The tour's line, drawn once, below everything the app draws.
+        private var plannedLine: (key: String, line: PlannedLine)?
+        private var marks = RecordingMapMarks()
+        private var points: [NavigationPoint] = []
+
+        func draw(_ map: MKMapView, planned: [CLLocationCoordinate2D], dark: Bool) {
+            let key = "\(planned.count)|\(dark)"
+            guard key != plannedLine?.key, planned.count > 1 || plannedLine != nil else { return }
+            if let old = plannedLine?.line { map.removeOverlay(old) }
+            plannedLine = nil
+            guard planned.count > 1 else { return }
+            let line = PlannedLine([MKPolyline(coordinates: planned, count: planned.count)])
+            line.dark = dark
+            if let tiles = map.overlays.first(where: { $0 is CachingTileOverlay }) {
+                map.insertOverlay(line, above: tiles)
+            } else {
+                map.insertOverlay(line, at: 0, level: map.drawnOverlayLevel)
+            }
+            plannedLine = (key, line)
+        }
+
+        func show(_ marks: RecordingMapMarks, on map: MKMapView) {
+            guard marks != self.marks else { return }
+            self.marks = marks
+            (map.view(for: map.userLocation) as? OwnPositionView)?.show(marks)
+            map.removeAnnotations(points)
+            points = [marks.start.map { NavigationPoint(coordinate: $0, isGoal: false) },
+                      marks.goal.map { NavigationPoint(coordinate: $0, isGoal: true) }].compactMap { $0 }
+            map.addAnnotations(points)
+        }
+
+        func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+            if annotation is MKUserLocation {
+                let view = OwnPositionView(annotation: annotation, reuseIdentifier: "own")
+                view.show(marks)
+                return view
+            }
+            guard let point = annotation as? NavigationPoint else { return nil }
+            return Self.view(of: point)
+        }
+
+        /// A green dot at the start of the tour, a flag at its destination.
+        private static func view(of point: NavigationPoint) -> MKAnnotationView {
+            let view: MKAnnotationView
+            if point.isGoal {
+                let flag = MKMarkerAnnotationView(annotation: point, reuseIdentifier: nil)
+                flag.glyphImage = UIImage(systemName: "flag.checkered")
+                flag.markerTintColor = .systemGreen
+                view = flag
+            } else {
+                view = MKAnnotationView(annotation: point, reuseIdentifier: nil)
+                let dot = UIView(frame: CGRect(x: 0, y: 0, width: 22, height: 22))
+                dot.backgroundColor = .systemGreen
+                dot.layer.cornerRadius = 11
+                dot.layer.borderColor = UIColor.white.cgColor
+                dot.layer.borderWidth = 3
+                view.frame = dot.frame
+                view.addSubview(dot)
+            }
+            view.displayPriority = .required
+            view.isAccessibilityElement = true
+            view.accessibilityLabel = point.isGoal ? String(localized: "Destination") : String(localized: "Start of the tour")
+            return view
+        }
 
         /// The track grows with every fix. Plain, only its last piece is drawn again, so MapKit keeps
         /// the tiles of the rest (B-365); coloured by height the colours come from the whole ride, so
@@ -329,7 +426,8 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
-            (overlay as? TrackLine)?.renderer() ?? MapRenderers.renderer(for: overlay)
+            (overlay as? TrackLine)?.renderer() ?? (overlay as? PlannedLine)?.renderer()
+                ?? MapRenderers.renderer(for: overlay)
         }
     }
 }
@@ -375,6 +473,75 @@ private final class TrackLine: MKMultiPolyline {
     }
 }
 
+/// The line of the planned tour (B-375, design “A”): about three times as wide as the track, blue and
+/// half transparent. MapKit's renderer, so it keeps its width on the tilted map too.
+private final class PlannedLine: MKMultiPolyline {
+    var dark = false
+
+    func renderer() -> MKOverlayRenderer {
+        let renderer = MKMultiPolylineRenderer(multiPolyline: self)
+        renderer.strokeColor = UIColor(PlannedTourColor.line(dark ? .dark : .light)).withAlphaComponent(0.55)
+        renderer.lineWidth = 14
+        renderer.lineCap = .round
+        renderer.lineJoin = .round
+        return renderer
+    }
+}
+
+/// The start of the tour (a green dot) or its destination (a flag).
+private final class NavigationPoint: NSObject, MKAnnotation {
+    let coordinate: CLLocationCoordinate2D
+    let isGoal: Bool
+
+    init(coordinate: CLLocationCoordinate2D, isGoal: Bool) {
+        self.coordinate = coordinate
+        self.isGoal = isGoal
+    }
+}
+
+/// The own position with what the navigation says about it (B-375): orange off the route, and the
+/// distance to the route beside it.
+private final class OwnPositionView: MKUserLocationView {
+    private let note = NoteLabel()
+
+    func show(_ marks: RecordingMapMarks) {
+        tintColor = marks.isOffRoute ? .systemOrange : .systemBlue
+        if note.superview == nil { addSubview(note) }
+        note.isHidden = marks.note == nil
+        note.text = marks.note
+        note.backgroundColor = marks.isOffRoute ? .systemOrange : .systemBackground
+        note.textColor = marks.isOffRoute ? .black : .label
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let size = note.intrinsicContentSize
+        // Left of the own position: the round buttons are on the right.
+        note.frame = CGRect(x: bounds.minX - 8 - size.width, y: bounds.midY - size.height / 2,
+                            width: size.width, height: size.height)
+        note.layer.cornerRadius = size.height / 2
+    }
+
+    /// A label in a capsule.
+    private final class NoteLabel: UILabel {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            font = .systemFont(ofSize: 15, weight: .bold)
+            textAlignment = .center
+            clipsToBounds = true
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        override var intrinsicContentSize: CGSize {
+            let text = super.intrinsicContentSize
+            return CGSize(width: text.width + 20, height: text.height + 10)
+        }
+    }
+}
+
 /// The map view of the recording: while turned it centres the own position in the lower third of the
 /// part nothing lies over (B-377). MapKit centres its camera between the layout margins.
 private final class RecordingMKMapView: MKMapView {
@@ -386,6 +553,9 @@ private final class RecordingMKMapView: MKMapView {
 
     var coveredLeading: CGFloat = 0 {
         didSet { if coveredLeading != oldValue { setNeedsLayout() } }
+    }
+    var coveredBottom: CGFloat = 0 {
+        didSet { if coveredBottom != oldValue { setNeedsLayout() } }
     }
     var lowersCenter = false {
         didSet { if lowersCenter != oldValue { updateMargins() } }
@@ -410,8 +580,10 @@ private final class RecordingMKMapView: MKMapView {
 
     private func updateMargins() {
         var wanted = NSDirectionalEdgeInsets.zero
+        // MapKit's legal note stays above what covers the bottom, and the map centres in the rest.
+        wanted.bottom = max(0, coveredBottom - safeAreaInsets.bottom)
         if lowersCenter, !bounds.isEmpty {
-            let free = bounds.height - safeAreaInsets.top - safeAreaInsets.bottom
+            let free = bounds.height - safeAreaInsets.top - max(safeAreaInsets.bottom, coveredBottom)
             wanted.top = RecordingPerspective.topMargin(freeHeight: free)
             // The margins count from the safe area; what lies over the map counts from its edge.
             wanted.leading = max(0, coveredLeading - safeAreaInsets.left)

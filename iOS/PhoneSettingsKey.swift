@@ -32,6 +32,9 @@ enum PhoneSettingsKey {
     static let recordingMapHeadingUp = "recordingMapHeadingUp"
     /// Whether the recording map is tilted, “3D” (B-377); only with the direction of travel up.
     static let recordingMap3D = "recordingMap3D"
+    /// Whether the screen stays on while navigating (B-375), on unless switched off; only with the app
+    /// in front.
+    static let navigationKeepsScreenOn = "navigationKeepsScreenOn"
     /// Whether the recording map colours the track by height (B-283).
     static let recordingTrackByElevation = "recordingTrackByElevation"
     // "folderEndNoticeShown" (the notice in 0.5.3 that the folder ends with 0.6) is no longer read.

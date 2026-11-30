@@ -139,6 +139,9 @@ public final class RideLibrary {
     public func ride(withID id: UUID) -> Ride? { rides.ride(withID: id) }
     public func rename(_ ride: Ride, to name: String) { rides.rename(ride, to: name) }
 
+    /// Notes which planned tour a ride followed (B-375, `Ride.plannedRouteID`).
+    public func link(_ ride: Ride, toPlannedRoute id: UUID) { rides.link(ride, toPlannedRoute: id) }
+
     /// Moves a ride to the trash (LIST-07). It stays restorable for 30 days.
     public func moveToTrash(_ ride: Ride, at date: Date = .now) { rides.moveToTrash(ride, at: date) }
     /// Moves several rides to the trash with one save, so one undo brings them all back.

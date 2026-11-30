@@ -77,6 +77,17 @@ public struct RideRecording: Codable, Sendable, Equatable {
     public var device: RecordingDevice? {
         didSet { if let device { storedVehicle = device.vehicle } }
     }
+    /// The planned tour the ride follows (B-375), also after the navigation was ended: the saved ride
+    /// is linked with it. Stored with its line, so the navigation goes on after a crash (B-383).
+    public var tour: RecordedTour?
+    /// Stored as optional, so recordings from before the navigation still decode.
+    private var storedNavigationEnded: Bool?
+    /// The tour to navigate along; `nil` without one, after “End Navigation” and when its line cannot
+    /// be read.
+    public var navigationTour: RecordedTour? {
+        guard storedNavigationEnded != true, let tour, tour.isReadable else { return nil }
+        return tour
+    }
     /// One segment per stretch between start or resume and pause or stop.
     public private(set) var segments: [[Point]] = [[]]
     public private(set) var isPaused = false
@@ -114,6 +125,11 @@ public struct RideRecording: Codable, Sendable, Equatable {
         guard isWaitingForGPS else { return }
         storedReady = true
         storedStartedReady = true
+    }
+
+    /// Ends the navigation (B-375); the recording goes on and stays linked with the tour.
+    public mutating func endNavigation() {
+        storedNavigationEnded = true
     }
 
     /// Adds a position; returns `false` if it was dropped (or the recording is paused or ready).
@@ -341,6 +357,11 @@ public enum RecordingLog {
         case resume
         /// Written right after the start of an auto-start (B-311): the recording waits for movement.
         case ready
+        /// Written right after the start of “Navigate” (B-375): the tour with its line. A version
+        /// without navigation skips the line it cannot read.
+        case tour(RecordedTour)
+        /// “End Navigation”: the recording goes on without it.
+        case endNavigation
     }
 
     public static func line(_ event: Event) -> Data {
@@ -367,9 +388,35 @@ public enum RecordingLog {
             case .pause: recording?.pause()
             case .resume: recording?.resume()
             case .ready: recording?.waitForMovement()
+            case .tour(let tour): recording?.tour = tour
+            case .endNavigation: recording?.endNavigation()
             }
         }
         return recording
+    }
+}
+
+/// The planned tour a recording follows (B-375): what the log keeps of it, so the navigation needs no
+/// library while riding and goes on after a crash, also in the background.
+public struct RecordedTour: Codable, Sendable, Equatable {
+    /// The tour in the library, for `Ride.plannedRouteID`.
+    public var id: UUID
+    public var name: String
+    /// The line as `PlannedTour.encode` packs it: much smaller than a list of points in JSON.
+    var line: Data
+
+    public init(id: UUID, name: String, points: [PlannedTour.Point]) {
+        self.id = id
+        self.name = name
+        line = PlannedTour.encode(points)
+    }
+
+    /// The points of the line; `nil` if they cannot be read.
+    public var points: [PlannedTour.Point]? { PlannedTour.decodePoints(line) }
+
+    /// A line of at least two points, without decoding it.
+    public var isReadable: Bool {
+        line.first == PlannedTour.encodingVersion && (line.count - 1) % 24 == 0 && line.count > 24 * 2
     }
 }
 
@@ -422,6 +469,30 @@ public struct RecordingDevice: Codable, Hashable, Sendable {
             return .without(oldVehicle == .car ? .car : .motorcycle)
         }
         return device(activeID) ?? device(open.first?.id) ?? .without(.bike)
+    }
+
+    /// The device “Navigate” starts a tour of `tourKind` with (B-375); `nil` for a car tour, which has
+    /// no navigation. A bicycle tour takes the next device of cycling. A motorcycle tour takes the
+    /// motorcycle used last, else a motorcycle without a device.
+    ///
+    /// - Parameters:
+    ///   - lastOfSport: the last choice in the tour's sport.
+    ///   - lastRide: the device of the last ride of the tour's kind; for a motorcycle the last ride with
+    ///     one, `.without(.motorcycle)` when it had no device.
+    public static func navigating(_ tourKind: BikeKind, last: RecordingDevice?, lastOfSport: RecordingDevice?,
+                                  lastRide: RecordingDevice?, devices: [RideExchange.Bike],
+                                  activeID: UUID?) -> RecordingDevice? {
+        switch tourKind.sport {
+        case .vehicle:
+            guard tourKind == .motorcycle else { return nil }
+            let open = Set(devices.filter { !$0.isArchived && $0.kind == BikeKind.motorcycle.rawValue }.map(\.id))
+            return [last, lastOfSport, lastRide].lazy.compactMap { $0 }.first {
+                $0.kind == .motorcycle && ($0.bikeID.map(open.contains) ?? true)
+            } ?? .without(.motorcycle)
+        case .cycling, .running:
+            return next(for: .cycling, last: last, lastOfSport: lastOfSport, lastRideDeviceID: lastRide?.bikeID,
+                        devices: devices, activeID: activeID)
+        }
     }
 
     /// The device for the next recording in the sport of the capsule (B-324): with “Cycling” shown, a
