@@ -176,10 +176,12 @@ struct RecordingView: View {
             if on { follow(recorder.movement) }
         }
         .overlay(alignment: .bottomTrailing) {
-            // A column; where it would reach the compass at the top right (a small iPhone, in
-            // landscape with the credit of an OpenStreetMap style) the buttons sit in a row (B-377).
+            // A column; where it would reach the compass at the top right (a small iPhone with the
+            // credit of an OpenStreetMap style) closer together, and where that is not enough either
+            // (the iPad in landscape) in a row (B-377).
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 10) { mapButtons }
+                VStack(spacing: 4) { mapButtons }
                 HStack(spacing: 10) { mapButtons }
             }
             .padding(12)

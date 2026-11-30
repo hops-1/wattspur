@@ -1407,7 +1407,7 @@ Teil 2 der geplanten Touren (Abschnitt „Geplante Touren und Navigation“) mit
 | OpenTopoMap | wie OpenStreetMap | nur 3D gemessen: 69 in 45 s |
 
 - 60° Neigung gibt MapKit nur aus der Nähe (bis etwa 1 200 m, bei 1 500 m nur 35°). Darum kommt die Kamera in 3D doppelt so nah wie in 2D, höchstens 1 000 m; der Zoom gilt für 2D und 3D zusammen.
-- „3D“ schaltet „Fahrtrichtung oben“ mit ein, „Norden oben“ ist immer flach. Passen die drei Knöpfe nicht unter den Kompass (kleines iPhone mit OpenStreetMap, iPad quer), stehen sie nebeneinander.
+- „3D“ schaltet „Fahrtrichtung oben“ mit ein, „Norden oben“ ist immer flach. Passen die drei Knöpfe nicht unter den Kompass, rücken sie enger zusammen (kleines iPhone mit OpenStreetMap) oder stehen nebeneinander (iPad quer).
 - Die Spur zeichnet in 3D MapKits eigener Linien-Renderer; unserer wurde in der Ferne dick und nah dünn.
 - Ruhig: im Video durch scharfe 90°-Kurven wich der eigene Punkt höchstens 11 von 1 080 Pixeln ab; eine zusätzliche Glättung war nicht nötig.
 - Am iPad hing die App in 3D beim Start, weil die Kamera beim Aktualisieren der Ansicht gesetzt wurde; behoben.
