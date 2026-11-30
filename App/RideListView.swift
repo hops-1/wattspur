@@ -61,7 +61,9 @@ struct RideListView: View {
     @State private var newName = ""
     @AppStorage(SettingsKey.rideSortOrder) private var sortOrder: RideSortOrder = .date
     @AppStorage(SettingsKey.ridePeriod) private var period: RidePeriod = .all
-    @AppStorage(SettingsKey.rideDistance) private var distance: RideDistanceBand = .all
+    @AppStorage(SettingsKey.rideDistanceLimits) private var distance = ValueLimits()
+    @AppStorage(SettingsKey.rideAscentLimits) private var ascent = ValueLimits()
+    @State private var showingSliders = false
     @AppStorage(SettingsKey.multiSelectTipDone) private var multiSelectTipDone = false
     /// Where the slider of a new "Similar to" filter starts (SET, ROUTE-02).
     @AppStorage(SettingsKey.similarRoutesThreshold) private var similarDefault = RouteSimilarity.defaultThreshold
@@ -80,11 +82,11 @@ struct RideListView: View {
 
     /// Search, period filter and sort order applied (LIST-05). With "Similar to" only the rides on that
     /// route, the ride asked about first.
-    /// Search, bike, period and distance as one rule, the same as on the iPhone (B-222, B-244).
-    /// Beside the map or the analysis their own period decides, and the distance does not apply.
+    /// Search, bike, period, length and ascent as one rule, the same as on the iPhone (B-222, B-244,
+    /// B-401). Beside the map or the analysis their own period decides, and the sliders do not apply.
     private var listFilter: RideFilter {
         RideFilter(text: searchText, bike: bikeFilter, period: scope == nil ? period : .all,
-                   distance: scope == nil ? distance : .all)
+                   distance: scope == nil ? distance : ValueLimits(), ascent: scope == nil ? ascent : ValueLimits())
     }
 
     /// The facts of all listed rides, read at the start of this pass of `body`.
@@ -110,7 +112,10 @@ struct RideListView: View {
             let search = RideFilter(text: inputs.filter.text)
             return inputs.facts
                 .filter { day.contains($0.id) }
-                .filter { search.admits(name: $0.name, startDate: $0.startDate, bikeID: nil, distance: $0.distance) }
+                .filter {
+                    search.admits(name: $0.name, startDate: $0.startDate, bikeID: nil, distance: $0.distance,
+                                  ascent: $0.sortKey.totalAscent)
+                }
                 .sorted { order.areInIncreasingOrder($0.sortKey, $1.sortKey) }
                 .map(\.id)
         }
@@ -118,7 +123,10 @@ struct RideListView: View {
         let base = inputs.facts
             .filter { inputs.scope?.contains($0.id) ?? ($0.sport == inputs.sport) }
             .filter { inputs.source.admits(source: $0.source) }
-            .filter { inputs.filter.admits(name: $0.name, startDate: $0.startDate, bikeID: $0.bikeID, distance: $0.distance) }
+            .filter {
+                inputs.filter.admits(name: $0.name, startDate: $0.startDate, bikeID: $0.bikeID, distance: $0.distance,
+                                     ascent: $0.sortKey.totalAscent)
+            }
         guard let filter = inputs.similar else {
             return base.sorted { order.areInIncreasingOrder($0.sortKey, $1.sortKey) }.map(\.id)
         }
@@ -437,6 +445,7 @@ struct RideListView: View {
                 .padding(.horizontal, 10)
                 .frame(height: 30)
                 .background(.quaternary.opacity(0.6), in: Capsule())
+                if scope == nil { sliderButton }
                 filterMenu
             }
             if let day = activeDayFilter {
@@ -471,13 +480,14 @@ struct RideListView: View {
     }
     /// `true` when the list differs from the default (all rides, newest first).
     private var isFiltered: Bool {
-        (scope == nil && (period != .all || distance != .all)) || sortOrder != .date || bikeFilter.isActive || sourceFilter.isActive
+        (scope == nil && (period != .all || distance.isSet || ascent.isSet)) || sortOrder != .date || bikeFilter.isActive || sourceFilter.isActive
     }
 
     private func resetFilters() {
         withAnimation(.snappy) {
             period = .all
-            distance = .all
+            distance = ValueLimits()
+            ascent = ValueLimits()
             sortOrder = .date
             bikeFilterChoice = .all
             sourceFilterChoice = .all
@@ -536,12 +546,48 @@ struct RideListView: View {
         let periodActive = scope == nil && period != .all
         var parts: [Text] = []
         if periodActive { parts.append(Text(period.label)) }
-        if scope == nil, distance != .all { parts.append(Text(distance.label)) }
+        if scope == nil, distance.isSet { parts.append(Text(verbatim: sliderText(.distance, distance, distanceScale))) }
+        if scope == nil, ascent.isSet { parts.append(Text(verbatim: sliderText(.ascent, ascent, ascentScale))) }
         if sortOrder != .date { parts.append(periodActive ? Text(sortOrder.label) : Text("Sorted by \(Text(sortOrder.label))")) }
         if let bike = bikes.first(where: { $0.id == bikeFilter.bikeID }) { parts.append(Text(verbatim: bike.name)) }
         if sourceFilter.isActive { parts.append(Text(sourceFilter.title)) }
         guard let first = parts.first else { return Text(verbatim: "") }
         return parts.dropFirst().reduce(first) { Text("\($0) · \($1)") }
+    }
+
+    /// The sliders run up to the longest and steepest ride of the sport.
+    private var distanceScale: SliderScale {
+        .distance(values: facts.lazy.filter { $0.sport == sport }.map(\.distance))
+    }
+
+    private var ascentScale: SliderScale {
+        .ascent(values: facts.lazy.filter { $0.sport == sport }.compactMap(\.sortKey.totalAscent))
+    }
+
+    private func sliderText(_ value: FilterLimitControl.Value, _ limits: ValueLimits, _ scale: SliderScale) -> String {
+        let positions = scale.positions(of: limits)
+        return "\(value.text(positions.low)) – \(value.text(positions.high))"
+    }
+
+    /// Length and ascent from … to (B-401), as in the tour list. Tinted while a limit is set.
+    private var sliderButton: some View {
+        let filtering = distance.isSet || ascent.isSet
+        return Button { showingSliders.toggle() } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 16))
+                .foregroundStyle(filtering ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+        }
+        .buttonStyle(.plain)
+        .help(Text("Filter by length and ascent"))
+        .accessibilityLabel(Text("Filter by length and ascent"))
+        .accessibilityValue(Text(filtering ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+        .popover(isPresented: $showingSliders, arrowEdge: .bottom) {
+            FilterSliderPanel(distanceScale: distanceScale,
+                              ascentScale: facts.contains { $0.sport == sport && $0.sortKey.totalAscent != nil }
+                                  ? ascentScale : nil,
+                              distance: $distance, ascent: $ascent, isSet: filtering,
+                              reset: { distance = ValueLimits(); ascent = ValueLimits() }) {}
+        }
     }
 
     /// Sort order and period (LIST-05). Filled icon while something differs from the default.
@@ -559,9 +605,6 @@ struct RideListView: View {
             if scope == nil {
                 Picker("Period", selection: $period) {
                     ForEach(RidePeriod.allCases) { Text($0.label).tag($0) }
-                }
-                Picker("Distance", selection: $distance) {
-                    ForEach(RideDistanceBand.allCases) { Text($0.label).tag($0) }
                 }
                 BikeFilterPicker(filter: $bikeFilterChoice)
                 SourceFilterPicker(filter: $sourceFilterChoice, hasGPXRides: hasGPXRides)
@@ -910,19 +953,6 @@ extension RideSortOrder {
         case .ascent: "Ascent"
         case .averagePower: "Avg power"
         case .curviness: "Curviness"
-        }
-    }
-}
-
-extension RideDistanceBand {
-    /// Always in km, like the bands themselves (the same as on the iPhone).
-    var label: LocalizedStringKey {
-        switch self {
-        case .all: "Any Distance"
-        case .under10: "Under 10 km"
-        case .from10To25: "10–25 km"
-        case .from25To50: "25–50 km"
-        case .over50: "Over 50 km"
         }
     }
 }

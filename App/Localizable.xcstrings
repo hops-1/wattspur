@@ -52,26 +52,6 @@
         }
       }
     },
-    "10–25 km" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "10–25 km"
-          }
-        }
-      }
-    },
-    "25–50 km" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "25–50 km"
-          }
-        }
-      }
-    },
     "Add Vehicle…" : {
       "localizations" : {
         "de" : {
@@ -88,16 +68,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle"
-          }
-        }
-      }
-    },
-    "Any Distance" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jede Strecke"
           }
         }
       }
@@ -278,6 +248,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elektro-Tretroller; zählt wie ein Rad"
+          }
+        }
+      }
+    },
+    "Filter by length and ascent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Länge und Anstieg filtern"
           }
         }
       }
@@ -672,16 +652,6 @@
         }
       }
     },
-    "Over 50 km" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Über 50 km"
-          }
-        }
-      }
-    },
     "Right" : {
       "localizations" : {
         "de" : {
@@ -858,16 +828,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einschalten"
-          }
-        }
-      }
-    },
-    "Under 10 km" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unter 10 km"
           }
         }
       }

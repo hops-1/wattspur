@@ -161,7 +161,7 @@ Soll sich der Bildschirm nicht drehen, schalte im Kontrollzentrum die Ausrichtun
 Über der Liste der Fahrten:
 - **Suchen** nach einem Namen, zum Beispiel „Michelstadt“. Groß und klein ist egal.
 - **Zeitraum:** diese Woche, dieser Monat, dieses Jahr, die letzten 30 oder 365 Tage oder alle Fahrten.
-- **Strecke:** unter 10 km, 10–25 km, 25–50 km oder über 50 km.
+- **Länge** und **Anstieg:** je ein Regler **von** und **bis** (ab iPhone und iPad 1.7.2; vorher feste Stufen für die Strecke). Die Regler reichen bis zur längsten Fahrt und zum größten Anstieg der gewählten Sportart; ein Punkt am Ende setzt keine Grenze. Gesetzt zeigt die Pille die beiden Werte.
 - **Bike:** erst ab zwei Bikes.
 - **Quelle:** **Bosch-FIT** oder **GPX**. GPX zeigt auch deine Aufnahmen vom iPhone, denn Wattspur speichert sie als GPX. Das Menü erscheint erst, wenn es eine GPX-Fahrt gibt.
 

@@ -1,9 +1,9 @@
 import SwiftUI
 import WattspurKit
 
-/// The filter sliders of the tour lists (B-399): length and ascent from … to, on the Mac, iPad and
-/// iPhone.
-struct PlannedTourLimitControl: View {
+/// The filter sliders of the tour and ride lists (B-399, B-401): length and ascent from … to, on the
+/// Mac, iPad and iPhone.
+struct FilterLimitControl: View {
     /// What the slider filters by.
     enum Value {
         case distance, ascent
@@ -42,6 +42,37 @@ struct PlannedTourLimitControl: View {
             .accessibilityHidden(true)
             RangeSlider(scale: scale, limits: $limits, name: value.title, text: value.text)
         }
+    }
+}
+
+/// The panel with the sliders, behind a button on the Mac: length, ascent where something has one,
+/// further filters of the list, and “Reset”.
+struct FilterSliderPanel<More: View>: View {
+    let distanceScale: SliderScale
+    /// `nil` where nothing in the list has an ascent.
+    let ascentScale: SliderScale?
+    @Binding var distance: ValueLimits
+    @Binding var ascent: ValueLimits
+    /// Whether “Reset” has something to take back.
+    let isSet: Bool
+    let reset: () -> Void
+    @ViewBuilder var more: More
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            FilterLimitControl(value: .distance, scale: distanceScale, limits: $distance)
+            if let ascentScale {
+                FilterLimitControl(value: .ascent, scale: ascentScale, limits: $ascent)
+            }
+            more
+            HStack {
+                Spacer()
+                Button("Reset", action: reset)
+                    .disabled(!isSet)
+            }
+        }
+        .padding(16)
+        .frame(width: 300)
     }
 }
 

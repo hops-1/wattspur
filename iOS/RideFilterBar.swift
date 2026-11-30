@@ -1,8 +1,8 @@
 import SwiftUI
 import WattspurCore
 
-/// Search and filters above the ride list (B-222): a search field for the name, then menus for
-/// the period, the distance and the bike (only with two bikes or more), and how many rides are
+/// Search and filters above the ride list (B-222): a search field for the name, then the sliders
+/// for length and ascent (B-401) and menus for the period and the bike (only with two bikes or more), and how many rides are
 /// left. The rule itself is `RideFilter` in the Kit, shared with the Mac (B-244).
 struct RideFilterBar: View {
     @Binding var filter: RideFilter
@@ -11,6 +11,8 @@ struct RideFilterBar: View {
     /// The sport of the capsule (B-289), for the name of the device filter.
     var sport: Sport = .cycling
     var bikes: [RideExchange.Bike]
+    /// The rides of the sport, unfiltered: the sliders run over their values.
+    var rides: [RideExchange.Ride]
     /// The source menu (B-337) only when there is a ride from a GPX file to tell apart.
     var hasGPXRides = false
     var shown: Int
@@ -62,7 +64,10 @@ struct RideFilterBar: View {
     @ViewBuilder private var chips: some View {
         SportMenu()
         periodMenu
-        distanceMenu
+        SliderPill(value: .distance, scale: .distance(values: rides.lazy.map(\.distance)), limits: $filter.distance)
+        if rides.contains(where: { $0.totalAscent != nil }) {
+            SliderPill(value: .ascent, scale: .ascent(values: rides.lazy.compactMap(\.totalAscent)), limits: $filter.ascent)
+        }
         if bikes.count >= 2 { bikeMenu }
         if hasGPXRides { sourceMenu }
         if filter.hasFilters {
@@ -70,7 +75,8 @@ struct RideFilterBar: View {
             // list of the landscape layout too.
             Button {
                 filter.period = .all
-                filter.distance = .all
+                filter.distance = ValueLimits()
+                filter.ascent = ValueLimits()
                 filter.bike = .all
                 filter.source = .all
             } label: {
@@ -115,16 +121,6 @@ struct RideFilterBar: View {
             }
         } label: {
             FilterChip(title: filter.period == .all ? "Period" : filter.period.label, active: filter.period != .all)
-        }
-    }
-
-    private var distanceMenu: some View {
-        Menu {
-            Picker("Distance", selection: $filter.distance) {
-                ForEach(RideDistanceBand.allCases) { Text($0.label).tag($0) }
-            }
-        } label: {
-            FilterChip(title: filter.distance == .all ? "Distance" : filter.distance.label, active: filter.distance != .all)
         }
     }
 
@@ -205,19 +201,6 @@ extension RidePeriod {
         case .thisYear: "This Year"
         case .last30Days: "Last 30 Days"
         case .last365Days: "Last 365 Days"
-        }
-    }
-}
-
-extension RideDistanceBand {
-    /// Always in km, like the bands themselves.
-    var label: LocalizedStringKey {
-        switch self {
-        case .all: "Any Distance"
-        case .under10: "Under 10 km"
-        case .from10To25: "10–25 km"
-        case .from25To50: "25–50 km"
-        case .over50: "Over 50 km"
         }
     }
 }
