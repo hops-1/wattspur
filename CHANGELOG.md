@@ -7,6 +7,12 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Added
+- iPhone and iPad: a tilted 3D map while recording, switched with the round “2D/3D” button. The choice is remembered (B-377).
+
+### Changed
+- iPhone and iPad: with the direction of travel up, your position sits in the lower third of the recording map (B-377).
+
 ## [iOS 1.7.2] – 2026-11-30
 
 A type for planned tours and better filters. iPhone and iPad 1.7.2 (55), together with the Mac 1.11.3. The iCloud schema gains the optional field `PlannedRoute.kindRawValue`.
