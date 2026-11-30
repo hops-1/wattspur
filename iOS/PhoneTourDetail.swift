@@ -254,7 +254,8 @@ struct PlannedTourDetailView: View {
             if let altitudes = detail?.altitudes {
                 LabeledContent("Altitude", value: "\(RideFormat.altitude(altitudes.lowerBound)) – \(RideFormat.altitude(altitudes.upperBound))")
             }
-            LabeledContent("Type", value: PlannedTourFormat.shape(tour))
+            LabeledContent("Type", value: PlannedTourKind.name(tour.kind))
+            LabeledContent("Shape", value: PlannedTourFormat.shape(tour))
             LabeledContent("Source", value: PlannedTourFormat.source(tour.source))
             LabeledContent("Imported", value: tour.createdAt.formatted(date: .long, time: .omitted))
         }
@@ -284,6 +285,7 @@ struct PlannedTourDetailView: View {
                 Label("Share GPX", systemImage: "square.and.arrow.up")
             }
             Button("Rename …", systemImage: "pencil") { renaming = true }
+            PlannedTourKindMenu(tour: tour)
             Button("Move to Trash", systemImage: "trash", role: .destructive) { confirmingDelete = true }
         }
     }

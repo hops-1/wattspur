@@ -64,6 +64,26 @@
         }
       }
     },
+    "%@, from" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, von"
+          }
+        }
+      }
+    },
+    "%@, to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, bis"
+          }
+        }
+      }
+    },
     "%@: file could not be read" : {
       "localizations" : {
         "de" : {
@@ -746,6 +766,16 @@
         }
       }
     },
+    "All Types" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
     "Already in your library: %@" : {
       "localizations" : {
         "de" : {
@@ -917,6 +947,26 @@
         }
       }
     },
+    "Car and motorcycle tours are listed under Vehicles. You can change the type later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto- und Motorradtouren stehen unter Fahrzeuge. Die Art kannst du später ändern."
+          }
+        }
+      }
+    },
+    "Change Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art ändern"
+          }
+        }
+      }
+    },
     "Change Vehicle" : {
       "comment" : "CarPlay (B-327)",
       "localizations" : {
@@ -979,12 +1029,32 @@
         }
       }
     },
+    "Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        }
+      }
+    },
     "Segment" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abschnitt"
+          }
+        }
+      }
+    },
+    "Shape" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf"
           }
         }
       }
@@ -3526,6 +3596,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "KW %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "Which Type of Tour?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Art von Tour?"
           }
         }
       }
@@ -6746,6 +6826,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestapelt: ein Diagramm auf einmal, zum nächsten wischen, wie am iPhone. Untereinander: alle Diagramme zugleich, wie am Mac. Die Karte bleibt in beiden Fällen oben."
+          }
+        }
+      }
+    },
+    "… and %lld more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "… und %lld weitere"
           }
         }
       }

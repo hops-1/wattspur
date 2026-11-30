@@ -7,7 +7,16 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
-## [1.11.2] – 2026-11-29
+A type for planned tours and better filters. For Mac 1.11.3 and iPhone and iPad 1.7.2. The iCloud schema gains the field `PlannedRoute.kindRawValue`; it must be deployed to Production before the release.
+
+### Added
+- Planned tours have a type: bicycle, car or motorcycle. The switch “Cycling | Vehicles” now filters the tours too; the type can be changed later, and an import asks for it when there are vehicles (B-398).
+- Planned tours can be filtered by name, by length and ascent with “from … to” sliders, and among the vehicles by car or motorcycle (B-399).
+
+### Changed
+- iPhone and iPad: the length slider replaces the “Distance” menu of the tour list; the tour’s detail shows “Type” and “Shape”.
+
+## [1.11.2] – 2026-11-30
 
 The map beside the ride on wide windows. Mac only; the library and the iCloud schema are unchanged.
 

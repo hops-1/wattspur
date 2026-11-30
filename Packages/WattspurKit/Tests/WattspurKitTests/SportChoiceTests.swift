@@ -153,12 +153,12 @@ struct SportChoiceTests {
         }
         let library = RideExchange.Library(generatedAt: now, generator: "test", bikes: [cube, nugget],
                                            rides: [ride(cube, km: 20), ride(nugget, km: 100), ride(nil, kind: "motorcycle", km: 50)])
-        #expect(library.availableSports == [.cycling, .vehicle])
+        #expect(library.availableSports() == [.cycling, .vehicle])
         #expect(library.only(.vehicle).rides.count == 2 && library.only(.cycling).rides.count == 1)
         #expect(library.devices(of: .vehicle).map(\.name) == ["Nugget"])
         #expect(library.totals(of: .vehicle, now: now).weekDistance == 150_000)
         #expect(library.totals(of: .cycling, now: now).weekDistance == 20_000)
         let onlyBikes = RideExchange.Library(generatedAt: now, generator: "test", bikes: [cube], rides: [])
-        #expect(!SportChoice.showsSwitch(available: onlyBikes.availableSports))
+        #expect(!SportChoice.showsSwitch(available: onlyBikes.availableSports()))
     }
 }

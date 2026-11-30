@@ -161,6 +161,14 @@ struct PlannedTourDetailView: View {
             } label: {
                 Label("Rename…", systemImage: "pencil")
             }
+            Menu {
+                PlannedTourKindMenu(route: route) { library.setKind($0, of: route) }
+                    .pickerStyle(.inline)
+            } label: {
+                Label("Change Type", systemImage: PlannedTourKind.symbol(route.kind))
+            }
+            .menuIndicator(.hidden)
+            .fixedSize()
             if let file = PlannedTourFile(route: route) {
                 ShareLink(item: file, preview: SharePreview(file.fileName)) {
                     Label("Share GPX", systemImage: "square.and.arrow.up")
@@ -174,7 +182,7 @@ struct PlannedTourDetailView: View {
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.bordered)
-        .help(Text("Rename, share or move the tour to the trash"))
+        .help(Text("Rename, change the type, share or move the tour to the trash"))
     }
 
     @ViewBuilder

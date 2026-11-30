@@ -12,6 +12,36 @@
         }
       }
     },
+    "%@, from" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, von"
+          }
+        }
+      }
+    },
+    "%@, to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, bis"
+          }
+        }
+      }
+    },
+    "%lld of %lld tours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Touren"
+          }
+        }
+      }
+    },
     "0–%lld km/h" : {
       "localizations" : {
         "de" : {
@@ -48,6 +78,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fahrzeug hinzufügen …"
+          }
+        }
+      }
+    },
+    "All Types" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
           }
         }
       }
@@ -112,12 +152,32 @@
         }
       }
     },
+    "Car and motorcycle tours are listed under Vehicles. You can change the type later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto- und Motorradtouren stehen unter Fahrzeuge. Die Art kannst du später ändern."
+          }
+        }
+      }
+    },
     "Change the search or the filters." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ändere die Suche oder die Filter."
+          }
+        }
+      }
+    },
+    "Change Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art ändern"
           }
         }
       }
@@ -262,12 +322,32 @@
         }
       }
     },
+    "Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        }
+      }
+    },
     "Moves the library into a folder “Damaged Library” beside it and opens Wattspur with an empty one. With iCloud, the synced rides come back." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verschiebt die Mediathek in einen Ordner „Damaged Library“ daneben und öffnet Wattspur mit einer leeren. Mit iCloud kommen die synchronisierten Fahrten zurück."
+          }
+        }
+      }
+    },
+    "No Matches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer"
           }
         }
       }
@@ -302,6 +382,16 @@
         }
       }
     },
+    "Rename, change the type, share or move the tour to the trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour umbenennen, Art ändern, teilen oder in den Papierkorb legen"
+          }
+        }
+      }
+    },
     "Restore Backup…" : {
       "localizations" : {
         "de" : {
@@ -328,6 +418,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sichert einen Bericht mit Versionen und dem Fehler, ohne Fahrten oder Positionen. Schick ihn selbst, wenn du Hilfe möchtest."
+          }
+        }
+      }
+    },
+    "Search tours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touren suchen"
+          }
+        }
+      }
+    },
+    "Show All Tours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Touren zeigen"
           }
         }
       }
@@ -458,6 +568,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spur nach Höhe eingefärbt, von Blau bei %@ bis Rot bei %@"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art"
           }
         }
       }
@@ -788,6 +908,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wattspur lädt alle %lld Fahrten mit Messwerten und Routen, deine Bikes, dein Profil, deine Ziele und gespeicherten Strecken in dein eigenes iCloud-Konto. Dort siehst nur du sie. Das erste Hochladen kann eine Weile dauern."
+          }
+        }
+      }
+    },
+    "Which Type of Tour?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Art von Tour?"
           }
         }
       }
@@ -10513,16 +10643,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navigiert wird mit einer späteren Version, am iPhone."
-          }
-        }
-      }
-    },
-    "Rename, share or move the tour to the trash" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tour umbenennen, teilen oder in den Papierkorb legen"
           }
         }
       }

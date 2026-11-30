@@ -21,6 +21,25 @@ A **shared link** to a tour is not enough. If you share one to Wattspur on the i
 
 Wattspur does not read waypoints (`wpt`). It takes the name from the file, or the file name if there is none. Importing the same tour again gives no second one; if it was in the trash, it comes back.
 
+## Type: bicycle, car, motorcycle
+From Mac 1.11.3 and iPhone/iPad 1.7.2. Every tour is a tour for the **bicycle**, the **car** or the **motorcycle**. The switch **Cycling | Vehicles** (see [Views](04-views.md)) then applies to the tours too: **Cycling** lists the bicycle tours, **Vehicles** those for car and motorcycle. If you have no vehicles yet, the switch appears as soon as there is a car or motorcycle tour.
+
+- **On import:** with vehicles in the library, Wattspur asks for the type. For a file with estimated times the choice is in the sheet **Ride or Planned Tour?**. Files without times get the sheet **Which Type of Tour?**, once for all files of an import. **Car** is preselected while you look at **Vehicles**, else **Bicycle**.
+- The **watched folder** does not ask: its tours are bicycle tours. So are the tours that were there before.
+- **Change Type:** on the Mac by right-clicking in the list or with the vehicle button beside the name (⌘Z takes it back), on the iPhone and iPad with a long press on the tour or at the bottom of the tour. The switch goes along, so the tour stays in sight.
+- A tour you import again keeps its type.
+
+Devices with an older version show all tours together.
+
+## Search and filter
+From Mac 1.11.3 and iPhone/iPad 1.7.2.
+
+- **Name:** the search field above the list.
+- **Length** and **Ascent:** one slider each with two handles, **from** and **to**. The slider runs up to the longest and steepest tour there is to choose from. A handle at an end sets no limit there. With a limit on the ascent, tours without heights are hidden.
+- **Type** (only under **Vehicles**): **All**, **Car** or **Motorcycle**.
+
+On the Mac the sliders are behind the filter button beside the search field, on the iPhone and iPad behind the pills **Length**, **Ascent** and **Type**.
+
 ## On the Mac
 **Planned Tours** in the sidebar (⌘7).
 
@@ -34,8 +53,8 @@ Wattspur does not read waypoints (`wpt`). It takes the name from the file, or th
 The tab **Tours** is between **Rides** and **Map**.
 
 - **Import:** share a file to **Wattspur**, or fetch it from the Files app with **+** beside the search field. If there were only tours, the app then shows the tab **Tours**.
-- **List:** each tour as a card with its line in blue, with kilometres, metres of ascent, loop or **One Way** and the source. At the top you search by name. The pills **Loops**, **One Way**, **Distance** and, with tours from more than one source, **Source** narrow the list; ✕ resets them. A loop ends at most 200 m from its start.
-- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, source and when you imported it. **Navigate** is already there but works only with a later version. **Planned vs. Ridden** stays empty until then.
+- **List:** each tour as a card with its line in blue, with kilometres, metres of ascent, loop or **One Way** and the source. At the top you search by name. The pills **Length**, **Ascent**, **Loops**, **One Way** and, with tours from more than one source, **Source** narrow the list (see above); ✕ resets them. A loop ends at most 200 m from its start.
+- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, shape, source and when you imported it. **Navigate** is already there but works only with a later version. **Planned vs. Ridden** stays empty until then.
 - **Share GPX**, **Rename …**, **Move to Trash**, also with a long press on a tour in the list.
 - Held sideways, the list and the tour stand side by side, as with the rides.
 

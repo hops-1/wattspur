@@ -162,4 +162,49 @@ struct PlannedTourBackupTests {
             #expect(try context.fetchCount(FetchDescriptor<PlannedRoute>()) == 0)
         }
     }
+
+    @Test("A tour's kind travels with a backup, and tours from a backup without kinds are bicycle tours (B-398)")
+    func kindTravels() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        // A library written by Mac 1.11.2 / iPhone 1.7.1: tours without `kindRawValue`.
+        let current = try #require(NSManagedObjectModel.makeManagedObjectModel(for: WattspurSchema.models))
+        let model = try #require(current.copy() as? NSManagedObjectModel)
+        let entity = try #require(model.entitiesByName["PlannedRoute"])
+        #expect(entity.attributesByName["kindRawValue"] != nil)
+        entity.properties = entity.properties.filter { $0.name != "kindRawValue" }
+        let oldFolder = root.appending(path: "Old")
+        try FileManager.default.createDirectory(at: oldFolder, withIntermediateDirectories: true)
+        let oldStore = oldFolder.appending(path: "default.store")
+        let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
+        let store = try coordinator.addPersistentStore(type: .sqlite, at: oldStore,
+                                                       options: [NSPersistentHistoryTrackingKey: true as NSNumber])
+        let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
+        context.persistentStoreCoordinator = coordinator
+        try context.performAndWait {
+            let route = NSEntityDescription.insertNewObject(forEntityName: "PlannedRoute", into: context)
+            route.setValue(UUID(), forKey: "id")
+            route.setValue("Alte Tour", forKey: "name")
+            try context.save()
+        }
+        try coordinator.remove(store)
+        let old = try LibraryBackup.create(storeURL: oldStore, in: root, appVersion: "1.11.2", build: "1140", rideCount: 0)
+        try restore(old)
+        let car = try edit(storeURL) { context in
+            let library = RideLibrary(context: context)
+            let route = try #require(library.plannedRoutes().first)
+            #expect(route.name == "Alte Tour" && route.kindRawValue == nil && route.kind == .bike)
+            library.setKind(.car, of: route)
+            return route.id
+        }
+
+        let folder = try LibraryBackup.create(storeURL: storeURL, in: root, appVersion: "1.11.3", build: "1150", rideCount: 0)
+        try edit(storeURL) { context in
+            let library = RideLibrary(context: context)
+            library.setKind(.motorcycle, of: try #require(library.plannedRoute(withID: car)))
+        }
+        try restore(folder)
+        try edit(storeURL) { context in
+            #expect(RideLibrary(context: context).plannedRoute(withID: car)?.kind == .car)
+        }
+    }
 }

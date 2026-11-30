@@ -26,7 +26,8 @@ import WattspurKit
 /// `-WattspurDemoImport "/path/a.fit,/path/b.gpx"` imports these files into the demo library, in that
 /// order, like a drop in the list (B-145): to try GPX rides without touching the real library.
 /// `-WattspurDemoDark YES` shows the app dark, whatever the Mac is set to (B-385).
-/// `-WattspurDemoTours YES` adds three invented planned tours (B-385), made up here as GPX files.
+/// `-WattspurDemoTours YES` adds three invented planned tours (B-385), made up here as GPX files;
+/// with `-WattspurDemoCar YES` also a car and a motorcycle tour (B-398).
 @MainActor
 enum DemoMode {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: "WattspurDemo") }
@@ -109,11 +110,16 @@ enum DemoMode {
     /// and a line drawn from sine curves.
     private static func addTours(to context: ModelContext) {
         let library = RideLibrary(context: context)
-        let tours: [(name: String, creator: String, lat: Double, lon: Double, size: Double, climb: Double, loop: Bool)] = [
+        var tours: [(name: String, creator: String, lat: Double, lon: Double, size: Double, climb: Double, loop: Bool)] = [
             ("Feierabendrunde", "Demo", 46.62, 11.32, 0.025, 60, true),
             ("Zum Badesee", "Demo", 46.55, 11.20, 0.06, 25, false),
             ("Hügeltour Nord", "https://www.komoot.de", 46.70, 11.42, 0.07, 140, true),
         ]
+        var kinds: [String: BikeKind] = [:]
+        if UserDefaults.standard.bool(forKey: "WattspurDemoCar") {
+            tours += [("Passfahrt", "Demo", 46.50, 11.60, 0.2, 600, true), ("Ausflug ins Tal", "Demo", 46.40, 11.00, 0.35, 220, false)]
+            kinds = ["Passfahrt": .motorcycle, "Ausflug ins Tal": .car]
+        }
         for tour in tours {
             let count = 400
             var points = ""
@@ -128,7 +134,8 @@ enum DemoMode {
             }
             let gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx version=\"1.1\" creator=\"\(tour.creator)\">"
                 + "<trk><name>\(tour.name)</name><trkseg>\(points)</trkseg></trk></gpx>"
-            library.importFile(data: Data(gpx.utf8), fileName: "\(tour.name).gpx", as: .plannedTour)
+            library.importFile(data: Data(gpx.utf8), fileName: "\(tour.name).gpx", as: .plannedTour,
+                               tourKind: kinds[tour.name])
         }
         // The trash shows rides and tours together.
         if section == "trash", let last = library.plannedRoutes().last { library.moveToTrash([last]) }

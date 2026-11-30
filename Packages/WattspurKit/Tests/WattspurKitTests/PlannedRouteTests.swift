@@ -58,6 +58,108 @@ final class PlannedRouteTests {
 
     private var rideCount: Int { (try? container.mainContext.fetchCount(FetchDescriptor<Ride>())) ?? -1 }
 
+    // MARK: - Kind (B-398)
+
+    @Test("A tour is a bicycle tour until a kind is chosen; the same file again keeps the chosen one")
+    func kindOfAnImport() throws {
+        let plain = try #require(library.importFile(data: Self.untimed(), fileName: "Turm.gpx").outcome.plannedRouteID)
+        let route = try #require(library.plannedRoute(withID: plain))
+        #expect(route.kindRawValue == nil)
+        #expect(route.kind == .bike)
+        #expect(route.summary.kind == .bike)
+
+        let data = Self.untimed(loop: true, name: "Kurvenrunde")
+        let id = try #require(library.importFile(data: data, fileName: "Runde.gpx", tourKind: .motorcycle).outcome.plannedRouteID)
+        let motorcycle = try #require(library.plannedRoute(withID: id))
+        #expect(motorcycle.kind == .motorcycle)
+        library.importFile(data: data, fileName: "Runde.gpx", tourKind: .car)
+        #expect(motorcycle.kind == .motorcycle)
+        #expect(library.plannedRoutes().count == 2)
+    }
+
+    @Test("The kind can be changed, and undo brings back the old state")
+    func changeKind() throws {
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        let library = library.using(undo)
+        let id = try #require(library.importFile(data: Self.untimed(), fileName: "Turm.gpx").outcome.plannedRouteID)
+        let route = try #require(library.plannedRoute(withID: id))
+        undo.beginUndoGrouping()
+        library.setKind(.car, of: route)
+        undo.endUndoGrouping()
+        #expect(route.kind == .car)
+        undo.undo()
+        #expect(route.kindRawValue == nil)
+        undo.redo()
+        #expect(route.kind == .car)
+    }
+
+    @Test("A car tour alone brings the sport switch, and the import then asks for the kind")
+    func switchForTours() throws {
+        #expect(!library.asksForTourKind)
+        let id = try #require(library.importFile(data: Self.untimed(), fileName: "Turm.gpx", tourKind: .car)
+            .outcome.plannedRouteID)
+        #expect(library.asksForTourKind)
+        let routes = library.plannedRoutes()
+        #expect(SportChoice.available(bikes: library.bikes(includingArchived: false), rides: [], tours: routes)
+            == [.cycling, .vehicle])
+        library.moveToTrash(routes)
+        #expect(!library.asksForTourKind)
+        #expect(library.plannedRoute(withID: id)?.kind == .car)
+    }
+
+    @Test("With vehicles, tours without times are asked for their kind once for all, but not a tour that is there")
+    func flowAsksKind() throws {
+        _ = library.makeBike(name: "Kombi", kind: .car)
+        _ = library.importFile(data: Self.untimed(name: "Schon da"), fileName: "Da.gpx")
+        let flow = ImportFlow()
+        let urls = [try file("Turm.gpx", Self.untimed(loop: true, name: "Zum Turm")),
+                    try file("Da.gpx", Self.untimed(name: "Schon da"))]
+        flow.start(urls, library: library) { _, _ in }
+        let question = try #require(flow.tourKindQuestion)
+        #expect(question.names == ["Zum Turm"])
+        #expect(flow.isAsking)
+        #expect(library.plannedRoutes().count == 1)
+        flow.confirm(question, kind: .motorcycle)
+        #expect(flow.tourKindQuestion == nil)
+        #expect(!flow.isBusy)
+        #expect(library.plannedRoutes().first { $0.name == "Zum Turm" }?.kind == .motorcycle)
+        #expect(library.plannedRoutes().first { $0.name == "Schon da" }?.kind == .bike)
+    }
+
+    @Test("Cancelling the kind question leaves those tours out and imports the rest")
+    func flowSkipsKind() throws {
+        _ = library.makeBike(name: "Kombi", kind: .car)
+        let flow = ImportFlow()
+        let estimated = try file("Geschätzt.gpx", Self.estimated)
+        flow.start([try file("Turm.gpx", Self.untimed()), estimated], library: library) { _, _ in }
+        // First the question whether the timed file is a tour, with the kind in the same sheet.
+        let first = try #require(flow.tourQuestion)
+        #expect(first.offersKind)
+        #expect(flow.tourKindQuestion == nil)
+        flow.answer(first, asTour: true, kind: .car)
+        let question = try #require(flow.tourKindQuestion)
+        flow.skip(question)
+        #expect(flow.bikeQuestion == nil)
+        #expect(library.plannedRoutes().map(\.name) == ["Geschätzt"])
+        #expect(library.plannedRoutes().first?.kind == .car)
+    }
+
+    @Test("After the sync the tour that stays takes the kind it lacks")
+    func mergeKeepsKind() throws {
+        let data = Self.untimed()
+        let id = try #require(library.importFile(data: data, fileName: "Turm.gpx").outcome.plannedRouteID)
+        let first = try #require(library.plannedRoute(withID: id))
+        let second = PlannedRoute(name: first.name, tour: try PlannedTourReader().read(data))
+        second.createdAt = first.createdAt.addingTimeInterval(60)
+        second.kindRawValue = BikeKind.car.rawValue
+        container.mainContext.insert(second)
+        _ = library.mergeSyncDuplicates()
+        #expect(library.plannedRoutes().count == 1)
+        #expect(library.plannedRoutes().first?.id == id)
+        #expect(library.plannedRoutes().first?.kind == .car)
+    }
+
     // MARK: - Import
 
     @Test("A GPX file without times becomes a planned tour with its figures, the original file and a log line")

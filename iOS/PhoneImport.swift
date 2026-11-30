@@ -36,6 +36,8 @@ final class PhoneImport {
     private(set) var tourImports = 0
     /// Copies of the files, kept while the flow may still need them.
     private var copies: [URL] = []
+    /// The last planned tour the running imports saved or found again.
+    private var importedTourID: UUID?
     /// Files of the folder “Import” by their copy; they move once the copy is read.
     private var inboxFiles: [URL: URL] = [:]
     /// Files that could not even be copied; they join the summary.
@@ -112,6 +114,7 @@ final class PhoneImport {
         copies += copied
         flow.onImported = { [weak library] _ in library?.reloadAfterImport() }
         flow.start(copied, library: database.library) { [weak self] result, url in
+            if let id = result.outcome.plannedRouteID { self?.importedTourID = id }
             self?.read(url, failed: { if case .failed = result.outcome { true } else if case .unsupported = result.outcome { true } else { false } }())
         }
     }
@@ -139,7 +142,12 @@ final class PhoneImport {
         summary.failedFileNames = unreadable + summary.failedFileNames
         unreadable = []
         if !summary.isEmpty { self.summary = summary }
-        if summary.leadsToTours { tourImports += 1 }
+        if summary.leadsToTours {
+            // The tabs show the sport of the tour that came last, so it is in the list (B-398).
+            if let tour = library.plannedTours.first(where: { $0.id == importedTourID }) { library.show(tour.kind.sport) }
+            tourImports += 1
+        }
+        importedTourID = nil
         // Each copy has a folder of its own (`copyIn`); it goes with the copy (S-43).
         for copy in copies { try? FileManager.default.removeItem(at: copy.deletingLastPathComponent()) }
         copies = []

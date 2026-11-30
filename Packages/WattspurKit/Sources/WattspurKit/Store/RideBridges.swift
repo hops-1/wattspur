@@ -93,10 +93,12 @@ extension Ride {
 }
 
 extension SportChoice {
-    /// The sports there are in a library: open devices and rides that count (B-288).
-    public static func available(bikes: [Bike], rides: [Ride]) -> [Sport] {
+    /// The sports there are in a library: open devices, rides that count (B-288) and planned tours
+    /// outside the trash (B-398).
+    public static func available(bikes: [Bike], rides: [Ride], tours: [PlannedRoute] = []) -> [Sport] {
         available(deviceKinds: bikes.lazy.filter { !$0.isArchived }.map(\.kindRawValue),
-                  rideSports: rides.lazy.filter(\.countsInStatistics).map(\.sport))
+                  rideSports: rides.lazy.filter(\.countsInStatistics).map(\.sport),
+                  tourSports: tours.filter { !$0.isInTrash }.map(\.kind.sport))
     }
 }
 

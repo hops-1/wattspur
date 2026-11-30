@@ -51,7 +51,19 @@ public final class ImportFlow {
         public let tour: PlannedTour
         /// `true` for a komoot tour: “Planned tour” is preselected, otherwise “Ride”.
         public let suggestsTour: Bool
+        /// `true` when there are vehicles: the sheet then also asks for the tour's kind (B-398).
+        public let offersKind: Bool
         public var fileName: String { url.lastPathComponent }
+    }
+
+    /// “Which type?” (B-398): bicycle, car or motorcycle for the planned tours without times of one
+    /// import, which are not asked anything else. Only with vehicles in the library, and not for a
+    /// tour that is there already.
+    public struct TourKindQuestion: Identifiable {
+        public let id = UUID()
+        public let urls: [URL]
+        /// The tours' names, in the order of `urls`.
+        public let names: [String]
     }
 
     /// The notice after GPX files were attached to rides (mockup "attached").
@@ -68,7 +80,10 @@ public final class ImportFlow {
         didSet {
             guard bikeQuestion == nil, !confirming else { return }
             // Cancelled: the files are left out, and so are the answers kept for them.
-            for url in oldValue?.urls ?? [] { kinds[url] = nil }
+            for url in oldValue?.urls ?? [] {
+                kinds[url] = nil
+                tourKinds[url] = nil
+            }
             startWaitingIfIdle()
         }
     }
@@ -76,6 +91,9 @@ public final class ImportFlow {
     /// The open question “Ride or planned tour?” (B-372); the next ones wait in `tourRun`. Answered
     /// with `answer(_:asTour:)` or `skip(_:)`.
     public private(set) var tourQuestion: TourQuestion?
+    /// The open question “Which type?” (B-398), after the tour questions. Answered with
+    /// `confirm(_:kind:)` or `skip(_:)`.
+    public private(set) var tourKindQuestion: TourKindQuestion?
     /// The summary alert.
     public var report: ImportReport?
     /// Duplicates of two FIT files: the old question for all of them at once (IMP-02).
@@ -150,18 +168,24 @@ public final class ImportFlow {
     /// What a file becomes, decided before the run (B-372): a tour without times needs no bike, the
     /// answer to a `TourQuestion` is kept here. Taken out when the file is imported.
     private var kinds: [URL: ImportKind] = [:]
+    /// The kind chosen for a planned tour (B-398), kept and taken out like `kinds`.
+    private var tourKinds: [URL: BikeKind] = [:]
 
     /// The files of a start while its tour questions are open.
     private struct TourRun {
         var urls: [URL]
         var questions: [TourQuestion]
+        /// The tours without times whose kind is still to be asked, with their names.
+        var kindless: [(url: URL, name: String)]
         let library: RideLibrary
         let record: ImportRecorder
     }
     private var tourRun: TourRun?
 
     /// A question of an import is open.
-    public var isAsking: Bool { bikeQuestion != nil || !comparisons.isEmpty || plainDuplicates != nil || tourQuestion != nil }
+    public var isAsking: Bool {
+        bikeQuestion != nil || !comparisons.isEmpty || plainDuplicates != nil || tourQuestion != nil || tourKindQuestion != nil
+    }
 
     /// Something is still running, asking or waiting; the summary is complete once this is `false`.
     public var isBusy: Bool { isAsking || progress != nil || !waiting.isEmpty }
@@ -179,8 +203,9 @@ public final class ImportFlow {
     // MARK: - Start
 
     /// Imports the files. A GPX file with estimated times asks first whether it is a ride or a
-    /// planned tour (B-372); then the bike is asked when GPX rides are among them and there are two
-    /// or more bikes. A GPX file without times becomes a tour without asking.
+    /// planned tour (B-372); with vehicles, tours without times are asked for their kind (B-398);
+    /// then the bike is asked when GPX rides are among them and there are two or more bikes. A GPX
+    /// file without times becomes a tour without asking whether it is one.
     public func start(_ urls: [URL], library: RideLibrary, record: @escaping ImportRecorder) {
         guard !urls.isEmpty else { return }
         guard !isAsking, progress == nil else {
@@ -189,36 +214,58 @@ public final class ImportFlow {
         }
         var questions: [TourQuestion] = []
         var rest: [URL] = []
+        var kindless: [(url: URL, name: String)] = []
+        let offersKind = urls.contains(where: Self.isGPX) && library.asksForTourKind
         for url in urls {
             guard Self.isGPX(url) else { rest.append(url); continue }
             switch Self.content(of: url) {
             case .estimatedTimes(let komoot):
                 if let tour = Self.tour(at: url) {
-                    questions.append(TourQuestion(url: url, tour: tour, suggestsTour: komoot))
+                    questions.append(TourQuestion(url: url, tour: tour, suggestsTour: komoot, offersKind: offersKind))
                 } else {
                     rest.append(url)
                 }
             case .plannedTour:
                 kinds[url] = .plannedTour
-                rest.append(url)
+                // A file that cannot be read is not asked about; the import says why.
+                if offersKind, let tour = Self.tour(at: url), !library.hasPlannedTour(contentKey: tour.contentKey) {
+                    kindless.append((url, Self.name(of: tour, at: url)))
+                } else {
+                    rest.append(url)
+                }
             case .ride:
                 rest.append(url)
             }
         }
-        guard let first = questions.first else {
-            startRides(rest, library: library, record: record)
-            return
-        }
-        tourRun = TourRun(urls: rest, questions: Array(questions.dropFirst()), library: library, record: record)
-        tourQuestion = first
+        tourRun = TourRun(urls: rest, questions: questions, kindless: kindless, library: library, record: record)
+        nextTourQuestion()
     }
 
-    /// Takes the answer to “Ride or planned tour?”; after the last one the files are imported.
-    public func answer(_ question: TourQuestion, asTour: Bool) {
+    /// Takes the answer to “Ride or planned tour?”, with the kind of a tour where it was asked
+    /// (B-398); after the last one the files are imported.
+    public func answer(_ question: TourQuestion, asTour: Bool, kind: BikeKind? = nil) {
         guard question.id == tourQuestion?.id else { return }
         kinds[question.url] = asTour ? .plannedTour : .ride
+        tourKinds[question.url] = asTour ? kind : nil
         tourRun?.urls.append(question.url)
         nextTourQuestion()
+    }
+
+    /// Takes the answer to “Which type?” for all its tours (B-398).
+    public func confirm(_ question: TourKindQuestion, kind: BikeKind) {
+        guard question.id == tourKindQuestion?.id else { return }
+        for url in question.urls {
+            tourKinds[url] = kind
+            tourRun?.urls.append(url)
+        }
+        finishTourQuestions()
+    }
+
+    /// Leaves the tours of the question out.
+    public func skip(_ question: TourKindQuestion) {
+        guard question.id == tourKindQuestion?.id else { return }
+        for url in question.urls { kinds[url] = nil }
+        finishTourQuestions()
     }
 
     /// Leaves the file of the question out.
@@ -234,11 +281,30 @@ public final class ImportFlow {
             tourRun = run
             return
         }
-        tourRun = nil
         tourQuestion = nil
+        if !run.kindless.isEmpty {
+            tourKindQuestion = TourKindQuestion(urls: run.kindless.map(\.url), names: run.kindless.map(\.name))
+            run.kindless = []
+            tourRun = run
+            return
+        }
+        finishTourQuestions()
+    }
+
+    /// Every tour question is answered: on to the bike question and the import.
+    private func finishTourQuestions() {
+        tourKindQuestion = nil
+        guard let run = tourRun else { return }
+        tourRun = nil
         startRides(run.urls, library: run.library, record: run.record)
         // Imports that came while asking start once nothing else asks or runs.
         startWaitingIfIdle()
+    }
+
+    /// The name a tour will have: the file's, else one from the file name.
+    private static func name(of tour: PlannedTour, at url: URL) -> String {
+        let name = tour.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? RideLibrary.parseFileName(url.lastPathComponent).title : name
     }
 
     /// What the first points of a GPX file say (`PlannedTourReader.content(of:)`); reads only the start.
@@ -295,7 +361,9 @@ public final class ImportFlow {
         bikeID = gpxBike?.id
         let importOne = { [self] (url: URL) -> ImportReport.Entry in
             let kind = kinds.removeValue(forKey: url) ?? .automatic
-            let result = Self.isGPX(url) ? library.importFile(at: url, bike: gpxBike, as: kind) : library.importFile(at: url)
+            let tourKind = tourKinds.removeValue(forKey: url)
+            let result = Self.isGPX(url) ? library.importFile(at: url, bike: gpxBike, as: kind, tourKind: tourKind)
+                : library.importFile(at: url)
             record(result, url)
             library.record(result, source: .manual)
             count(result)

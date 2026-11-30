@@ -113,7 +113,7 @@ final class PhoneLibrary {
     /// the sport in the capsule (B-324).
     var nextRecordingDevice: RecordingDevice {
         let stored = UserDefaults.standard.string(forKey: PhoneSettingsKey.shownSport).flatMap(Sport.init(rawValue:)) ?? .cycling
-        return nextRecordingDevice(in: state?.shownSport(stored) ?? .cycling)
+        return nextRecordingDevice(in: shownSport(stored))
     }
 
     /// The device for the next recording in a sport (B-324).
@@ -432,8 +432,9 @@ final class PhoneLibrary {
     }
 
     /// For trying the tab “Tours” (B-373): `-WattspurDemoTours 5` adds that many invented planned tours,
-    /// loops and one-way lines with made-up heights in an invented place, some from “komoot”. Debug
-    /// builds only; tours already there are skipped as duplicates.
+    /// loops and one-way lines with made-up heights in an invented place, some from “komoot”. With
+    /// `-WattspurDemoCar YES` two of three are car and motorcycle tours (B-398). Debug builds only;
+    /// tours already there are skipped as duplicates.
     func importDemoToursForTesting(_ count: Int) {
         guard count > 0, let database else { return }
         let german = Locale.preferredLanguages.first?.hasPrefix("de") == true
@@ -464,7 +465,10 @@ final class PhoneLibrary {
             let creator = index % 3 == 2 ? "Planer" : "https://www.komoot.de"
             let gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx version=\"1.1\" creator=\"\(creator)\" xmlns=\"http://www.topografix.com/GPX/1/1\">"
                 + "<trk><name>\(names[index % names.count])</name><trkseg>\(body)</trkseg></trk></gpx>"
-            database.library.importFile(data: Data(gpx.utf8), fileName: "Demo-Tour \(index + 1).gpx", as: .plannedTour)
+            let kind: BikeKind? = UserDefaults.standard.bool(forKey: "WattspurDemoCar")
+                ? [nil, .car, .motorcycle][index % 3] : nil
+            database.library.importFile(data: Data(gpx.utf8), fileName: "Demo-Tour \(index + 1).gpx", as: .plannedTour,
+                                        tourKind: kind)
         }
         reload()
     }
@@ -518,6 +522,26 @@ final class PhoneLibrary {
     private(set) var plannedTours: [PlannedTourSummary] = []
     /// Planned tours in the trash, newest first, read on every reload.
     private(set) var trashedTours: [TrashedPlannedTour] = []
+
+    /// The sports there are, planned tours included (B-398).
+    var availableSports: [Sport] {
+        state?.availableSports(tourSports: plannedTours.map(\.kind.sport)) ?? [.cycling]
+    }
+
+    /// The sport shown for a stored choice (`SportChoice.resolved`).
+    func shownSport(_ stored: Sport) -> Sport { SportChoice.resolved(stored, available: availableSports) }
+
+    /// A new kind for a tour (B-398). The tabs go to its sport, so it stays in sight.
+    func setKind(_ kind: BikeKind, of tour: PlannedTourSummary) {
+        guard LibraryWriteHold.writing({ database?.setPlannedTourKind(id: tour.id, to: kind) }) == true else { return }
+        reload()
+        show(kind.sport)
+    }
+
+    /// Chooses the sport of the capsule and the sidebar.
+    func show(_ sport: Sport) {
+        UserDefaults.standard.set(sport.rawValue, forKey: PhoneSettingsKey.shownSport)
+    }
 
     /// The whole line and the elevation profile of a tour, for its detail; loaded in `.task`.
     func plannedTourDetail(_ id: UUID) -> PhoneDatabase.PlannedTourDetail? {

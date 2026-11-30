@@ -37,6 +37,12 @@ public struct PlannedTour: Sendable, Equatable {
     public var ascent: Int?
     public var descent: Int?
 
+    /// The kinds a tour can have (B-398): a bicycle, a car or a motorcycle.
+    public static var kinds: [BikeKind] { RecordingDevice.vehicleTypes }
+
+    /// The kind of a stored tour; one without, e.g. from before B-398, is a bicycle tour.
+    public static func kind(rawValue: String?) -> BikeKind { rawValue.flatMap(BikeKind.init(rawValue:)) ?? .bike }
+
     /// Start and end this close together make a loop, in metres.
     public static let loopDistance = 200.0
 

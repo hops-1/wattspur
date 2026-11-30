@@ -43,6 +43,7 @@ PlannedRoute.descent | integer 64 | optional
 PlannedRoute.distance | double | default
 PlannedRoute.id | uuid | default
 PlannedRoute.isLoop | boolean | default
+PlannedRoute.kindRawValue | string | optional
 PlannedRoute.name | string | default
 PlannedRoute.originalName | string | default
 PlannedRoute.parserVersion | integer 64 | default

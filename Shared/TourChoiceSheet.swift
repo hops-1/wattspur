@@ -11,21 +11,24 @@ enum PlannedTourColor {
 
 /// “Ride or planned tour?” (B-372, sheet A of B-371): a GPX file whose times look estimated. The map
 /// comes from each app (`preview`), because `Shared/` has no MapKit; the rest looks the same on the
-/// Mac, iPad and iPhone. For a komoot file “Planned Tour” is preselected, otherwise “Ride”.
+/// Mac, iPad and iPhone. For a komoot file “Planned Tour” is preselected, otherwise “Ride”. With
+/// vehicles in the library a planned tour also gets its kind here (B-398).
 struct TourChoiceSheet<Preview: View>: View {
     let question: ImportFlow.TourQuestion
     let preview: Preview
-    let onChoose: (_ asTour: Bool) -> Void
+    let onChoose: (_ asTour: Bool, _ kind: BikeKind?) -> Void
     let onCancel: () -> Void
     @State private var asTour: Bool
+    @State private var kind: BikeKind
 
-    init(question: ImportFlow.TourQuestion, @ViewBuilder preview: () -> Preview,
-         onChoose: @escaping (_ asTour: Bool) -> Void, onCancel: @escaping () -> Void) {
+    init(question: ImportFlow.TourQuestion, suggestedKind: BikeKind, @ViewBuilder preview: () -> Preview,
+         onChoose: @escaping (_ asTour: Bool, _ kind: BikeKind?) -> Void, onCancel: @escaping () -> Void) {
         self.question = question
         self.preview = preview()
         self.onChoose = onChoose
         self.onCancel = onCancel
         _asTour = State(initialValue: question.suggestsTour)
+        _kind = State(initialValue: suggestedKind)
     }
 
     private var name: String {
@@ -59,6 +62,9 @@ struct TourChoiceSheet<Preview: View>: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            if question.offersKind && asTour {
+                PlannedTourKindPicker(kind: $kind)
+            }
             Text(asTour ? explanationTour : explanationRide)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -67,7 +73,7 @@ struct TourChoiceSheet<Preview: View>: View {
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Import") { onChoose(asTour) }
+                Button("Import") { onChoose(asTour, question.offersKind && asTour ? kind : nil) }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
             }

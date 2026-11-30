@@ -27,11 +27,64 @@ struct PlannedTourSummaryTests {
         #expect(PlannedTourFilter(text: "  ").apply(tours).count == 3)
         #expect(PlannedTourFilter(shape: .loop).apply(tours).map(\.name) == ["Zum Stausee", "Bäckerrunde"])
         #expect(PlannedTourFilter(shape: .oneWay).apply(tours).map(\.name) == ["Über den Pass"])
-        #expect(PlannedTourFilter(distance: .over50).apply(tours).map(\.name) == ["Über den Pass"])
+        #expect(PlannedTourFilter(distance: ValueLimits(lower: 50_000)).apply(tours).map(\.name) == ["Über den Pass"])
         #expect(PlannedTourFilter(source: .komoot).apply(tours).count == 2)
-        let combined = PlannedTourFilter(text: "e", distance: .under10, shape: .loop)
+        let combined = PlannedTourFilter(text: "e", distance: ValueLimits(upper: 10_000), shape: .loop)
         #expect(combined.hasFilters && combined.isActive)
         #expect(combined.apply(tours).map(\.name) == ["Bäckerrunde"])
+    }
+
+    @Test("Length and ascent filter between two limits, both included; without heights an ascent limit hides a tour")
+    func limits() {
+        var flat = Self.summary("Ohne Höhen", km: 20)
+        flat.ascent = nil
+        var steep = Self.summary("Steil", km: 40)
+        steep.ascent = 900
+        let tours = [Self.summary("Kurz", km: 10), steep, flat]
+        #expect(PlannedTourFilter(distance: ValueLimits(lower: 10_000, upper: 20_000)).apply(tours).map(\.name) == ["Kurz", "Ohne Höhen"])
+        #expect(PlannedTourFilter(ascent: ValueLimits(lower: 500)).apply(tours).map(\.name) == ["Steil"])
+        #expect(PlannedTourFilter(ascent: ValueLimits(upper: 100)).apply(tours).map(\.name) == ["Kurz"])
+        #expect(PlannedTourFilter(ascent: ValueLimits(upper: 100)).hasFilters)
+        var filter = PlannedTourFilter(text: "u", distance: ValueLimits(lower: 1), kind: .car)
+        filter.reset()
+        #expect(filter == PlannedTourFilter(text: "u"))
+    }
+
+    @Test("Tours split by sport, and car and motorcycle can be picked among the vehicles")
+    func kinds() {
+        var car = Self.summary("Passfahrt", km: 80)
+        car.kind = .car
+        var motorcycle = Self.summary("Kurvenrunde", km: 120)
+        motorcycle.kind = .motorcycle
+        let tours = [Self.summary("Bäckerrunde", km: 8), car, motorcycle]
+        #expect(tours.tours(of: .cycling).map(\.name) == ["Bäckerrunde"])
+        #expect(tours.tours(of: .vehicle).map(\.name) == ["Passfahrt", "Kurvenrunde"])
+        #expect(tours.tours(of: .running).isEmpty)
+        #expect(PlannedTourFilter(kind: .motorcycle).apply(tours).map(\.name) == ["Kurvenrunde"])
+        #expect(PlannedTourFilter(kind: .car).resolved(sport: .cycling).apply(tours.tours(of: .cycling)).count == 1)
+        #expect(PlannedTourFilter(kind: .car).resolved(sport: .vehicle).kind == .car)
+        #expect(PlannedTour.kinds == [.bike, .car, .motorcycle])
+        #expect(PlannedTour.kind(rawValue: nil) == .bike)
+        #expect(PlannedTour.kind(rawValue: "hovercraft") == .bike)
+        #expect(PlannedTour.kind(rawValue: "car") == .car)
+    }
+
+    @Test("A slider runs from 0 to the largest value, in steps that suit it; the ends set no limit")
+    func scale() {
+        let tours = [Self.summary("Kurz", km: 8.2), Self.summary("Lang", km: 87)]
+        let distance = SliderScale.distance(tours)
+        #expect(distance.step == 5_000)
+        #expect(distance.maximum == 90_000)
+        #expect(distance.limits(low: 0, high: 90_000) == ValueLimits())
+        #expect(distance.limits(low: 11_000, high: 52_000) == ValueLimits(lower: 10_000, upper: 50_000))
+        #expect(distance.limits(low: 60_000, high: 20_000) == ValueLimits(lower: 60_000, upper: 60_000))
+        #expect(distance.positions(of: ValueLimits()) == (0, 90_000))
+        // Limits from a longer list stand at the ends of a shorter scale.
+        #expect(distance.positions(of: ValueLimits(lower: 200_000, upper: 300_000)) == (90_000, 90_000))
+        #expect(SliderScale.distance([Self.summary("Nah", km: 30)]).step == 1_000)
+        #expect(SliderScale.ascent(tours) == SliderScale.ascent([tours[0]]))
+        #expect(SliderScale.ascent(tours).step == 10)
+        #expect(SliderScale.ascent([PlannedTourSummary]()).maximum == 10)
     }
 
     @Test("The preview keeps at most the asked number of points, first and last among them")

@@ -18,6 +18,8 @@ private struct ImportSheets: ViewModifier {
 
     private var flow: ImportFlow { phoneImport.flow }
     private var store: RideLibrary? { library.database?.library }
+    /// The sport of the capsule: what the kind of a planned tour starts with (B-398).
+    @ShownSport private var sport
 
     func body(content: Content) -> some View {
         @Bindable var flow = flow
@@ -31,17 +33,32 @@ private struct ImportSheets: ViewModifier {
             // “Ride or planned tour?” (B-372): only the buttons close it.
             .sheet(item: Binding(get: { flow.tourQuestion }, set: { _ in })) { question in
                 ScrollView {
-                    TourChoiceSheet(question: question) {
+                    TourChoiceSheet(question: question, suggestedKind: PlannedTourKind.suggestion(for: sport)) {
                         TourPreviewMap(points: question.tour.points)
-                    } onChoose: { asTour in
-                        flow.answer(question, asTour: asTour)
+                    } onChoose: { asTour, kind in
+                        flow.answer(question, asTour: asTour, kind: kind)
                         phoneImport.decided(library: library)
                     } onCancel: {
                         flow.skip(question)
                         phoneImport.decided(library: library)
                     }
                 }
-                .presentationDetents([.medium, .large])
+                // With the kind of the tour (B-398) the buttons do not fit the half height.
+                .presentationDetents(question.offersKind ? [.large] : [.medium, .large])
+                .interactiveDismissDisabled()
+            }
+            // “Which type of tour?” (B-398), once for the tours that are not asked anything else.
+            .sheet(item: Binding(get: { flow.tourKindQuestion }, set: { _ in })) { question in
+                ScrollView {
+                    TourKindSheet(question: question, suggestedKind: PlannedTourKind.suggestion(for: sport)) { kind in
+                        flow.confirm(question, kind: kind)
+                        phoneImport.decided(library: library)
+                    } onCancel: {
+                        flow.skip(question)
+                        phoneImport.decided(library: library)
+                    }
+                }
+                .presentationDetents([.medium])
                 .interactiveDismissDisabled()
             }
             .confirmationDialog(comparisonTitle, isPresented: Binding(get: { flow.comparisons.first != nil },
