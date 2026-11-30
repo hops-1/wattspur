@@ -692,3 +692,4 @@ Wunsch von Nils nach der Radtour vom 22.11.2026, Fragen von Claude, Antworten vo
 | Mac (30.11.2026) | bleibt bei iOS 1.8 auf 1.11.3; ein neues Mac-Release kommt, wenn es am Mac etwas Neues gibt | – |
 | Design Teil 2 (30.11.2026) | Hinweis unten im Info-Fenster bei den Werten; Zustände ruhig (die Karte zeigt es); runde Knöpfe; geplante Linie breit und halb durchsichtig; eigener Punkt im unteren Drittel; Motorrad ohne Schräglage | B-374, B-375, B-377 |
 | Aufnahme ohne Navigation (30.11.2026) | sieht ähnlich aus wie beim Navigieren, ohne Navigationshinweise, mit kleinerem Info-Fenster | B-375 |
+| Dicht folgende Hinweise (30.11.2026) | klein „dann“ mit dem nächsten Pfeil, wenn er höchstens 100 m danach kommt | B-375 |
