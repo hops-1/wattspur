@@ -46,7 +46,7 @@ Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem S
 
 ## Nicht vorab geprüft
 
-Die echte Seite mit diesem Build (geprüft ist nur eine erfundene Seite auf dem Mac und vorher der Download mit einer Wegwerf-App), der Kurzlink aus der Google-Maps-App, Links nach außen am Gerät, eine Aufnahme bei offenem Blatt, das iPad, VoiceOver. Der Vergleich der neuen Pfeil-Regel an der Komoot-Tour aus V-26 steht aus (B-405).
+Die echte Seite mit diesem Build (geprüft ist nur eine erfundene Seite auf dem Mac und vorher der Download mit einer Wegwerf-App), der Kurzlink aus der Google-Maps-App, Links nach außen am Gerät, eine Aufnahme bei offenem Blatt, das iPad, VoiceOver. Die neue Pfeil-Regel zeigt auf der Komoot-Tour aus V-26 dieselben 72 Pfeile wie vorher (am Rechner verglichen, nicht gefahren).
 
 ## Wenn etwas nicht klappt
 
