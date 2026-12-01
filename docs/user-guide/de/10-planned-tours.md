@@ -22,6 +22,16 @@ Google Maps gibt keine Datei weiter, nur einen Link, und Wattspur lädt keine Li
 
 Teilst du am iPhone oder iPad den Google-Maps-Link selbst an Wattspur, zeigt die App diesen Weg (ab iPhone 1.8.1).
 
+### Test: Umwandler in der App
+Nur in Builds über TestFlight, ab iPhone und iPad 1.8.1, und nur wenn du es einschaltest: **Mehr › Test-Werkzeuge › Google-Routen über mapstogpx.com** (am iPad unter **Einstellungen**). Dann geht es so:
+
+1. Teile die Route in Google Maps an **Wattspur**.
+2. Wattspur öffnet in sich die Seite **mapstogpx.com** und legt den Link in die Zwischenablage. Der Link wartet höchstens eine Stunde, während einer Aufnahme kommt die Seite erst danach.
+3. Füge den Link auf der Seite ein und starte die Umwandlung. Die Seite ist nicht für das Telefon gebaut: Siehst du den Knopf nicht, wische zur Seite.
+4. Die GPX-Datei, die die Seite anbietet, importiert Wattspur selbst. Wähle die Art, wenn Wattspur fragt; die Tour liegt unter **Touren**.
+
+Wattspur füllt auf der Seite nichts aus und tippt dort nichts an. Die Seite gehört jemand anderem, kann Werbung zeigen und kann sich jederzeit ändern oder ausfallen; siehe [Datenschutz](../../PRIVACY.md). Ausgeschaltet gilt wieder der Weg oben.
+
 Gut zu wissen:
 - Der Umwandler bekommt deinen Link, also deine Route. Er hat eigene Bedingungen und Datenschutzregeln. Ob du eine Route so verwenden darfst, regeln auch die Bedingungen von Google.
 - Die Linie kann von dem Weg abweichen, den Google gezeigt hat.
