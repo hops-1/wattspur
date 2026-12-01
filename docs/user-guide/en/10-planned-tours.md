@@ -26,7 +26,7 @@ If you share the Google Maps link itself to Wattspur on the iPhone or iPad, the 
 Only in builds from TestFlight, from iPhone and iPad 1.8.1, and only if you turn it on: **More › Test Tools › Google Routes via mapstogpx.com** (on the iPad under **Settings**). Then:
 
 1. Share the route from Google Maps to **Wattspur**.
-2. Wattspur shows the page **mapstogpx.com** inside itself and puts the link on the clipboard. The link waits for at most an hour; during a recording the page comes afterwards.
+2. Wattspur shows the page **mapstogpx.com** inside itself and puts the link on the clipboard. The page does not come during a recording: open Wattspur again afterwards. The link waits for at most an hour.
 3. Paste the link on the page and start the conversion. The page is not made for phones: if you do not see the button, swipe sideways.
 4. Wattspur imports the GPX file the page offers. Choose the type when Wattspur asks; the tour is under **Tours**.
 

@@ -32,7 +32,7 @@ Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem S
 ## D. Während einer Aufnahme
 
 1. Aufnahme starten, in Google Maps die Route an Wattspur teilen: Die Aufnahme bleibt vorn, kein Blatt.
-2. Aufnahme beenden: Danach kommt das Blatt (innerhalb einer Stunde), spätestens beim nächsten Öffnen.
+2. Aufnahme beenden, kurz zu einer anderen App wechseln und Wattspur wieder öffnen: Jetzt kommt das Blatt (nur innerhalb einer Stunde nach dem Teilen).
 3. Blatt offen und eine Aufnahme über CarPlay oder Siri starten: Das Blatt schließt, die Aufnahme ist zu sehen. (Nicht vorab geprüft.)
 
 ## E. iPad
