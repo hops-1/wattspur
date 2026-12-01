@@ -73,8 +73,10 @@ struct ImportService: LibraryService {
             // A Bosch part imported before B-274 joins its recording when its file comes again; a Bosch
             // ride over several recordings is split among them.
             let parts = RecordingPartsService(env)
-            if parts.joinParts(around: existing) == nil, let pieces = parts.splitAcrossRecordings(existing),
-               let first = pieces.first {
+            if let merged = parts.joinParts(around: existing) {
+                return ImportResult(fileName: fileName, outcome: .attached(rideID: merged.id))
+            }
+            if let pieces = parts.splitAcrossRecordings(existing), let first = pieces.first {
                 return ImportResult(fileName: fileName, outcome: .attached(rideID: first.id))
             }
             return result
@@ -122,10 +124,13 @@ struct ImportService: LibraryService {
         ride.sourceFile = SourceFile(fileName: fileName, data: data)
         context.insert(ride)
         LibrarySave.save(context)
-        // Several Bosch parts of one iPhone recording become one ride with its values (B-274), whichever
-        // file comes last.
+        // Several Bosch parts of one iPhone recording become one ride with its values (B-274), and Bosch
+        // rides over a stretch of it one ride with its rest (B-406), whichever file comes last. A file
+        // asked to be a ride of its own is not filled up.
         let parts = RecordingPartsService(env)
-        if let merged = ride.source == .fit ? parts.joinParts(around: ride) : parts.joinParts(of: ride) {
+        if let merged = ride.source == .fit
+            ? parts.joinParts(around: ride, filling: detectDuplicates, bikeGuessed: guessed)
+            : parts.joinParts(of: ride, filling: detectDuplicates) {
             return ImportResult(fileName: fileName, outcome: .imported(rideID: merged.id))
         }
         // One Bosch ride over several recordings is split among them; the recordings get the Bosch values.

@@ -26,6 +26,9 @@ struct RecordingMapView: View {
     /// The line of the planned tour being navigated; empty without navigation.
     var planned: [CLLocationCoordinate2D] = []
     var marks = RecordingMapMarks()
+    /// The button for the own position and the compass stand left of the map style button instead of
+    /// below it: in landscape, where the height is short (B-407).
+    var controlsBeside = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     /// The zoom the rider chose, kept while the map is taken down in the background.
@@ -46,7 +49,8 @@ struct RecordingMapView: View {
         RecordingMapRepresentable(mapType: mapType, segments: segments, colouring: colouring,
                                   perspective: perspective, heading: heading, center: center,
                                   coveredLeading: coveredLeading, coveredBottom: coveredBottom, planned: planned,
-                                  marks: marks, dark: colorScheme == .dark, phase: scenePhase, distance: $distance)
+                                  marks: marks, controlsBeside: controlsBeside, dark: colorScheme == .dark,
+                                  phase: scenePhase, distance: $distance)
             .overlay(alignment: .bottomTrailing) {
                 // At the bottom right as on every other map; the buttons and the legend leave room for it.
                 if let source = mapType.tileSource {
@@ -88,6 +92,7 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
     let coveredBottom: CGFloat
     let planned: [CLLocationCoordinate2D]
     let marks: RecordingMapMarks
+    let controlsBeside: Bool
     let dark: Bool
     /// Only here so the map draws at once when the app comes back, also standing without a new position.
     let phase: ScenePhase
@@ -104,23 +109,8 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
         map.showsUserLocation = true
         map.showsCompass = false
         map.setUserTrackingMode(.follow, animated: false)
-        // The button that brings the own position back and the compass, at the top right below the
-        // map style button (44 pt with 12 pt margin, from RecordingView).
-        let buttons = UIStackView(arrangedSubviews: [MKUserTrackingButton(mapView: map), {
-            let compass = MKCompassButton(mapView: map)
-            compass.compassVisibility = .adaptive
-            return compass
-        }()])
-        buttons.axis = .vertical
-        buttons.spacing = 8
-        buttons.alignment = .center
-        buttons.translatesAutoresizingMaskIntoConstraints = false
         context.coordinator.watchZooming(map)
-        map.addSubview(buttons)
-        NSLayoutConstraint.activate([
-            buttons.topAnchor.constraint(equalTo: map.safeAreaLayoutGuide.topAnchor, constant: 68),
-            buttons.centerXAnchor.constraint(equalTo: map.safeAreaLayoutGuide.trailingAnchor, constant: -34),
-        ])
+        map.addControls(beside: controlsBeside)
         return map
     }
 
@@ -136,6 +126,7 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
         coordinator.show(marks, on: map)
         map.coveredLeading = coveredLeading
         map.coveredBottom = coveredBottom
+        map.placeControls(beside: controlsBeside)
         map.lowersCenter = perspective.headingUp
         // A new size or other margins (the iPhone turned) move the position: put it back at once.
         map.placeCamera = { [weak map, weak coordinator] in
@@ -567,6 +558,42 @@ private final class RecordingMKMapView: MKMapView {
     private var added = NSDirectionalEdgeInsets.zero
 
     var frameInfo: Frame { Frame(size: bounds.size, margins: layoutMargins) }
+
+    /// The button that brings the own position back and the compass.
+    private let controls = UIStackView()
+    private var compass: MKCompassButton?
+    private var below: [NSLayoutConstraint] = []
+    private var left: [NSLayoutConstraint] = []
+
+    /// Adds them at the top right: below the map style button of `RecordingView` (44 pt with 12 pt
+    /// margin), or `beside` it, left of it and level with it, where in landscape the clock sits above.
+    func addControls(beside: Bool) {
+        let compass = MKCompassButton(mapView: self)
+        compass.compassVisibility = .adaptive
+        self.compass = compass
+        controls.addArrangedSubview(MKUserTrackingButton(mapView: self))
+        controls.addArrangedSubview(compass)
+        controls.spacing = 8
+        controls.alignment = .center
+        controls.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(controls)
+        let guide = safeAreaLayoutGuide
+        below = [controls.topAnchor.constraint(equalTo: guide.topAnchor, constant: 68),
+                 controls.centerXAnchor.constraint(equalTo: guide.trailingAnchor, constant: -34)]
+        // The map style button: 12 pt from the edge and about 58 pt wide; its middle 81 pt down.
+        left = [controls.centerYAnchor.constraint(equalTo: guide.topAnchor, constant: 81),
+                controls.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -78)]
+        placeControls(beside: beside)
+    }
+
+    func placeControls(beside: Bool) {
+        guard let compass, !(beside ? left : below).allSatisfy(\.isActive) else { return }
+        NSLayoutConstraint.deactivate(beside ? below : left)
+        controls.axis = beside ? .horizontal : .vertical
+        // The own position stays next to the map style button; the compass, mostly hidden, further off.
+        controls.insertArrangedSubview(compass, at: beside ? 0 : 1)
+        NSLayoutConstraint.activate(beside ? left : below)
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

@@ -7,7 +7,8 @@ import SwiftData
 /// recording. Now: when the Bosch rides that lie wholly inside a recording add up to its distance, they
 /// are merged (as with "Merge Rides"), take the recording's name, bike, heart rate, lean angle,
 /// acceleration and roughness, and the recording goes to the trash, where it can be restored.
-/// The opposite, one Bosch ride over several recordings, is split (`splitAcrossRecordings`).
+/// The opposite, one Bosch ride over several recordings, is split (`splitAcrossRecordings`). Bosch
+/// rides that cover only a stretch of a recording become one ride with the rest of it (B-406).
 struct RecordingPartsService: LibraryService {
     let env: LibraryEnvironment
     init(_ env: LibraryEnvironment) { self.env = env }
@@ -19,22 +20,35 @@ struct RecordingPartsService: LibraryService {
     /// about 5 % more than the GPS (`ImportService`); a missing short part or a long one too many
     /// falls outside.
     static let distanceShare = 0.9...1.2
+    /// A stretch of a recording that no Bosch ride covers counts as ridden from this distance on, in
+    /// metres; less is the moment between the two "Start" taps (B-406).
+    static let restDistance = 200.0
 
     /// After a Bosch ride came in (or came again): if it belongs to a recording together with other
     /// Bosch rides, merges them and returns the merged ride; else `nil` and nothing changes. A part of a
     /// merged ride stands for that ride.
+    /// `bikeGuessed`: the bike of `ride` is only a guess of the import (B-329), so it does not keep
+    /// the ride from a bicycle recording on another bike (B-406).
     @discardableResult
-    func joinParts(around ride: Ride) -> Ride? {
+    func joinParts(around ride: Ride, filling: Bool = true, bikeGuessed: Bool = false) -> Ride? {
         let ride = ride.mergedInto ?? ride
-        guard Self.isBosch(ride), ride.deletedAt == nil, !ride.isSample,
-              let recording = recording(containing: ride) else { return nil }
-        return joinParts(of: recording)
+        guard Self.isBosch(ride), ride.deletedAt == nil, !ride.isSample else { return nil }
+        let guess = bikeGuessed ? ride.id : nil
+        if let recording = recording(containing: ride) {
+            return joinParts(of: recording, filling: filling, guessed: guess)
+        }
+        return filling ? rest(containing: ride).flatMap { fillRest($0, guessed: guess) } : nil
     }
 
     /// The Bosch rides inside `recording`, merged with its values, if they add up to its distance.
-    /// Bosch rides merged before (by hand, or two parts of three) count as one piece of it.
+    /// Bosch rides merged before (by hand, or two parts of three) count as one piece of it. If they
+    /// cover only a stretch of it and `filling` is on, the rest of the recording joins them (B-406).
     @discardableResult
-    func joinParts(of recording: Ride) -> Ride? {
+    func joinParts(of recording: Ride, filling: Bool = true, guessed: UUID? = nil) -> Ride? {
+        joinCompleteParts(of: recording) ?? (filling ? fill(recording, guessed: guessed) : nil)
+    }
+
+    private func joinCompleteParts(of recording: Ride) -> Ride? {
         let pieces = boschRides(inside: recording)
         let parts = pieces.flatMap { $0.isMerged ? $0.sortedParts : [$0] }
         guard parts.count >= 2 else { return nil }
@@ -47,18 +61,176 @@ struct RecordingPartsService: LibraryService {
         let merges = MergeService(env)
         guard merges.mergeProblem(pieces) == nil else { return nil }
 
-        let imports = ImportService(env)
-        for part in parts {
-            imports.carrySensorValues(from: samples, startDate: recording.startDate, to: part)
-            part.attachedSourceName = recording.sourceFile?.fileName
-            part.attachedSourceFormat = RideSource.gpx.rawValue
-            if let bike = recording.bike { part.bike = bike }
-        }
+        for part in parts { take(from: recording, into: part, fileName: recording.sourceFile?.fileName) }
         guard let merged = try? merges.merge(pieces, name: recording.name) else { return nil }
         if let bike = recording.bike { merged.bike = bike }
         RideService(env).moveToTrash(recording)
         LibrarySave.save(context)
         return merged
+    }
+
+    /// Gives a Bosch part what only the recording has: heart rate, motion values and the bike.
+    private func take(from recording: Ride, into part: Ride, fileName: String?) {
+        ImportService(env).carrySensorValues(from: recording.samples, startDate: recording.startDate, to: part)
+        part.attachedSourceName = fileName
+        part.attachedSourceFormat = RideSource.gpx.rawValue
+        if let bike = recording.bike { part.bike = bike }
+    }
+
+    // MARK: Bosch rides over a stretch of a recording (B-406)
+
+    /// What a recording and the Bosch rides inside it give together.
+    private struct Filling {
+        /// The Bosch rides as they are in the library, and the single rides behind them.
+        var pieces: [Ride]
+        var parts: [Ride]
+        /// The stretches no Bosch ride covers, as new rides that are not in the library yet.
+        var rests: [Ride]
+    }
+
+    /// After Bosch Flow stopped before the iPhone did (1.12.2026: ten minutes earlier), the Bosch ride
+    /// and the recording stayed apart and the ride counted twice. Now they become one ride: the Bosch
+    /// values for its stretch, the recording's for the rest. The recording goes to the trash.
+    private func fill(_ recording: Ride, guessed: UUID?) -> Ride? {
+        guard let filling = filling(of: recording, guessed: guessed), !filling.rests.isEmpty else { return nil }
+        // Bosch rides that make up the whole distance are another case (`joinCompleteParts`).
+        let path = GPSPath.length(of: recording.samples)
+        let sum = filling.pieces.reduce(0) { $0 + $1.distance }
+        guard sum / path < Self.distanceShare.lowerBound, !Self.overlap(filling.parts + filling.rests) else { return nil }
+
+        for part in filling.parts { take(from: recording, into: part, fileName: recording.sourceFile?.fileName) }
+        for rest in filling.rests { context.insert(rest) }
+        guard let merged = try? MergeService(env).merge(filling.pieces + filling.rests, name: recording.name) else { return nil }
+        if let bike = recording.bike { merged.bike = bike }
+        RideService(env).moveToTrash(recording)
+        LibrarySave.save(context)
+        return merged
+    }
+
+    /// A later Bosch ride over a rest of a joined recording takes its place; what it leaves uncovered
+    /// stays as a smaller rest. Returns the joined ride.
+    private func fillRest(_ rest: Ride, guessed: UUID?) -> Ride? {
+        guard let merged = rest.mergedInto, let filling = filling(of: rest, guessed: guessed) else { return nil }
+        let share = filling.pieces.reduce(0) { $0 + $1.distance } / GPSPath.length(of: rest.samples)
+        let others = merged.sortedParts.filter { $0.id != rest.id }
+        let added = filling.parts + filling.rests
+        guard !filling.rests.isEmpty || Self.distanceShare.contains(share), !Self.overlap(others + added) else { return nil }
+
+        let fileName = others.first { $0.source == .fit }?.attachedSourceName ?? rest.sourceFile?.fileName
+        for part in filling.parts { take(from: rest, into: part, fileName: fileName) }
+        for new in filling.rests { context.insert(new) }
+        // A Bosch ride merged before is dissolved into its parts.
+        for piece in filling.pieces where piece.isMerged {
+            piece.parts = []
+            context.delete(piece)
+        }
+        rest.mergedInto = nil
+        for part in added { part.mergedInto = merged }
+        merged.parts = others + added
+        MergeService(env).refresh(merged)
+        RideService(env).moveToTrash(rest)
+        LibrarySave.save(context)
+        return merged
+    }
+
+    /// The Bosch rides inside `recording` that follow its line, and what is left of it; `nil` if
+    /// there is none. `guessed` names a Bosch ride whose bike does not count. Nothing is written.
+    private func filling(of recording: Ride, guessed: UUID?) -> Filling? {
+        guard recording.source == .gpx, recording.attachedSourceFormat == nil, !recording.isMerged,
+              recording.deletedAt == nil, !recording.isSample else { return nil }
+        let samples = recording.samples
+        let pieces = boschRides(inside: recording).filter { piece in
+            // Another bike is another rider on the same tour (group ride, B-104).
+            let sameBike = piece.bike == nil || recording.bike == nil || piece.bike?.id == recording.bike?.id
+            guard piece.mergedInto == nil, sameBike || piece.id == guessed && recording.sport == .cycling
+            else { return false }
+            return Self.parts(of: piece).allSatisfy { Self.follows($0, samples, from: recording.startDate) }
+        }
+        guard !pieces.isEmpty else { return nil }
+        let parts = pieces.flatMap(Self.parts(of:)).sorted { $0.startDate < $1.startDate }
+        guard !Self.overlap(parts) else { return nil }
+
+        // The gaps between the Bosch rides, by their start and elapsed time as `RideMerge` sees them.
+        var rests: [Ride] = []
+        var from = Date.distantPast
+        for index in 0...parts.count {
+            let to = index < parts.count ? min(parts[index].startDate, Self.span(of: parts[index]).lowerBound) : .distantFuture
+            let stretch = samples.filter {
+                let date = recording.startDate.addingTimeInterval($0.time)
+                return date > from && date < to
+            }
+            if let rest = restRide(stretch, of: recording, number: rests.count + 1) { rests.append(rest) }
+            guard index < parts.count else { break }
+            let part = parts[index]
+            from = max(part.startDate.addingTimeInterval(part.elapsedTime), Self.span(of: part).upperBound)
+        }
+        return Filling(pieces: pieces, parts: parts, rests: rests)
+    }
+
+    /// A stretch of a recording as a ride of its own, with its own GPX file, so reading the file
+    /// again (NFR-17) gives the stretch and not the whole recording; `nil` if it is too short.
+    private func restRide(_ stretch: [RideSample], of recording: Ride, number: Int) -> Ride? {
+        guard stretch.count >= 2, let importer = env.importers.first(where: { $0.fileExtensions.contains("gpx") })
+        else { return nil }
+        let data = GPXWriter.document(name: recording.name,
+                                      segments: [GPXWriter.Segment(startDate: recording.startDate, samples: stretch)],
+                                      creator: GPXWriter.iPhoneCreator, bikeID: recording.bike?.id,
+                                      sport: recording.sport, kind: recording.sportRawValue.flatMap(BikeKind.init(rawValue:)))
+        guard let parsed = try? importer.parse(data), parsed.summary.distance >= Self.restDistance else { return nil }
+        let ride = Ride(name: recording.name, startDate: parsed.startDate)
+        ride.sourceFormat = RideSource.gpx.rawValue
+        ride.apply(parsed)
+        // Heart rate and temperature are not in the file just written.
+        ImportService(env).carrySensorValues(from: recording.samples, startDate: recording.startDate, to: ride)
+        ride.timeZoneIdentifier = recording.timeZoneIdentifier
+        ride.rider = recording.rider
+        ride.bike = recording.bike
+        ride.sportRawValue = recording.sportRawValue
+        let base = ((recording.sourceFile?.fileName ?? recording.name) as NSString).deletingPathExtension
+        ride.sourceFile = SourceFile(fileName: "\(base) (\(number + 1)).gpx", data: data)
+        return ride
+    }
+
+    /// `true` if the Bosch ride runs along what the recording has for its time: about the same
+    /// distance on the GPS and the same line (as `ImportService.findSimilarRide`).
+    private static func follows(_ part: Ride, _ recording: [RideSample], from start: Date) -> Bool {
+        let span = span(of: part)
+        let cut = recording.filter { span.contains(start.addingTimeInterval($0.time)) }
+        let samples = part.samples
+        let cutPath = GPSPath.length(of: cut), path = GPSPath.length(of: samples)
+        guard cutPath > 0, path > 0,
+              abs(cutPath - path) <= ImportService.similarDistanceTolerance * max(cutPath, path) else { return false }
+        return RouteMatch.matches(OverviewRoute(samples: cut), OverviewRoute(samples: samples))
+    }
+
+    private static func parts(of ride: Ride) -> [Ride] {
+        ride.isMerged ? ride.sortedParts : [ride]
+    }
+
+    /// As `MergeService.mergeProblem` decides it, also for rides not in the library yet.
+    private static func overlap(_ rides: [Ride]) -> Bool {
+        RideMerge.overlaps(rides.map {
+            RideMerge.Part(startDate: $0.startDate, summary: $0.summary, samples: [], workKilojoules: 0)
+        })
+    }
+
+    /// The rest of a joined recording whose time covers the ride's: a recording that is a part of a
+    /// merged ride beside Bosch rides.
+    private func rest(containing ride: Ride) -> Ride? {
+        let span = Self.span(of: ride)
+        let from = span.lowerBound.addingTimeInterval(-ImportService.similarLookBack)
+        let to = span.lowerBound.addingTimeInterval(Self.spanTolerance)
+        let descriptor = FetchDescriptor<Ride>(predicate: #Predicate {
+            $0.startDate >= from && $0.startDate <= to && $0.deletedAt == nil && !$0.isSample
+        })
+        return fetch(descriptor).first { candidate in
+            guard candidate.source == .gpx, candidate.attachedSourceFormat == nil, !candidate.isMerged,
+                  let merged = candidate.mergedInto, merged.deletedAt == nil,
+                  merged.sortedParts.contains(where: { $0.source == .fit }),
+                  Self.mayEnd(candidate, after: span.upperBound) else { return false }
+            let window = Self.window(of: candidate)
+            return window.contains(span.lowerBound) && window.contains(span.upperBound)
+        }
     }
 
     // MARK: One Bosch ride over several recordings

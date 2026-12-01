@@ -122,7 +122,6 @@ struct RecordingView: View {
     private var landscape: some View {
         let full = isNavigating || recorder.isReady
         return map(coveredBottom: 0)
-            .ignoresSafeArea()
             .overlay(alignment: full ? .leading : .bottomLeading) {
                 VStack(alignment: .leading, spacing: 8) {
                     gpsStatus
@@ -169,7 +168,7 @@ struct RecordingView: View {
                         .clipShape(.rect(cornerRadius: 30))
                         .shadow(radius: 20)
                         .padding(.vertical, 8)
-                        // Inside the safe area, so clear of the map's buttons at the top right.
+                        // Inside the safe area; it lies over the map's buttons while it is open.
                         .padding(.trailing, 8)
                         .transition(.move(edge: .trailing))
                 }
@@ -228,7 +227,10 @@ struct RecordingView: View {
                          center: recorder.movement.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
                          // In landscape the bar with the figures covers the left side.
                          coveredLeading: isLandscape ? barEdge : 0, coveredBottom: coveredBottom,
-                         planned: recorder.navigationLine, marks: marks)
+                         planned: recorder.navigationLine, marks: marks, controlsBeside: isLandscape)
+        // In landscape the map covers the whole screen; what lies on it keeps clear of the camera
+        // side (B-407).
+        .ignoresSafeArea(edges: isLandscape ? .all : [])
         // The direction at once when the screen comes back, not only with the next movement.
         .onAppear { follow(recorder.movement) }
         .onChange(of: recorder.movement) { _, movement in
@@ -238,8 +240,8 @@ struct RecordingView: View {
             mapHeading = nil
             if on { follow(recorder.movement) }
         }
-        .overlay(alignment: .bottomTrailing) {
-            // A column; where it would reach the compass at the top right closer together, and where
+        .overlay {
+            // A column; where it would reach the buttons at the top right closer together, and where
             // that is not enough either in a row (B-377).
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 10) { mapButtons }
@@ -248,18 +250,25 @@ struct RecordingView: View {
             }
             .padding(12)
             .padding(.bottom, creditRoom + coveredBottom)
-            .padding(.top, Self.topControlsRoom)
+            .padding(.top, isLandscape ? Self.topControlsRoomLandscape : Self.topControlsRoom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            .ignoresSafeArea(edges: isLandscape ? .vertical : [])
+            // The window beside the bar lies over them in landscape; none peeks out below it.
+            .opacity(isLandscape && ending ? 0 : 1)
         }
-        .overlay(alignment: .bottomLeading) {
+        .overlay {
             if let elevation {
                 ElevationLegend(scale: elevation.scale)
                     .padding(isLandscape ? 0 : 8)
                     // In landscape the bar with the figures covers the left side, camera side included (B-325).
                     .padding(.leading, isLandscape ? barEdge + 12 : 0)
                     .padding(.bottom, (isLandscape ? 12 : coveredBottom) + creditRoom)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    // `barEdge` counts from the edge of the screen.
+                    .ignoresSafeArea(edges: isLandscape ? .all : [])
             }
         }
-        .overlay(alignment: .topTrailing) {
+        .overlay {
             // The map style while riding (B-226), at the top right as on every other map. In landscape
             // iOS hides the status bar, so the clock and the battery sit above it (B-388).
             VStack(alignment: .trailing, spacing: 10) {
@@ -267,6 +276,8 @@ struct RecordingView: View {
                 MapTypeMenu(mapType: $mapType, size: 44)
             }
             .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .ignoresSafeArea(edges: isLandscape ? .vertical : [])
         }
     }
 
@@ -348,6 +359,9 @@ struct RecordingView: View {
     /// Kept free above the buttons, beside the 12 pt around them: the button for the own position and
     /// the compass at the top right end about 165 pt from the top.
     private static let topControlsRoom: CGFloat = 154
+    /// The same in landscape, where those two stand left of the map style button (B-407): only the
+    /// clock and the map style button lie above, about 110 pt.
+    private static let topControlsRoomLandscape: CGFloat = 104
 
     /// While navigating the direction of travel is always up (B-375).
     private var perspective: RecordingPerspective {

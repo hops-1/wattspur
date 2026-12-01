@@ -7,6 +7,10 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Fixed
+- A Bosch ride that covers only a part of a recording, because the Flow app stopped earlier than the iPhone or started later, no longer counts as a second ride: both become one ride with the Bosch values for its time and the recording for the rest, and the recording goes to the trash. Importing the FIT file again joins two rides already in the library (B-406).
+- iPhone, recording in landscape: the map buttons keep clear of the camera side, and the button for your position and the compass stand beside the map style button instead of half under it (B-407).
+
 ### Changed
 - iPhone and iPad, in the test for Google routes: a link without route details, as the Google Maps app shares it, is first opened at Google Maps inside the app; once Google shows the route, the converter follows with a link it can read (B-404). Google receives the link; see the privacy page.
 
