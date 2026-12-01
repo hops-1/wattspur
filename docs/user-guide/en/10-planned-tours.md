@@ -22,6 +22,16 @@ Google Maps passes on no file, only a link, and Wattspur loads no links. This is
 
 If you share the Google Maps link itself to Wattspur on the iPhone or iPad, the app shows this way (from iPhone 1.8.1).
 
+### Test: converter inside the app
+Only in builds from TestFlight, from iPhone and iPad 1.8.1, and only if you turn it on: **More › Test Tools › Google Routes via mapstogpx.com** (on the iPad under **Settings**). Then:
+
+1. Share the route from Google Maps to **Wattspur**.
+2. Wattspur shows the page **mapstogpx.com** inside itself and puts the link on the clipboard. The link waits for at most an hour; during a recording the page comes afterwards.
+3. Paste the link on the page and start the conversion. The page is not made for phones: if you do not see the button, swipe sideways.
+4. Wattspur imports the GPX file the page offers. Choose the type when Wattspur asks; the tour is under **Tours**.
+
+Wattspur fills in nothing on the page and taps nothing there. The page belongs to someone else, may show ads and can change or fail at any time; see [Privacy](../../PRIVACY.md). Switched off, the way above applies again.
+
 Good to know:
 - The converter receives your link, and so your route. It has terms and privacy rules of its own. Whether you may use a route this way also depends on Google's terms.
 - The line can differ from the way Google showed.

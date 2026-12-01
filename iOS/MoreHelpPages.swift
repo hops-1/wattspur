@@ -88,6 +88,7 @@ struct AboutPage: View {
 /// Only in Debug and TestFlight builds (`BuildChannel`).
 struct TestToolsPage: View {
     @AppStorage(MotionRecorder.rawLogKey) private var recordsRawMotion = false
+    @AppStorage(PhoneSettingsKey.googleRouteConverter, store: SharedImports.defaults) private var convertsRoutes = false
 
     var body: some View {
         Form {
@@ -96,6 +97,12 @@ struct TestToolsPage: View {
                 Toggle("Record Raw Motion", isOn: $recordsRawMotion)
             } footer: {
                 DeviceText.text("For a test of acceleration and lean angle: each recording also writes the motion sensors and GPS into a file. You find it in the Files app under “On My iPhone › Wattspur › Bewegung”. About 20 MB per hour.", pad: "For a test of acceleration and lean angle: each recording also writes the motion sensors and GPS into a file. You find it in the Files app under “On My iPad › Wattspur › Bewegung”. About 20 MB per hour.")
+            }
+            // A test (B-404); only here, so an App Store build does not offer it.
+            Section {
+                Toggle("Google Routes via mapstogpx.com", isOn: $convertsRoutes)
+            } footer: {
+                Text("A test: share a Google Maps link to Wattspur, and the app shows the web converter mapstogpx.com. You paste the link there yourself, and the GPX file lands under Tours. The link, and so your route, goes to that page, which belongs to someone else and may show ads. Switched off, Wattspur only explains the way through a file.")
             }
         }
     }

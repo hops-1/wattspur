@@ -274,6 +274,13 @@ enum BuildChannel {
         #endif
     }
 
+    /// Surely a build from the App Store; `false` when that cannot be told, e.g. without a network.
+    static func isAppStore() async -> Bool {
+        if isDebug { return false }
+        guard let transaction = try? await AppTransaction.shared else { return false }
+        return transaction.unsafePayloadValue.environment == .production
+    }
+
     static func showsTestTools() async -> Bool {
         if isDebug { return true }
         // TestFlight builds run in the sandbox environment; the App Store in production.
