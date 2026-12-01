@@ -7,6 +7,10 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.8.2] – 2026-12-01
+
+Fixes from the first test ride. iPhone and iPad 1.8.2 (59); the Mac stays at 1.11.3 and gets B-406 with its next release. The library and the iCloud schema are unchanged.
+
 ### Fixed
 - A Bosch ride that covers only a part of a recording, because the Flow app stopped earlier than the iPhone or started later, no longer counts as a second ride: both become one ride with the Bosch values for its time and the recording for the rest, and the recording goes to the trash. Importing the FIT file again joins two rides already in the library (B-406).
 - iPhone, recording in landscape: the map buttons keep clear of the camera side, and the button for your position and the compass stand beside the map style button instead of half under it (B-407).
