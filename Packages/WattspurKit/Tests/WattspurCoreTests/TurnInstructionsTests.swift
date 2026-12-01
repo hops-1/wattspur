@@ -147,6 +147,57 @@ struct TurnInstructionsTests {
         #expect(turns([Spot(0, 0), Spot(0, 200), Spot(0, 200), Spot(200, 200)]).map(\.kind) == [.normal])
     }
 
+    @Test("A tiny step back before a turn does not flip its side", arguments: [0.6, 1.5, 3.0, 4.5])
+    func stepBack(metres: Double) throws {
+        // North to the junction, `metres` back almost the way it came, then off to the west or east (B-405).
+        // The step back may drift to either side; away from the turn it used to give a U-turn the wrong way.
+        for (side, drift) in [(-1.0, -0.2), (-1, 0), (-1, 0.2), (1, -0.2), (1, 0), (1, 0.2)] {
+            let line = [Spot(0, 0), Spot(0, 200), Spot(drift, 200 - metres), Spot(200 * side, 200 - metres)]
+            let found = turns(line)
+            #expect(found.count == 1, "\(metres) m, side \(side), drift \(drift)")
+            let turn = try #require(found.first)
+            #expect(turn.direction == (side < 0 ? .left : .right))
+            #expect(turn.kind == .normal)
+            #expect(abs(turn.distance - 200) < metres + 1)
+        }
+    }
+
+    @Test("A step back in several small points does not flip the side either")
+    func stepBackInPoints() {
+        let line = [Spot(0, 0), Spot(0, 200), Spot(0.1, 199), Spot(0.2, 198), Spot(0.3, 197), Spot(-200, 197)]
+        #expect(turns(line).map(\.direction) == [.left])
+        #expect(turns(line).map(\.kind) == [.normal])
+    }
+
+    @Test("A step back right after a turn does not flip its side")
+    func stepBackAfterTheTurn() {
+        // The turn to the west, then 0.6 m back to the east before the line goes on.
+        let line = [Spot(0, 0), Spot(0, 200), Spot(-3, 200), Spot(-2.4, 200.1), Spot(-200, 200)]
+        #expect(turns(line).map(\.direction) == [.left])
+        #expect(turns(line).map(\.kind) == [.normal])
+    }
+
+    @Test("A step back on a straight line gives no hint")
+    func stepBackOnAStraightLine() {
+        #expect(turns([Spot(0, 0), Spot(0, 200), Spot(0.1, 198), Spot(0, 400)]).isEmpty)
+    }
+
+    @Test("Turning round at a stop stays a U-turn", arguments: [80.0, 65])
+    func turningRoundAtAStop(metres: Double) {
+        // A way to a stop and back, longer than a stub, with points every few metres.
+        let corners = [Spot(0, 0), Spot(0, 200), Spot(metres, 200), Spot(0, 200.5), Spot(0, 0.5)]
+        let found = turns(MadeUpRoute.along(corners, every: 3))
+        #expect(found.map(\.kind).contains(.uTurn))
+    }
+
+    @Test("A turn-round over a few metres keeps its side")
+    func narrowTurnRound() {
+        // 95 degrees to the right twice, 3 m apart: a real U-turn to the right.
+        let found = turns([95, 95], apart: [3])
+        #expect(found.map(\.kind) == [.uTurn])
+        #expect(found.map(\.direction) == [.right])
+    }
+
     @Test("No hint in the first and the last 30 m")
     func ends() {
         func line(first: Double, last: Double) -> [Spot] { MadeUpRoute.legs([(first, 90)], last: last) }
