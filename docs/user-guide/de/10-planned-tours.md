@@ -22,20 +22,7 @@ Google Maps gibt keine Datei weiter, nur einen Link, und Wattspur lädt keine Li
 
 Teilst du am iPhone oder iPad den Google-Maps-Link selbst an Wattspur, zeigt die App diesen Weg (ab iPhone 1.8.1).
 
-### Test: Umwandler in der App
-Nur in Builds über TestFlight, ab iPhone und iPad 1.8.1, und nur wenn du es einschaltest: **Mehr › Test-Werkzeuge › Google-Routen über mapstogpx.com** (am iPad unter **Einstellungen**). Dann geht es so:
-
-1. Teile die Route in Google Maps an **Wattspur**. Während einer Aufnahme kommt nichts: Öffne Wattspur danach noch einmal. Der Link wartet höchstens eine Stunde.
-2. Der Link aus der Google-Maps-App enthält die Routen-Daten nicht. Wattspur öffnet ihn deshalb zuerst bei **Google Maps** (ab 1.8.2). Fragt Google nach Cookies, entscheidest du selbst; die Knöpfe stehen weiter unten auf der Seite. Sobald Google die Route zeigt, geht es nach kurzer Zeit von selbst weiter. Bleibt die Seite stehen, hilft **Neu laden**; **Direkt zum Umwandler** überspringt den Schritt.
-3. Wattspur zeigt die Seite **mapstogpx.com** und hat den passenden Link in die Zwischenablage gelegt.
-4. Füge den Link auf der Seite ein und starte die Umwandlung. Die Seite ist nicht für das Telefon gebaut: Siehst du den Knopf nicht, wische zur Seite.
-5. Die GPX-Datei, die die Seite anbietet, importiert Wattspur selbst. Wähle die Art, wenn Wattspur fragt; die Tour liegt unter **Touren**.
-
-Wattspur füllt auf beiden Seiten nichts aus und tippt dort nichts an. Sie gehören anderen, können Werbung zeigen und sich jederzeit ändern oder ausfallen; siehe [Datenschutz](../../PRIVACY.md). Ausgeschaltet gilt wieder der Weg oben.
-
-Gut zu wissen:
-- Google und der Umwandler bekommen deinen Link, also deine Route. Beide haben eigene Bedingungen und Datenschutzregeln. Ob du eine Route so verwenden darfst, regeln auch die Bedingungen von Google.
-- Die Linie kann von dem Weg abweichen, den Google gezeigt hat. Hast du in der App eine andere als die vorgeschlagene Route gewählt, vergleiche sie besonders.
+Gut zu wissen, wenn du die Datei mit einem Umwandler erzeugst:
 - Solche Dateien haben meist **keine Höhen**: Dann gibt es kein Höhenprofil, keinen Anstieg und beim Navigieren keine Rest-Höhenmeter.
 - Die Abbiegepfeile entstehen nur aus der Form der Linie, siehe [Navigieren](#navigieren).
 

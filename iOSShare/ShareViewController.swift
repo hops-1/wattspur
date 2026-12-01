@@ -6,8 +6,7 @@ import WattspurCore
 /// “Share to Wattspur” (B-301): Wattspur in the app row of the share sheet, for apps that share a FIT
 /// or GPX file, the same as data, or only a link. Files go to the App Group (`SharedImports`) and the
 /// app opens to import them as any other file (`ImportFlow`, B-188); several at once give the summary
-/// of B-300. A link is not loaded: the sheet says how to export the file in that app. With the test
-/// switch on (B-404), a Google Maps link goes to the app, which shows the web converter.
+/// of B-300. A link is not loaded: the sheet says how to export the file in that app.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
 
@@ -29,12 +28,6 @@ final class ShareViewController: UIViewController {
                     finish()
                 } else {
                     model.state = .sent(count: model.sentCount, opened: false)
-                }
-            case .route:
-                if openApp() {
-                    finish()
-                } else {
-                    model.state = .route(opened: false)
                 }
             case .working, .link, .nothing, .failed:
                 break
@@ -70,8 +63,6 @@ final class ShareModel {
         case sent(count: Int, opened: Bool)
         /// Only a link came, from this service.
         case link(SharedItem.LinkSource)
-        /// A Google Maps link waits for the app's converter (B-404); `opened`: the app was opened for it.
-        case route(opened: Bool)
         case nothing
         case failed(String)
     }
@@ -118,7 +109,7 @@ final class ShareModel {
                 state = .failed(error.localizedDescription)
             }
         } else if let link, let source = SharedItem.linkSource(of: link) {
-            state = SharedImports.routeLinks?.offer(link) == true ? .route(opened: true) : .link(source)
+            state = .link(source)
         } else {
             state = .nothing
         }
@@ -202,7 +193,6 @@ struct ShareView: View {
         switch model.state {
         case .working, .sent: "square.and.arrow.down"
         case .link: "link"
-        case .route: "point.bottomleft.forward.to.point.topright.scurvepath"
         case .nothing, .failed: "exclamationmark.triangle"
         }
     }
@@ -212,7 +202,6 @@ struct ShareView: View {
         case .working: String(localized: "Sending to Wattspur …")
         case .sent(let count, _): String(localized: "Sent to Wattspur: \(count)")
         case .link: String(localized: "Wattspur needs the file, not the link")
-        case .route: String(localized: "Route for the converter")
         case .nothing: String(localized: "No FIT or GPX file was shared")
         case .failed: String(localized: "The files could not be passed on")
         }
@@ -223,8 +212,6 @@ struct ShareView: View {
         case .working: nil
         case .sent(_, true): String(localized: "Wattspur opens and imports them.")
         case .sent(_, false): String(localized: "Open Wattspur to import them.")
-        case .route(true): String(localized: "Wattspur opens the page of the converter.")
-        case .route(false): String(localized: "Open Wattspur to convert the route.")
         case .link(.komoot):
             // Three steps to the file (B-372, V-22: komoot's “Share” sends only a link). Wattspur loads
             // nothing from komoot itself.

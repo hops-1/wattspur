@@ -121,9 +121,6 @@ struct AppRoot: View {
     /// Whether the recording covers the screen; until then the tabs stay, so its cover slides in
     /// over them (B-382).
     @State private var recordingCovers = false
-    /// A shared Google Maps link on its way through the web converter, and the file it sent (B-404).
-    @State private var converterRequest: RouteConverterRequest?
-    @State private var convertedFile: URL?
     /// The switch “Screen on” of the navigation (B-375).
     @AppStorage(PhoneSettingsKey.navigationKeepsScreenOn) private var navigationKeepsScreenOn = true
 
@@ -242,25 +239,11 @@ struct AppRoot: View {
             tab = .rides
             if SharedImports.isOpenURL(url) {
                 if !recorder.isRecording { phoneImport.importWaitingFiles(library: library) }
-                takeRouteLink()
-                // Also when the link was taken before the app was told to open it.
-                if converterRequest != nil { tab = .tours }
             } else {
                 phoneImport.open(url, library: library)
             }
         }
-        // The web converter for a shared Google Maps link, while its test switch is on (B-404).
-        .sheet(item: $converterRequest, onDismiss: importConvertedFile) { request in
-            RouteConverterSheet(request: request, converter: converter) { file in
-                convertedFile = file
-                converterRequest = nil
-            }
-        }
         // A ride that starts, e.g. from CarPlay, comes first.
-        .onChange(of: recorder.isRecording) { _, recording in
-            if recording { converterRequest = nil }
-        }
-        .task { await prepareRouteConverter() }
         // The files turned out to be planned tours, also after “Ride or planned tour?” (B-395).
         .onChange(of: phoneImport.tourImports) { tab = .tours }
         .phoneImport(phoneImport)
@@ -377,7 +360,6 @@ struct AppRoot: View {
                 Task { await library.refresh() }
                 // Files put into “On My iPhone › Wattspur › Import” meanwhile (B-300); not while recording.
                 if !recorder.isRecording { phoneImport.importWaitingFiles(library: library) }
-                takeRouteLink()
                 // The weekly backup, when switched on (B-302); not while recording or with a damaged library.
                 if !recorder.isRecording, sync.libraryFailure == nil {
                     backup.backUpAutomaticallyIfDue(rideCount: library.state?.rides.count)
@@ -388,44 +370,6 @@ struct AppRoot: View {
 }
 
 extension AppRoot {
-    private var converter: RouteConverter {
-        #if DEBUG
-        // For tests in the simulator: a page on this Mac in place of the converter, so no test calls it.
-        if let page = UserDefaults.standard.string(forKey: "WattspurDemoConverterPage").flatMap(URL.init(string:)) {
-            return RouteConverter(page: page)
-        }
-        #endif
-        return .mapstogpx
-    }
-
-    /// The switch is a test (B-404): a build without the test tools, as from the App Store, turns it off.
-    private func prepareRouteConverter() async {
-        if await BuildChannel.isAppStore() { SharedImports.routeLinks?.switchOff() }
-        #if DEBUG
-        // For screenshots and tests: the converter with a made-up link at launch.
-        if let link = UserDefaults.standard.string(forKey: "WattspurDemoRouteLink").flatMap(URL.init(string:)) {
-            converterRequest = RouteConverterRequest(link: link)
-        }
-        #endif
-    }
-
-    /// A Google Maps link the share extension left for the converter (B-404); it waits while a ride
-    /// is recorded.
-    private func takeRouteLink() {
-        guard !recorder.isRecording, converterRequest == nil, let link = SharedImports.routeLinks?.take() else { return }
-        converterRequest = RouteConverterRequest(link: link)
-        tab = .tours
-    }
-
-    /// Once the converter is closed, so a question of the import can show: its file, like any other.
-    private func importConvertedFile() {
-        guard let file = convertedFile else { return }
-        convertedFile = nil
-        // The import copies the file before it returns.
-        phoneImport.importFiles([file], library: library)
-        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
-    }
-
     private var launchRestoreTitle: LocalizedStringKey {
         if case .failed = launchRestore { return "Backup Not Restored" }
         return "Backup Restored"

@@ -7,6 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Removed
+- iPhone and iPad: the test for Google routes is gone again (B-404): the switch under “More › Test Tools”, the step at Google Maps and the web converter inside the app. The Google Maps app's link does not get through the sign-in windows reliably. Only GPX files and exports are imported. A shared Google Maps link still explains the way through a file (B-390).
+
 ## [iOS 1.8.2] – 2026-12-01
 
 Fixes from the first test ride. iPhone and iPad 1.8.2 (59); the Mac stays at 1.11.3 and gets B-406 with its next release. The library and the iCloud schema are unchanged.

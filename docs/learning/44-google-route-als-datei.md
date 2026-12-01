@@ -2,6 +2,8 @@
 
 Stories: V-27, V-28, B-390, B-404 und B-405 (iOS 1.8.1, 30.11. und 1.12.2026). Davor: [Lern-Notiz 43](43-navigation-und-3d-karte.md). Handbuch: [Eine Route aus Google Maps](../user-guide/de/10-planned-tours.md#eine-route-aus-google-maps).
 
+**Ausgang (1.12.2026):** Der Test-Schalter samt Web-Umwandler und Schritt bei Google (B-404) ist wieder entfernt. Im Gerätetest von 1.8.2 kam bei jedem Versuch dieselbe Abfolge von Fenstern (Anmelden bei Google, zurück zu Google Maps). Geblieben sind der Hinweis (B-390) und der Pfeil-Fix (B-405). Was unten zu B-404 steht, beschreibt den entfernten Stand. Lehre: Ein Dienst, den die Nutzerin oder der Nutzer selbst bedienen muss, ist nur so gut wie seine schlechteste Seite; ein Link vom Simulator oder Browser sagt wenig über den Weg am Gerät.
+
 ## Was gebaut wurde
 - **Planung:** Aus dem Link selbst zu rechnen wurde verworfen. Apples Vertrag erlaubt nicht, berechnete Routen zu speichern; über Googles Dienst dürfte eine Route nur 30 Tage bleiben (BACKLOG, „iOS 1.8.1“).
 - **Hinweis (B-390):** `SharedItem` erkennt Google-Maps-Links; die Teilen-Erweiterung erklärt den Weg über eine Datei.
