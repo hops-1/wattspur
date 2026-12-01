@@ -21,26 +21,6 @@
         }
       }
     },
-    "Open Wattspur to convert the route." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne Wattspur, um die Route umzuwandeln."
-          }
-        }
-      }
-    },
-    "Route for the converter" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Route für den Umwandler"
-          }
-        }
-      }
-    },
     "Sending to Wattspur …" : {
       "localizations" : {
         "de" : {
@@ -147,16 +127,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wattspur lädt keine Links. Exportiere die Fahrt in der anderen App als FIT- oder GPX-Datei und teile die Datei an Wattspur."
-          }
-        }
-      }
-    },
-    "Wattspur opens the page of the converter." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wattspur öffnet die Seite des Umwandlers."
           }
         }
       }

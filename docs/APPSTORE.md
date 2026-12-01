@@ -8,7 +8,6 @@ Für TestFlight siehe `docs/learning/32-testflight.md`, für den Mac `docs/RELEA
 
 TestFlight und App Store nutzen **denselben Build**. Ein Build, der auf TestFlight läuft, kann ohne neuen Upload zur Prüfung für den App Store eingereicht werden. Neu sind vor allem die **Produktseite** (Texte, Screenshots, Kategorie, Altersfreigabe) und die **App-Prüfung** durch Apple. Die ist strenger als die Beta-Prüfung und dauert meist ein bis zwei Tage.
 
-**Vor der nächsten Einreichung (neu mit 1.8.1):** Der Test-Schalter für den Web-Umwandler (B-404, samt dem Schritt bei Google Maps) kommt heraus, oder sein Betreiber hat die Nutzung erlaubt und Googles Bedingungen sind dafür geklärt (Richtlinie 5.2.2), und die Datenschutz-Angaben sind geprüft. Dass der Schalter in Store-Builds ausgeblendet ist, reicht dafür nicht.
 
 Der Weg jetzt:
 

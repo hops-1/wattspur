@@ -80,9 +80,6 @@ enum PhoneSettingsKey {
     static let autoStartEndOnDisconnect = "autoStartEndOnDisconnect"
     static let autoStartEndAfterStandstill = "autoStartEndAfterStandstill"
     static let autoStartStandstillMinutes = "autoStartStandstillMinutes"
-    /// The test switch “Google routes via mapstogpx.com” (B-404), off unless switched on. It lives in
-    /// the App Group's defaults (`SharedImports.defaults`), so the share extension reads it too.
-    static let googleRouteConverter = RouteLinkDrop.switchKey
     /// Set by UI tests and screenshots: import the sample ride at launch.
     static let demoRide = "WattspurDemoRide"
 }

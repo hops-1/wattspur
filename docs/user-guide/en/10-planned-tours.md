@@ -22,20 +22,7 @@ Google Maps passes on no file, only a link, and Wattspur loads no links. This is
 
 If you share the Google Maps link itself to Wattspur on the iPhone or iPad, the app shows this way (from iPhone 1.8.1).
 
-### Test: converter inside the app
-Only in builds from TestFlight, from iPhone and iPad 1.8.1, and only if you turn it on: **More › Test Tools › Google Routes via mapstogpx.com** (on the iPad under **Settings**). Then:
-
-1. Share the route from Google Maps to **Wattspur**. Nothing comes during a recording: open Wattspur again afterwards. The link waits for at most an hour.
-2. The link from the Google Maps app does not hold the route details. Wattspur therefore opens it at **Google Maps** first (from 1.8.2). If Google asks about cookies, you choose; the buttons are further down the page. Once Google shows the route, it goes on by itself after a moment. If the page gets stuck, **Load Again** helps; **Skip to Converter** leaves the step out.
-3. Wattspur shows the page **mapstogpx.com** and has put the matching link on the clipboard.
-4. Paste the link on the page and start the conversion. The page is not made for phones: if you do not see the button, swipe sideways.
-5. Wattspur imports the GPX file the page offers. Choose the type when Wattspur asks; the tour is under **Tours**.
-
-Wattspur fills in nothing on either page and taps nothing there. They belong to others, may show ads and can change or fail at any time; see [Privacy](../../PRIVACY.md). Switched off, the way above applies again.
-
-Good to know:
-- Google and the converter receive your link, and so your route. Both have terms and privacy rules of their own. Whether you may use a route this way also depends on Google's terms.
-- The line can differ from the way Google showed. If you chose another route than the suggested one in the app, compare it with care.
+Good to know when you make the file with a converter:
 - Such files mostly have **no heights**: then there is no elevation profile, no ascent and, while navigating, no climbing left.
 - The turn arrows come from the shape of the line only, see [Navigating](#navigating).
 
