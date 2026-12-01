@@ -7,3 +7,4 @@ Herkunft, Zweck und erwartete Ergebnisse stehen in `docs/SPIKE-GPX-FORMATE.md`, 
 - `garmin-*`, `strava-*`: selbst erzeugt nach Schema bzw. Drittquellen, **nicht** nach einer echten Datei.
 - Übrige Dateien: selbst erzeugt (Fehlerfälle, Zeitformate, Stillstand), keine fremden Daten.
 - `komoot-planned-tour.gpx` (B-372): selbst erzeugt im Aufbau einer in komoot geplanten Tour (V-22): `creator` komoot, Name in den Metadaten ohne Zeit, ein `wpt`, ein `trk` mit `type` `e_mtb_easy`, jeder Punkt mit Höhe und einer geschätzten Zeit in unregelmäßigen Schritten (Median 7 s), Punkte weit auseinander (Median etwa 37 m). Erfundene Strecke, keine echte Tour.
+- `converted-planned-tour.gpx` (B-390): selbst erzeugt im Aufbau einer von einem Web-Umwandler erzeugten Google-Route (V-27): ein `trk` mit dichten Punkten und zwei Lücken über 200 m, drei `wpt`, ohne Höhen, eine Zeit nur in den Metadaten. Erfundene Strecke, keine echte Tour.
