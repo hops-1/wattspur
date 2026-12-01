@@ -1,10 +1,10 @@
 # Datenschutz · Privacy
 
-Stand: 30. November 2026 · Gilt für Wattspur für Mac, iPhone und iPad.
+Stand: 1. Dezember 2026 · Gilt für Wattspur für Mac, iPhone und iPad.
 
 ## Deutsch
 
-**Kurz:** Wattspur schickt keine Daten an den Entwickler. Deine Fahrten liegen auf deinen Geräten und, solange der Sync an ist, in deinem eigenen iCloud-Konto. Am iPhone und iPad ist er bei einer neuen Installation an, am Mac schaltest du ihn ein. Nur für Karten, Orte und Updates fragt die App Dienste im Internet, dazu, wenn du den Test dafür einschaltest, die Seite eines Routen-Umwandlers (siehe *Verbindungen ins Internet*).
+**Kurz:** Wattspur schickt keine Daten an den Entwickler. Deine Fahrten liegen auf deinen Geräten und, solange der Sync an ist, in deinem eigenen iCloud-Konto. Am iPhone und iPad ist er bei einer neuen Installation an, am Mac schaltest du ihn ein. Nur für Karten, Orte und Updates fragt die App Dienste im Internet, dazu, wenn du den Test dafür einschaltest, Google Maps und die Seite eines Routen-Umwandlers (siehe *Verbindungen ins Internet*).
 
 **Welche Daten Wattspur verarbeitet**
 - Fahrten aus FIT- und GPX-Dateien und aus der GPS-Aufnahme auf dem iPhone: Zeit, Strecke, Route (Standorte), Höhe, Tempo und, wenn vorhanden, Leistung, Trittfrequenz und Puls.
@@ -35,11 +35,11 @@ Jede Aufnahme schreibt einmal pro Minute eine Zeile in eine Datei auf dem iPhone
 - Karten: Wattspur lädt Kartenkacheln von Apple (MapKit) und, je nach gewähltem Kartenstil (Mac und iPhone), von OpenStreetMap, CyclOSM oder OpenTopoMap. Dabei gehen der Kartenausschnitt und deine IP-Adresse an den jeweiligen Server, keine Fahrten.
 - Updates (Mac): Einmal am Tag fragt Wattspur bei GitHub, ob es eine neue Version gibt, wenn du das nicht ausgeschaltet hast. Dabei wird nichts über dich oder deine Fahrten gesendet.
 - Orte und Zeitzonen: Für die Zeitzone einer importierten Fahrt (Mac, mit dem Startpunkt) und den vorgeschlagenen Namen einer Aufnahme (iPhone, mit Start- und Endpunkt) schickt Wattspur nur diese Punkte an den Kartendienst von Apple. Es gilt die Datenschutzrichtlinie von Apple. Die übrige Fahrt geht nicht mit.
-- Google-Maps-Routen (Test in TestFlight-Versionen für iPhone und iPad, ab 1.8.1, nur wenn du ihn unter *Mehr › Test-Werkzeuge* einschaltest): Teilst du dann einen Google-Maps-Link an Wattspur, zeigt die App in sich die Seite mapstogpx.com und legt den Link in die Zwischenablage. Die Seite gehört nicht Wattspur. Beim Öffnen bekommt sie deine IP-Adresse; den Link, also deine Route, bekommt sie, wenn du ihn dort einfügst und die Umwandlung startest. Sie kann Inhalte, Werbung und Cookies Dritter laden und die Route zum Berechnen an andere weitergeben, etwa an Google. Wattspur füllt dort nichts aus, behält keine Websitedaten und nimmt von der Seite nur die GPX-Datei, die du herunterlädst. Es gelten die Regeln der Seite. Ausgeschaltet (die Voreinstellung) verbindet sich Wattspur nicht mit ihr.
+- Google-Maps-Routen (Test in TestFlight-Versionen für iPhone und iPad, ab 1.8.1, nur wenn du ihn unter *Mehr › Test-Werkzeuge* einschaltest): Teilst du dann einen Google-Maps-Link an Wattspur, öffnet die App ihn zuerst bei Google Maps, wenn ihm die Routen-Daten fehlen, wie dem Link aus der Google-Maps-App (ab 1.8.2). Google bekommt dabei den Link, also deine Route, und deine IP-Adresse und kann Cookies setzen; fragt Google danach, entscheidest du selbst. Es gilt die Datenschutzerklärung von Google. Wattspur liest dort nur die Adresse der Seite. Danach zeigt die App in sich die Seite mapstogpx.com und legt den Link mit den Routen-Daten in die Zwischenablage. Diese Seite gehört nicht Wattspur. Beim Öffnen bekommt sie deine IP-Adresse; den Link, also deine Route, bekommt sie, wenn du ihn dort einfügst und die Umwandlung startest. Sie kann Inhalte, Werbung und Cookies Dritter laden und die Route zum Berechnen an andere weitergeben, etwa an Google. Wattspur füllt auf beiden Seiten nichts aus, behält keine Websitedaten und nimmt vom Umwandler nur die GPX-Datei, die du herunterlädst. Es gelten die Regeln der Seiten. Ausgeschaltet (die Voreinstellung) verbindet sich Wattspur mit keiner von beiden.
 - Links: Links wie „Wattspur auf GitHub“ oder „Unterstützen“ (Buy me a coffee, Mac) öffnen den Browser. Wattspur sendet dabei nichts. Was auf diesen Seiten passiert, regeln GitHub und Buy me a coffee.
 
 **Was Wattspur nicht tut**
-Kein Konto bei Wattspur, kein eigener Server, keine eigene Werbung, keine Analyse, kein Tracking, keine Weitergabe außer den Anfragen oben. Die Seite des Umwandlers im Test oben ist ein Angebot eines Dritten mit eigenen Regeln.
+Kein Konto bei Wattspur, kein eigener Server, keine eigene Werbung, keine Analyse, kein Tracking, keine Weitergabe außer den Anfragen oben. Google Maps und die Seite des Umwandlers im Test oben sind Angebote Dritter mit eigenen Regeln.
 
 **Löschen**
 Fahrten und geplante Touren löschst du in der App (Papierkorb, nach 30 Tagen endgültig). Mit der App löschst du die lokale Mediathek. Daten in iCloud löschst du in den iCloud-Einstellungen deines Geräts (*iCloud › Speicher verwalten › Wattspur*).
@@ -49,7 +49,7 @@ Nils Wiese, über die Issues auf GitHub: https://github.com/hops-1/wattspur/issu
 
 ## English
 
-**In short:** Wattspur sends no data to the developer. Your rides stay on your devices and, while sync is on, in your own iCloud account. On iPhone and iPad it is on in a new installation; on the Mac you turn it on. Only for maps, places and updates does the app ask services on the internet, plus, if you turn on the test for it, the page of a route converter (see *Connections to the internet*).
+**In short:** Wattspur sends no data to the developer. Your rides stay on your devices and, while sync is on, in your own iCloud account. On iPhone and iPad it is on in a new installation; on the Mac you turn it on. Only for maps, places and updates does the app ask services on the internet, plus, if you turn on the test for it, Google Maps and the page of a route converter (see *Connections to the internet*).
 
 **What Wattspur processes**
 - Rides from FIT and GPX files and from GPS recording on the iPhone: time, distance, route (locations), altitude, speed and, if present, power, cadence and heart rate.
@@ -80,11 +80,11 @@ Every recording writes one line a minute into a file on the iPhone (Files app, "
 - Maps: Wattspur loads map tiles from Apple (MapKit) and, depending on the map style (Mac and iPhone), from OpenStreetMap, CyclOSM or OpenTopoMap. The server receives the map area and your IP address, no rides.
 - Updates (Mac): once a day Wattspur asks GitHub whether a new version is out, unless you turned that off. Nothing about you or your rides is sent.
 - Places and time zones: for the time zone of an imported ride (Mac, with its start point) and the suggested name of a recording (iPhone, with its start and end point) Wattspur sends only these points to Apple's map service. Apple's privacy policy applies. The rest of the ride is not sent.
-- Google Maps routes (a test in TestFlight builds for iPhone and iPad, from 1.8.1, only if you turn it on under *More › Test Tools*): if you then share a Google Maps link to Wattspur, the app shows the page mapstogpx.com inside itself and puts the link on the clipboard. The page does not belong to Wattspur. Opening it gives it your IP address; it receives the link, and so your route, when you paste it there and start the conversion. It can load content, ads and cookies of third parties and pass the route on to others to compute it, for example to Google. Wattspur fills in nothing there, keeps no website data and takes only the GPX file you download from the page. The page's own rules apply. Switched off (the default), Wattspur does not connect to it.
+- Google Maps routes (a test in TestFlight builds for iPhone and iPad, from 1.8.1, only if you turn it on under *More › Test Tools*): if you then share a Google Maps link to Wattspur, the app first opens it at Google Maps if it lacks the route details, as the link from the Google Maps app does (from 1.8.2). Google receives the link, and so your route, and your IP address, and can set cookies; if Google asks about them, you choose. Google's privacy policy applies. Wattspur reads nothing there but the address of the page. Then the app shows the page mapstogpx.com inside itself and puts the link with the route details on the clipboard. That page does not belong to Wattspur. Opening it gives it your IP address; it receives the link, and so your route, when you paste it there and start the conversion. It can load content, ads and cookies of third parties and pass the route on to others to compute it, for example to Google. Wattspur fills in nothing on either page, keeps no website data and takes only the GPX file you download from the converter. The pages' own rules apply. Switched off (the default), Wattspur connects to neither.
 - Links: links such as "Wattspur on GitHub" or "Sponsor" (Buy Me a Coffee, Mac) open the browser. Wattspur sends nothing. What happens on those pages is up to GitHub and Buy Me a Coffee.
 
 **What Wattspur does not do**
-No Wattspur account, no server of its own, no ads of its own, no analytics, no tracking, no sharing beyond the requests above. The converter page of the test above is a third party's offer with rules of its own.
+No Wattspur account, no server of its own, no ads of its own, no analytics, no tracking, no sharing beyond the requests above. Google Maps and the converter page of the test above are third parties' offers with rules of their own.
 
 **Deleting**
 You delete rides and planned tours in the app (trash, final after 30 days). Deleting the app deletes the local library. Data in iCloud is deleted in your device's iCloud settings (*iCloud › Manage Storage › Wattspur*).

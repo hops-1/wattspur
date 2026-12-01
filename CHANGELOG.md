@@ -7,6 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Changed
+- iPhone and iPad, in the test for Google routes: a link without route details, as the Google Maps app shares it, is first opened at Google Maps inside the app; once Google shows the route, the converter follows with a link it can read (B-404). Google receives the link; see the privacy page.
+
 ## [iOS 1.8.1] – 2026-12-01
 
 Google Maps routes through a GPX file. iPhone and iPad 1.8.1 (58); the Mac stays at 1.11.3. The library and the iCloud schema are unchanged.

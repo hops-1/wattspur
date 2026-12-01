@@ -60,6 +60,71 @@ struct RouteConverterTests {
     }
 }
 
+/// The step at Google Maps before the converter.
+@Suite("Google route address")
+struct GoogleRouteAddressTests {
+    private let long = "https://www.google.com/maps/dir/52.5163,13.3777/Alexanderplatz,+Berlin/@52.51,13.39,14z/"
+        + "data=!4m9!4m8!1m0!1m5!1m1!1s0x0:0x0!2m2!1d13.41!2d52.52!3e1"
+
+    private func url(_ text: String) throws -> URL { try #require(URL(string: text)) }
+
+    @Test("The long form is recognised on Google's domains")
+    func longForm() throws {
+        #expect(GoogleRouteAddress.isLongForm(try url(long)))
+        #expect(GoogleRouteAddress.isLongForm(try url(long + "?entry=ttu")))
+        #expect(GoogleRouteAddress.isLongForm(try url(long.replacingOccurrences(of: "google.com", with: "google.co.uk"))))
+        #expect(GoogleRouteAddress.isLongForm(try url("https://www.google.de/maps/dir/A/B/data=!3m1!4b1!4m2!4m1!3e1")))
+    }
+
+    @Test("Anything else is not the long form")
+    func otherForms() throws {
+        for other in [
+            // As the iPhone app shares it, and as the page shows it first.
+            "https://maps.google.com/?saddr=52.5163,13.3777&daddr=Alexanderplatz&dirflg=b",
+            "https://www.google.com/maps?saddr=52.5163,13.3777&daddr=Alexanderplatz&dirflg=b",
+            "https://maps.app.goo.gl/AbCdEf123",
+            // Directions without route data, or with the map's look only.
+            "https://www.google.com/maps/dir/A/B/@52.5,13.4,14z",
+            "https://www.google.com/maps/dir/A/B/@52.5,13.4,14z/data=!3m1!4b1",
+            // A place, not a route.
+            "https://www.google.com/maps/place/A/@52.5,13.4,14z/data=!4m6!3m5",
+            // The long form elsewhere, or in clear text.
+            "https://google.example.org/maps/dir/A/B/data=!4m2",
+            "https://www.google.com.example.org/maps/dir/A/B/data=!4m2",
+            "http://www.google.com/maps/dir/A/B/data=!4m2",
+        ] {
+            #expect(!GoogleRouteAddress.isLongForm(try url(other)), "\(other)")
+        }
+    }
+
+    @Test("The long form is handed on without its query")
+    func trimmed() throws {
+        #expect(GoogleRouteAddress.trimmed(try url(long + "?entry=ttu&g_ep=abc#x")) == (try url(long)))
+        #expect(GoogleRouteAddress.trimmed(try url(long)) == (try url(long)))
+    }
+
+    @Test("A shared link opens by https")
+    func start() throws {
+        #expect(GoogleRouteAddress.start(for: try url("http://maps.google.com/?daddr=A"))
+            == (try url("https://maps.google.com/?daddr=A")))
+        #expect(GoogleRouteAddress.start(for: try url("https://maps.app.goo.gl/AbC"))
+            == (try url("https://maps.app.goo.gl/AbC")))
+    }
+
+    @Test("The web view stays on Google")
+    func allows() throws {
+        for own in ["https://maps.google.com/?daddr=A", "https://consent.google.com/ml?gl=DE", "https://www.google.de/maps",
+                    "https://google.com/maps", "https://maps.app.goo.gl/AbC", "https://goo.gl/maps/AbC", "about:blank"] {
+            #expect(GoogleRouteAddress.allows(try url(own)), "\(own)")
+        }
+        for other in ["http://www.google.com/maps", "https://example.org/", "https://google.com.example.org/",
+                      "https://notgoogle.com/", "https://g.co/privacytools", "https://www.google.com:8443/maps",
+                      "comgooglemaps://?daddr=A", "itms-apps://apps.apple.com/app/id1"] {
+            #expect(!GoogleRouteAddress.allows(try url(other)), "\(other)")
+        }
+    }
+}
+
 /// How a shared link gets from the share extension to the app.
 @Suite("Route link drop")
 struct RouteLinkDropTests {

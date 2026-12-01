@@ -716,12 +716,12 @@
         }
       }
     },
-    "A test: share a Google Maps link to Wattspur, and the app shows the web converter mapstogpx.com. You paste the link there yourself, and the GPX file lands under Tours. The link, and so your route, goes to that page, which belongs to someone else and may show ads. Switched off, Wattspur only explains the way through a file." : {
+    "A test: share a Google Maps link to Wattspur, and the app opens it at Google Maps if the route details are missing. Then it shows the web converter mapstogpx.com. You paste the link there yourself, and the GPX file lands under Tours. Your link, and so your route, goes to Google and to that page, which belongs to someone else and may show ads. Switched off, Wattspur only explains the way through a file." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Test: Teilst du einen Google-Maps-Link an Wattspur, zeigt die App den Web-Umwandler mapstogpx.com. Den Link fügst du dort selbst ein, die GPX-Datei landet unter „Touren“. Der Link, also deine Route, geht an diese Seite; sie gehört jemand anderem und kann Werbung zeigen. Ausgeschaltet erklärt Wattspur nur den Weg über eine Datei."
+            "value" : "Ein Test: Teilst du einen Google-Maps-Link an Wattspur, öffnet die App ihn bei Google Maps, falls die Routen-Daten fehlen. Danach zeigt sie den Web-Umwandler mapstogpx.com. Den Link fügst du dort selbst ein, die GPX-Datei landet unter „Touren“. Dein Link, also deine Route, geht an Google und an diese Seite; sie gehört jemand anderem und kann Werbung zeigen. Ausgeschaltet erklärt Wattspur nur den Weg über eine Datei."
           }
         }
       }
@@ -1159,6 +1159,16 @@
         }
       }
     },
+    "Load Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu laden"
+          }
+        }
+      }
+    },
     "Route Converter" : {
       "localizations" : {
         "de" : {
@@ -1205,6 +1215,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scharf rechts"
+          }
+        }
+      }
+    },
+    "Skip to Converter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt zum Umwandler"
           }
         }
       }
@@ -1275,6 +1295,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Link ist kopiert. Füge ihn auf der Seite ein und starte die Umwandlung. Siehst du den Knopf nicht, wische zur Seite."
+          }
+        }
+      }
+    },
+    "The page belongs to Google. It receives your link, and so your route." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seite gehört Google. Sie bekommt deinen Link, also deine Route."
           }
         }
       }
@@ -1396,6 +1426,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wartet, bis das Fahrzeug fährt"
+          }
+        }
+      }
+    },
+    "Wattspur first opens your link at Google Maps to get the route details. If Google asks about cookies, choose for yourself. The converter follows as soon as the route shows." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wattspur öffnet deinen Link zuerst bei Google Maps, um die Routen-Daten zu holen. Fragt Google nach Cookies, entscheide selbst. Sobald die Route zu sehen ist, folgt der Umwandler."
           }
         }
       }

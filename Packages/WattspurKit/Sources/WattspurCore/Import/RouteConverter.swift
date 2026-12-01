@@ -1,9 +1,9 @@
 import Foundation
 
-/// The rules of the test switch “Google routes via mapstogpx.com” (B-404). The app shows the page of
-/// a web converter and the user operates it: Wattspur fills in nothing, runs no script there and
-/// sends no request of its own. These rules say what the web view may follow and which downloaded
-/// file becomes a tour.
+/// The rules of the web converter behind the test switch “Google routes via mapstogpx.com” (B-404).
+/// The app shows the page and the user operates it: Wattspur fills in nothing, runs no script there and
+/// sends no request of its own to the converter. These rules say what the web view may follow and which
+/// downloaded file becomes a tour. The step before, at Google Maps, is `GoogleRouteAddress`.
 public struct RouteConverter: Sendable, Equatable {
     /// The converter Nils chose.
     public static let mapstogpx = RouteConverter(page: URL(string: "https://mapstogpx.com/")!)
