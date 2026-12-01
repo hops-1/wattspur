@@ -26,7 +26,7 @@ Teilst du am iPhone oder iPad den Google-Maps-Link selbst an Wattspur, zeigt die
 Nur in Builds über TestFlight, ab iPhone und iPad 1.8.1, und nur wenn du es einschaltest: **Mehr › Test-Werkzeuge › Google-Routen über mapstogpx.com** (am iPad unter **Einstellungen**). Dann geht es so:
 
 1. Teile die Route in Google Maps an **Wattspur**.
-2. Wattspur öffnet in sich die Seite **mapstogpx.com** und legt den Link in die Zwischenablage. Der Link wartet höchstens eine Stunde, während einer Aufnahme kommt die Seite erst danach.
+2. Wattspur öffnet in sich die Seite **mapstogpx.com** und legt den Link in die Zwischenablage. Während einer Aufnahme kommt die Seite nicht: Öffne Wattspur danach noch einmal. Der Link wartet höchstens eine Stunde.
 3. Füge den Link auf der Seite ein und starte die Umwandlung. Die Seite ist nicht für das Telefon gebaut: Siehst du den Knopf nicht, wische zur Seite.
 4. Die GPX-Datei, die die Seite anbietet, importiert Wattspur selbst. Wähle die Art, wenn Wattspur fragt; die Tour liegt unter **Touren**.
 

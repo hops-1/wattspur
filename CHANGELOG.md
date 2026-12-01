@@ -7,6 +7,17 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.8.1] – 2026-12-01
+
+Google Maps routes through a GPX file. iPhone and iPad 1.8.1 (58); the Mac stays at 1.11.3. The library and the iCloud schema are unchanged.
+
+### Added
+- iPhone and iPad: sharing a Google Maps link to Wattspur explains how the route comes in as a GPX file (B-390).
+- iPhone and iPad, a test in TestFlight builds, off unless switched on under “More › Test Tools”: a shared Google Maps link opens the web converter mapstogpx.com inside the app; you operate the page, and the GPX file it offers becomes a planned tour. The page belongs to someone else; see the privacy page (B-404).
+
+### Fixed
+- Navigation: a tiny step back in a tour’s line no longer shows a U-turn to the wrong side where the route simply turns (B-405).
+
 ## [iOS 1.8 (57)] – 2026-11-30
 
 iPhone and iPad 1.8 (57); the Mac stays at 1.11.3. The library and the iCloud schema are unchanged.
