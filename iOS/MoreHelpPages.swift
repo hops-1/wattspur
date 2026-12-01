@@ -102,7 +102,7 @@ struct TestToolsPage: View {
             Section {
                 Toggle("Google Routes via mapstogpx.com", isOn: $convertsRoutes)
             } footer: {
-                Text("A test: share a Google Maps link to Wattspur, and the app shows the web converter mapstogpx.com. You paste the link there yourself, and the GPX file lands under Tours. The link, and so your route, goes to that page, which belongs to someone else and may show ads. Switched off, Wattspur only explains the way through a file.")
+                Text("A test: share a Google Maps link to Wattspur, and the app opens it at Google Maps if the route details are missing. Then it shows the web converter mapstogpx.com. You paste the link there yourself, and the GPX file lands under Tours. Your link, and so your route, goes to Google and to that page, which belongs to someone else and may show ads. Switched off, Wattspur only explains the way through a file.")
             }
         }
     }

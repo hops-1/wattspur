@@ -9,28 +9,40 @@ struct RouteConverterRequest: Identifiable {
     let link: URL
 }
 
-/// The test switch “Google routes via mapstogpx.com” (B-404): the page of the converter inside the app.
-/// The link waits on the clipboard and the user operates the page: Wattspur fills in nothing, runs no
-/// script there and sends no request of its own (`RouteConverter`). The GPX file the page offers is
-/// handed to `onFile`, which imports it like any other file. The web view keeps no website data.
+/// The test switch “Google routes via mapstogpx.com” (B-404), in two steps. A link without the route
+/// data, as the Google Maps iPhone app shares it, is first opened at Google Maps until the address holds
+/// that data (`GoogleRouteAddress`). Then the page of the converter shows: the link waits on the
+/// clipboard and the user operates the page (`RouteConverter`). The GPX file it offers is handed to
+/// `onFile`, which imports it like any other file. Wattspur fills in nothing on either page and runs no
+/// script there, and neither web view keeps website data.
 struct RouteConverterSheet: View {
     let request: RouteConverterRequest
     let converter: RouteConverter
     let onFile: (URL) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var problem: String?
+    /// The link for the converter; nil while Google Maps still has to write the route into its address.
+    @State private var routeLink: URL?
+    /// Counts “Load Again” on the Google page.
+    @State private var attempt = 0
+
+    init(request: RouteConverterRequest, converter: RouteConverter, onFile: @escaping (URL) -> Void) {
+        self.request = request
+        self.converter = converter
+        self.onFile = onFile
+        let complete = GoogleRouteAddress.isLongForm(request.link)
+        _routeLink = State(initialValue: complete ? GoogleRouteAddress.trimmed(request.link) : nil)
+    }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("The link is copied. Paste it on the page and start the conversion. If you do not see the button, swipe sideways.")
-                        .font(.subheadline)
-                    Text("The page belongs to mapstogpx.com, not to Wattspur. It receives the link when you paste it and may show ads.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Button("Copy Link Again", systemImage: "doc.on.doc", action: copyLink)
-                        .font(.subheadline)
+                    if routeLink == nil {
+                        googleHint
+                    } else {
+                        converterHint
+                    }
                     if let problem {
                         Label(problem, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -40,9 +52,13 @@ struct RouteConverterSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 Divider()
-                ConverterWebView(converter: converter, onFile: onFile) { problem = $0 }
+                if routeLink == nil {
+                    GoogleRouteWebView(link: request.link, attempt: attempt, onRoute: { routeLink = $0 }) { problem = $0 }
+                } else {
+                    ConverterWebView(converter: converter, onFile: onFile) { problem = $0 }
+                }
             }
-            .navigationTitle("Route Converter")
+            .navigationTitle(routeLink == nil ? Text(verbatim: "Google Maps") : Text("Route Converter"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -52,11 +68,144 @@ struct RouteConverterSheet: View {
         }
         // A swipe on the page must not close it with the converted route half done.
         .interactiveDismissDisabled()
-        .onAppear(perform: copyLink)
+        .onChange(of: routeLink, initial: true) {
+            problem = nil
+            copyLink()
+        }
+    }
+
+    @ViewBuilder private var googleHint: some View {
+        Text("Wattspur first opens your link at Google Maps to get the route details. If Google asks about cookies, choose for yourself. The converter follows as soon as the route shows.")
+            .font(.subheadline)
+        Text("The page belongs to Google. It receives your link, and so your route.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        HStack {
+            Button("Load Again", systemImage: "arrow.clockwise") { attempt += 1 }
+            Spacer()
+            Button("Skip to Converter") { routeLink = request.link }
+        }
+        .font(.subheadline)
+    }
+
+    @ViewBuilder private var converterHint: some View {
+        Text("The link is copied. Paste it on the page and start the conversion. If you do not see the button, swipe sideways.")
+            .font(.subheadline)
+        Text("The page belongs to mapstogpx.com, not to Wattspur. It receives the link when you paste it and may show ads.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+        Button("Copy Link Again", systemImage: "doc.on.doc", action: copyLink)
+            .font(.subheadline)
     }
 
     private func copyLink() {
-        UIPasteboard.general.string = request.link.absoluteString
+        guard let routeLink else { return }
+        UIPasteboard.general.string = routeLink.absoluteString
+    }
+}
+
+/// What to say when a page did not load; nil when that is no problem. A load that becomes a download
+/// ends as “frame load interrupted” (V-28), as does one the rules refused; a load a newer one replaced
+/// ends as cancelled.
+private func loadProblem(_ error: any Error) -> String? {
+    let error = error as NSError
+    if error.domain == "WebKitErrorDomain" && error.code == 102 { return nil }
+    if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return nil }
+    return String(localized: "The page could not be loaded.")
+}
+
+/// The web view of the step at Google Maps. It asks for the desktop version, since only that writes the
+/// route data into the address, and hands that address to `onRoute` once it has stopped changing.
+private struct GoogleRouteWebView: UIViewRepresentable {
+    let link: URL
+    let attempt: Int
+    let onRoute: (URL) -> Void
+    let onProblem: (String?) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.defaultWebpagePreferences.preferredContentMode = .desktop
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        context.coordinator.attempt = attempt
+        update(context.coordinator)
+        view.navigationDelegate = context.coordinator
+        context.coordinator.watch(view)
+        load(view)
+        return view
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {
+        update(context.coordinator)
+        // “Load Again” keeps the web view, so the cookie answer stays and Google does not ask twice.
+        guard context.coordinator.attempt != attempt else { return }
+        context.coordinator.attempt = attempt
+        load(view)
+    }
+
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        coordinator.stop()
+    }
+
+    private func load(_ view: WKWebView) {
+        view.load(URLRequest(url: GoogleRouteAddress.start(for: link)))
+    }
+
+    private func update(_ coordinator: Coordinator) {
+        coordinator.onRoute = onRoute
+        coordinator.onProblem = onProblem
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var onRoute: (URL) -> Void = { _ in }
+        var onProblem: (String?) -> Void = { _ in }
+        var attempt = 0
+        private var observation: NSKeyValueObservation?
+        /// Waits for the address to stop changing.
+        private var settling: Task<Void, Never>?
+
+        /// Google Maps rewrites its address without loading a page, which only observing it shows.
+        func watch(_ view: WKWebView) {
+            observation = view.observe(\.url) { [weak self] view, _ in
+                MainActor.assumeIsolated { self?.addressChanged(view.url) }
+            }
+        }
+
+        func stop() {
+            observation = nil
+            settling?.cancel()
+        }
+
+        private func addressChanged(_ url: URL?) {
+            settling?.cancel()
+            guard let url, GoogleRouteAddress.isLongForm(url) else { return }
+            settling = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                self?.onRoute(GoogleRouteAddress.trimmed(url))
+            }
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard let url = action.request.url, !action.shouldPerformDownload else { return .cancel }
+            // Frames inside the page are the page's own affair.
+            if let frame = action.targetFrame, !frame.isMainFrame { return .allow }
+            return GoogleRouteAddress.allows(url) ? .allow : .cancel
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            onProblem(nil)
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+            onProblem(loadProblem(error))
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
+            onProblem(loadProblem(error))
+        }
     }
 }
 
@@ -151,12 +300,7 @@ private struct ConverterWebView: UIViewRepresentable {
         }
 
         private func report(_ error: any Error) {
-            let error = error as NSError
-            // A load that becomes a download ends as “frame load interrupted” (V-28); a load the
-            // rules refused or a newer one replaced ends as cancelled. Neither is a problem.
-            if error.domain == "WebKitErrorDomain" && error.code == 102 { return }
-            if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return }
-            onProblem(String(localized: "The page could not be loaded."))
+            if let problem = loadProblem(error) { onProblem(problem) }
         }
 
         // MARK: Download
