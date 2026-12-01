@@ -13,6 +13,21 @@ Wattspur verbindet sich nicht mit komoot. Du gibst der App eine GPX-Datei:
 
 Ein **geteilter Link** auf eine Tour reicht nicht. Teilst du ihn am iPhone oder iPad an Wattspur, zeigt die App diese drei Schritte. Dateien aus anderen Planern gehen genauso.
 
+## Eine Route aus Google Maps
+Google Maps gibt keine Datei weiter, nur einen Link, und Wattspur lädt keine Links. So wird aus der Route trotzdem eine Tour:
+
+1. Mach aus der Route eine **GPX-Datei**, mit einem Umwandler deiner Wahl.
+2. Gib die Datei an Wattspur: am iPhone und iPad über **Teilen › Wattspur**, am Mac durch Hineinziehen.
+3. Wähle die **Art**, wenn Wattspur danach fragt. Die Tour liegt unter **Touren**, am Mac und iPad unter **Geplante Touren**.
+
+Teilst du am iPhone oder iPad den Google-Maps-Link selbst an Wattspur, zeigt die App diesen Weg (ab iPhone 1.8.1).
+
+Gut zu wissen:
+- Der Umwandler bekommt deinen Link, also deine Route. Er hat eigene Bedingungen und Datenschutzregeln. Ob du eine Route so verwenden darfst, regeln auch die Bedingungen von Google.
+- Die Linie kann von dem Weg abweichen, den Google gezeigt hat.
+- Solche Dateien haben meist **keine Höhen**: Dann gibt es kein Höhenprofil, keinen Anstieg und beim Navigieren keine Rest-Höhenmeter.
+- Die Abbiegepfeile entstehen nur aus der Form der Linie, siehe [Navigieren](#navigieren).
+
 ## Fahrt oder geplante Tour?
 - Eine Datei **ohne Zeiten** (eine Route, `rte`, oder eine Strecke ohne Zeiten) wird ohne Frage eine geplante Tour.
 - Hat die Datei **geschätzte Zeiten**, wie bei komoot, fragt Wattspur **Fahrt oder geplante Tour?** und zeigt Karte, Name, Strecke und Höhenmeter. Bei komoot ist **Geplante Tour** vorgewählt, bei anderen Planern **Fahrt**. Als Fahrt zählt sie mit den Zeiten aus der Datei, an dem Tag, den sie nennen.

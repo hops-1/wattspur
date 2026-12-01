@@ -13,6 +13,21 @@ Wattspur does not connect to komoot. You give the app a GPX file:
 
 A **shared link** to a tour is not enough. If you share one to Wattspur on the iPhone or iPad, the app shows these three steps. Files from other planners work the same way.
 
+## A route from Google Maps
+Google Maps passes on no file, only a link, and Wattspur loads no links. This is how the route becomes a tour all the same:
+
+1. Turn the route into a **GPX file** with a converter of your choice.
+2. Give the file to Wattspur: on the iPhone and iPad with **Share › Wattspur**, on the Mac by dragging it in.
+3. Choose the **type** when Wattspur asks. The tour is under **Tours**, on the Mac and iPad under **Planned Tours**.
+
+If you share the Google Maps link itself to Wattspur on the iPhone or iPad, the app shows this way (from iPhone 1.8.1).
+
+Good to know:
+- The converter receives your link, and so your route. It has terms and privacy rules of its own. Whether you may use a route this way also depends on Google's terms.
+- The line can differ from the way Google showed.
+- Such files mostly have **no heights**: then there is no elevation profile, no ascent and, while navigating, no climbing left.
+- The turn arrows come from the shape of the line only, see [Navigating](#navigating).
+
 ## Ride or planned tour?
 - A file **without times** (a route, `rte`, or a track without times) becomes a planned tour without asking.
 - If the file has **estimated times**, as komoot's do, Wattspur asks **Ride or Planned Tour?** and shows map, name, distance and ascent. For komoot **Planned Tour** is preselected, for other planners **Ride**. As a ride it counts with the times in the file, on the day they name.

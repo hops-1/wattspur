@@ -217,6 +217,9 @@ struct ShareView: View {
             String(localized: "In Strava on the web, open the activity and export it as GPX, then share the file to Wattspur.")
         case .link(.garmin):
             String(localized: "In Garmin Connect, open the activity and export it as GPX or as the original FIT file, then share the file to Wattspur.")
+        case .link(.googleMaps):
+            // Google Maps gives no file. Wattspur loads nothing from the link and names no converter (B-390).
+            String(localized: "Google Maps shares only a link.\n1. Turn the route into a GPX file with a converter of your choice.\n2. Share that file to Wattspur.\n3. Choose the type when Wattspur asks. The tour lands under Tours.")
         case .link(.other):
             String(localized: "Wattspur does not load links. Export the ride as a FIT or GPX file in that app and share the file to Wattspur.")
         case .nothing:
