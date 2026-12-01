@@ -277,4 +277,144 @@ struct RecordingPartsTests {
         let pieces = try #require(parts.splitAcrossRecordings(bosch))
         #expect(pieces.map(\.name) == ["Pendeln im Regen", "Pendeln im Regen"])
     }
+
+    // MARK: A Bosch ride over a stretch of a recording (B-406)
+
+    /// A Bosch ride from `offset` for `seconds` along the line of `recording(at: 0, ...)`, 5 % longer
+    /// on the wheel sensor than on the GPS; `east` metres beside it.
+    @discardableResult
+    private func boschStretch(from offset: Int, seconds: Int, east: Double = 0, name: String = "Bosch") -> Ride {
+        let ride = Ride(name: name, startDate: start.addingTimeInterval(Double(offset)))
+        ride.sourceFormat = RideSource.fit.rawValue
+        ride.elapsedTime = Double(seconds)
+        ride.timerTime = Double(seconds)
+        ride.distance = Double(seconds) * 6 * 1.05
+        ride.averagePower = 150
+        ride.setSamples((0...seconds).map {
+            RideSample(time: Double($0), latitude: 49.8 + Double(offset + $0) * 6 / 111_195,
+                       longitude: 8.8 + east / 71_700, power: 150)
+        })
+        container.mainContext.insert(ride)
+        return ride
+    }
+
+    private func importLong() throws -> UUID {
+        try #require(id(library.importFile(data: recording(at: 0, seconds: 1800, name: "Feierabend"),
+                                           fileName: "Feierabend.gpx")))
+    }
+
+    @Test("A Bosch ride that stops early becomes one ride with the rest of the recording")
+    func fillsTheRest() throws {
+        let recordingID = try importLong()
+        let bosch = boschStretch(from: 30, seconds: 1170)
+
+        let merged = try #require(parts.joinParts(around: bosch))
+        #expect(merged.name == "Feierabend")
+        #expect(merged.sortedParts.map(\.source) == [.fit, .gpx])
+        #expect(abs(merged.distance - (1170 * 6 * 1.05 + 600 * 6)) < 30)
+        let first = merged.sortedParts[0], rest = merged.sortedParts[1]
+        #expect(first.id == bosch.id && first.attachedSourceName == "Feierabend.gpx")
+        #expect(first.samples.contains { $0.lean == 12 })
+        #expect(rest.samples.contains { $0.lean == 12 })
+        #expect(rest.sourceFile?.fileName == "Feierabend (2).gpx")
+        #expect(library.ride(withID: recordingID)?.deletedAt != nil)
+    }
+
+    @Test("The rest has a file of its own: read again it gives the rest, not the whole recording")
+    func restKeepsItsOwnFile() throws {
+        _ = try importLong()
+        let merged = try #require(parts.joinParts(around: boschStretch(from: 30, seconds: 1170)))
+        let rest = merged.sortedParts[1]
+        let data = try #require(rest.sourceFile?.data)
+        let parsed = try GPXRideImporter().parse(data)
+        #expect(abs(parsed.summary.distance - rest.distance) < 1)
+        #expect(parsed.startDate == rest.startDate)
+    }
+
+    @Test("A Bosch ride in the middle leaves a rest before and after")
+    func fillsBothEnds() throws {
+        _ = try importLong()
+        let merged = try #require(parts.joinParts(around: boschStretch(from: 300, seconds: 900)))
+        #expect(merged.sortedParts.map(\.source) == [.gpx, .fit, .gpx])
+        #expect(abs(merged.distance - (900 * 6 * 1.05 + 900 * 6)) < 40)
+    }
+
+    @Test("When the recording comes last, its import fills up the Bosch ride already there")
+    func fillsWhenRecordingLast() throws {
+        let bosch = boschStretch(from: 30, seconds: 1170)
+        let rideID = try importLong()
+        let ride = try #require(library.ride(withID: rideID))
+        #expect(ride.isMerged)
+        #expect(ride.sortedParts.contains { $0.id == bosch.id })
+    }
+
+    @Test("A recording asked to be a ride of its own is not filled up")
+    func asNewStaysApart() throws {
+        let bosch = boschStretch(from: 30, seconds: 1170)
+        let result = library.importFile(data: recording(at: 0, seconds: 1800, name: "Feierabend"),
+                                        fileName: "Feierabend.gpx", detectDuplicates: false)
+        let ride = try #require(id(result).flatMap(library.ride(withID:)))
+        #expect(!ride.isMerged && bosch.mergedInto == nil)
+    }
+
+    @Test("A Bosch ride on another line stays apart")
+    func otherLineStaysApart() throws {
+        let recordingID = try importLong()
+        let bosch = boschStretch(from: 30, seconds: 1170, east: 300)
+        #expect(parts.joinParts(around: bosch) == nil)
+        #expect(bosch.mergedInto == nil && bosch.attachedSourceName == nil)
+        #expect(library.ride(withID: recordingID)?.deletedAt == nil)
+    }
+
+    @Test("A Bosch ride of another bike is a group ride and stays apart")
+    func otherBikeStaysApart() throws {
+        let recordingID = try importLong()
+        let mine = Bike(name: "Meins"), theirs = Bike(name: "Anderes")
+        container.mainContext.insert(mine)
+        container.mainContext.insert(theirs)
+        library.ride(withID: recordingID)?.bike = mine
+        let bosch = boschStretch(from: 30, seconds: 1170)
+        bosch.bike = theirs
+        #expect(parts.joinParts(around: bosch) == nil)
+        #expect(bosch.bike?.id == theirs.id)
+        // A bike the import only guessed does not count (B-329): the ride takes the recording's.
+        #expect(parts.joinParts(around: bosch, bikeGuessed: true) != nil)
+        #expect(bosch.bike?.id == mine.id)
+    }
+
+    @Test("A few seconds before and after the Bosch ride are no rest")
+    func shortEndsAreNoRest() throws {
+        let recordingID = try importLong()
+        let bosch = boschStretch(from: 25, seconds: 1750)
+        #expect(parts.joinParts(around: bosch) == nil)
+        #expect(library.ride(withID: recordingID)?.deletedAt == nil)
+    }
+
+    @Test("A second Bosch ride takes the place of the rest")
+    func secondRideReplacesTheRest() throws {
+        _ = try importLong()
+        let first = boschStretch(from: 30, seconds: 1170, name: "Eins")
+        let merged = try #require(parts.joinParts(around: first))
+        let rest = merged.sortedParts[1]
+        let second = boschStretch(from: 1230, seconds: 560, name: "Zwei")
+
+        let again = try #require(parts.joinParts(around: second))
+        #expect(again.id == merged.id && again.name == "Feierabend")
+        #expect(again.sortedParts.map(\.id) == [first.id, second.id])
+        #expect(abs(again.distance - 1730 * 6 * 1.05) < 10)
+        #expect(second.attachedSourceName == "Feierabend.gpx")
+        #expect(second.samples.contains { $0.lean == 12 })
+        #expect(rest.mergedInto == nil && rest.deletedAt != nil)
+    }
+
+    @Test("A second Bosch ride that stops early leaves a smaller rest")
+    func secondRideLeavesSmallerRest() throws {
+        _ = try importLong()
+        let merged = try #require(parts.joinParts(around: boschStretch(from: 30, seconds: 870)))
+        let second = boschStretch(from: 930, seconds: 400)
+        let again = try #require(parts.joinParts(around: second))
+        #expect(again.id == merged.id)
+        #expect(again.sortedParts.map(\.source) == [.fit, .fit, .gpx])
+        #expect(abs(again.distance - ((870 + 400) * 6 * 1.05 + 470 * 6)) < 40)
+    }
 }
