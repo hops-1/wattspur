@@ -36,7 +36,13 @@ Am besten in der Halterung, so wie beim letzten Mal.
 3. Danach erscheint der Umwandler. Link einfügen, umwandeln: Die Tour liegt unter **Touren**.
 4. Springt das iPhone beim Cookie-Knopf in die Google-Maps-App? Stimmt die Tour mit der Route in Google überein?
 
-## D. Wie bisher
+## D. Mac 1.11.4 (B-406)
+
+1. Am Mac **1.11.4** aus dem DMG installieren; *Wattspur › Über Wattspur* zeigt die Nummer.
+2. Eine Bosch-FIT, die kürzer ist als die Aufnahme am iPhone (wie die Testfahrt), in das Importfenster ziehen oder in den Ordner legen: Es entsteht **eine** Fahrt, die Aufnahme liegt im Papierkorb.
+3. Die Fahrt zeigt Bosch-Werte für den Bosch-Teil und die Aufnahme für den Rest, Strecke etwa Bosch plus Rest.
+
+## E. Wie bisher
 
 1. Hochkant sehen die Aufnahme und ihre Knöpfe aus wie in 1.8.1.
 2. Eine Aufnahme ohne Bosch-Datei und eine Bosch-Datei ohne Aufnahme kommen an wie bisher.
