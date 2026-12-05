@@ -50,6 +50,8 @@ final class Recorder {
     /// What the navigation shows, brought up to date like `shown`; `nil` for the moment the turns of
     /// the tour are worked out.
     private(set) var navigation: RouteGuidance.Display?
+    /// The heights of the tour, for the profile still to ride (B-408); `nil` for a tour without.
+    private(set) var navigationHeights: TourHeights?
     /// Where the ride is on the tour; fed with the positions the recording keeps.
     @ObservationIgnored private var guidance: RouteGuidance?
     @ObservationIgnored private var guidanceTask: Task<Void, Never>?
@@ -263,17 +265,19 @@ final class Recorder {
         navigationLine = points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
         let kept = recording?.segments.flatMap { $0 }.map(\.fix) ?? []
         guidanceTask = Task { [weak self] in
-            var guidance = await Task.detached(priority: .userInitiated) {
+            let (rode, heights) = await Task.detached(priority: .userInitiated) {
                 var guidance = RouteGuidance(points: points)
                 for fix in kept { guidance.update(latitude: fix.latitude, longitude: fix.longitude) }
-                return guidance
+                return (guidance, TourHeights(points: points))
             }.value
             guard let self, !Task.isCancelled else { return }
             // The positions that came in meanwhile.
+            var guidance = rode
             for fix in (self.recording?.segments.flatMap { $0 } ?? []).dropFirst(kept.count).map(\.fix) {
                 guidance.update(latitude: fix.latitude, longitude: fix.longitude)
             }
             self.guidance = guidance
+            self.navigationHeights = heights
             self.navigation = guidance.display
         }
     }
@@ -284,6 +288,7 @@ final class Recorder {
         guidance = nil
         navigationTour = nil
         navigationLine = []
+        navigationHeights = nil
         navigation = nil
     }
 
