@@ -7,6 +7,10 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.8.3] – 2026-12-05
+
+The route ahead in the altitude profile. iPhone and iPad 1.8.3 (60); the Mac stays at 1.11.4. The library and the iCloud schema are unchanged.
+
 ### Added
 - iPhone: while navigating a planned tour with heights, the altitude profile of the ride shows in grey the profile of all that is still to ride, behind the ridden part. It joins the measured altitude, stays as it was when you leave the route, and is the whole tour while you are not on it yet (B-408).
 
