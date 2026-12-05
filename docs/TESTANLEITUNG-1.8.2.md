@@ -38,6 +38,8 @@ Am besten in der Halterung, so wie beim letzten Mal.
 
 ## D. Mac 1.11.4 (B-406)
 
+**Abgenommen (Nils, 5.12.2026).**
+
 1. Am Mac **1.11.4** aus dem DMG installieren; *Wattspur › Über Wattspur* zeigt die Nummer.
 2. Eine Bosch-FIT, die kürzer ist als die Aufnahme am iPhone (wie die Testfahrt), in das Importfenster ziehen oder in den Ordner legen: Es entsteht **eine** Fahrt, die Aufnahme liegt im Papierkorb.
 3. Die Fahrt zeigt Bosch-Werte für den Bosch-Teil und die Aufnahme für den Rest, Strecke etwa Bosch plus Rest.
