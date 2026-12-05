@@ -82,7 +82,8 @@ struct RecordingView: View {
                             .padding(.bottom, Self.dotsRoom)
                             .frame(maxHeight: .infinity, alignment: .top)
                             .tag(Page.figures)
-                        RecordingProfileView(recording: recording)
+                        RecordingProfileView(recording: recording, tourHeights: recorder.navigationHeights,
+                                             remaining: recorder.navigation?.remaining)
                             .padding(.bottom, Self.dotsRoom)
                             .tag(Page.profile)
                     }
@@ -140,7 +141,8 @@ struct RecordingView: View {
                                 .padding(.bottom, Self.dotsRoom)
                                 .frame(maxHeight: .infinity, alignment: .top)
                                 .tag(Page.figures)
-                            RecordingProfileView(recording: recording, compact: true)
+                            RecordingProfileView(recording: recording, tourHeights: recorder.navigationHeights,
+                                                 remaining: recorder.navigation?.remaining, compact: true)
                                 .padding(.bottom, 26)
                                 .tag(Page.profile)
                         }

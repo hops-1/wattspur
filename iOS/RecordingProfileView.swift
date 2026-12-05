@@ -4,9 +4,13 @@ import WattspurCore
 
 /// The height or speed profile of the ride so far (B-277), growing while recording. One swipe away
 /// from the figures, in portrait below the map and in landscape in the bar on the left. The choice
-/// between height and speed is remembered.
+/// between height and speed is remembered. While navigating a tour with heights, the height profile
+/// goes on in grey with what is still to ride (B-408).
 struct RecordingProfileView: View {
     var recording: RideRecording
+    /// The heights of the navigated tour and the metres of it still to ride.
+    var tourHeights: TourHeights?
+    var remaining: Double?
     var compact = false
     @AppStorage(PhoneSettingsKey.recordingProfileKind) private var kind: RecordingProfile.Kind = .elevation
 
@@ -14,6 +18,7 @@ struct RecordingProfileView: View {
         // Worked out once per drawing, from at most 150 points (RecordingProfile), so a long ride
         // stays as light as a short one.
         let points = RecordingProfile.points(recording, kind: kind)
+        let ahead = ahead(after: points)
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             Picker("Profile", selection: $kind) {
                 Text("Altitude").tag(RecordingProfile.Kind.elevation)
@@ -21,15 +26,20 @@ struct RecordingProfileView: View {
             }
             .pickerStyle(.segmented)
             .controlSize(compact ? .small : .regular)
-            if points.count < 2 {
+            if points.count < 2, ahead.isEmpty {
                 Text("The profile appears after the first few hundred metres.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                chart(points)
+                chart(points, ahead: ahead)
             }
         }
+    }
+
+    private func ahead(after points: [RecordingProfile.Point]) -> [RecordingProfile.Point] {
+        guard kind == .elevation, let tourHeights, let remaining else { return [] }
+        return tourHeights.ahead(remaining: remaining, ridden: recording.distance, after: points)
     }
 
     /// One point of the chart: km and metres or km/h.
@@ -39,21 +49,42 @@ struct RecordingProfileView: View {
         var id: Double { km }
     }
 
-    private func chart(_ points: [RecordingProfile.Point]) -> some View {
-        let plotted = points.map { Plotted(km: $0.distance / 1000, value: value(of: $0)) }
-        let domain = Self.domain(plotted.map(\.value), speed: kind == .speed)
-        return Chart(plotted) { point in
-            AreaMark(x: .value("Distance", point.km), yStart: .value("Base", domain.lowerBound),
-                     yEnd: .value("Value", point.value))
-                .foregroundStyle(Color.track.opacity(0.18))
-            LineMark(x: .value("Distance", point.km), y: .value("Value", point.value))
-                .foregroundStyle(Color.track)
-                .lineStyle(StrokeStyle(lineWidth: 2))
+    private func plotted(_ points: [RecordingProfile.Point]) -> [Plotted] {
+        points.map { Plotted(km: $0.distance / 1000, value: value(of: $0)) }
+    }
+
+    private func chart(_ points: [RecordingProfile.Point], ahead: [RecordingProfile.Point]) -> some View {
+        let ridden = plotted(points)
+        let coming = plotted(ahead)
+        let domain = Self.domain((ridden + coming).map(\.value), speed: kind == .speed)
+        return Chart {
+            // The grey part first, so the ridden line lies on top where they meet.
+            marks(coming, series: "ahead", color: Color(.systemGray), domain: domain)
+            marks(ridden, series: "ridden", color: .track, domain: domain)
         }
         .chartYScale(domain: domain)
         .chartXAxisLabel(position: .bottom, alignment: .trailing) { Text(verbatim: "km") }
         .chartYAxisLabel { Text(verbatim: kind == .elevation ? "m" : "km/h") }
-        .accessibilityLabel(Text(kind == .elevation ? "Altitude profile of the ride so far" : "Speed profile of the ride so far"))
+        .accessibilityLabel(accessibilityTitle(showsAhead: !coming.isEmpty))
+    }
+
+    @ChartContentBuilder
+    private func marks(_ points: [Plotted], series: String, color: Color,
+                       domain: ClosedRange<Double>) -> some ChartContent {
+        ForEach(points) { point in
+            AreaMark(x: .value("Distance", point.km), yStart: .value("Base", domain.lowerBound),
+                     yEnd: .value("Value", point.value), series: .value("Part", series))
+                .foregroundStyle(color.opacity(0.18))
+            LineMark(x: .value("Distance", point.km), y: .value("Value", point.value),
+                     series: .value("Part", series))
+                .foregroundStyle(color)
+                .lineStyle(StrokeStyle(lineWidth: 2))
+        }
+    }
+
+    private func accessibilityTitle(showsAhead: Bool) -> Text {
+        if showsAhead { return Text("Altitude profile of the ride so far and of the route ahead") }
+        return Text(kind == .elevation ? "Altitude profile of the ride so far" : "Speed profile of the ride so far")
     }
 
     /// Some room above and below, and at least 20 m or 10 km/h, so a flat ride stays flat; speed from 0.

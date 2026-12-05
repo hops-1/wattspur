@@ -826,6 +826,16 @@
         }
       }
     },
+    "Altitude profile of the ride so far and of the route ahead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhenprofil der bisherigen Fahrt und der kommenden Strecke"
+          }
+        }
+      }
+    },
     "Analysis" : {
       "localizations" : {
         "de" : {

@@ -7,6 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Added
+- iPhone: while navigating a planned tour with heights, the altitude profile of the ride shows in grey the profile of all that is still to ride, behind the ridden part. It joins the measured altitude, stays as it was when you leave the route, and is the whole tour while you are not on it yet (B-408).
+
 ### Removed
 - iPhone and iPad: the test for Google routes is gone again (B-404): the switch under “More › Test Tools”, the step at Google Maps and the web converter inside the app. The Google Maps app's link does not get through the sign-in windows reliably. Only GPX files and exports are imported. A shared Google Maps link still explains the way through a file (B-390).
 
