@@ -240,6 +240,126 @@
           }
         }
       }
+    },
+    "%@ to go" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch %@"
+          }
+        }
+      }
+    },
+    "Off the route" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abseits der Route"
+          }
+        }
+      }
+    },
+    "Destination reached" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel erreicht"
+          }
+        }
+      }
+    },
+    "then" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dann"
+          }
+        }
+      }
+    },
+    "Slight left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht links"
+          }
+        }
+      }
+    },
+    "Slight right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht rechts"
+          }
+        }
+      }
+    },
+    "Turn left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links abbiegen"
+          }
+        }
+      }
+    },
+    "Turn right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechts abbiegen"
+          }
+        }
+      }
+    },
+    "Sharp left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scharf links"
+          }
+        }
+      }
+    },
+    "Sharp right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scharf rechts"
+          }
+        }
+      }
+    },
+    "U-turn to the left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kehre links"
+          }
+        }
+      }
+    },
+    "U-turn to the right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kehre rechts"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

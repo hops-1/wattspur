@@ -8,6 +8,7 @@ Every DMG handed out to testers corresponds to one entry below.
 ## [Unreleased]
 
 ### Added
+- iPhone: the Live Activity shows the navigation hint (B-376). On the Lock Screen the next turn replaces the figures (arrow, distance, what is left of the tour, a round Pause button); the Dynamic Island and the small tile in CarPlay and on the Watch show the arrow and the distance. Off the route it turns orange, at the destination green. The distance updates at 500, 200 and 50 m and at the turn; no sound and no notification. The library and the iCloud schema are unchanged.
 - iPhone, iPad and Mac: “Planned vs. Ridden” (B-409). A ride that followed a planned tour opens a page with one map for both lines (tour in blue, ride in magenta, deviations in orange), the figures of both side by side and one row for each detour, shortcut or part not ridden. It opens from the ride and from the tour, which lists its rides. The library and the iCloud schema are unchanged.
 
 ## [iOS 1.8.3] – 2026-12-05

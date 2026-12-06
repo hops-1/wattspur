@@ -69,12 +69,15 @@ final class RecordingActivityController {
         lastUpdate = .now
     }
 
-    /// After a new position: only when enough time has passed or Pause changed.
-    func update(_ recording: RideRecording, force: Bool = false) {
+    /// After a new position: only when enough time has passed, Pause changed or the navigation has
+    /// something new (B-376): a new turn, another phase or the next step of the distance to the turn.
+    /// `route` is what the navigation shows; `nil` without one, which also ends the hint.
+    func update(_ recording: RideRecording, route: ActivityRoute? = nil, force: Bool = false) {
         guard let activity else { return }
-        let state = Self.state(of: recording)
+        let state = Self.state(of: recording, route: route)
         guard state != lastState else { return }
-        guard force || state.isPaused != lastState?.isPaused || state.isReady != lastState?.isReady || Date.now.timeIntervalSince(lastUpdate) >= Self.interval else { return }
+        let routeDue = route.map { $0.needsUpdate(after: lastState?.route) } ?? (lastState?.route != nil)
+        guard force || routeDue || state.isPaused != lastState?.isPaused || state.isReady != lastState?.isReady || Date.now.timeIntervalSince(lastUpdate) >= Self.interval else { return }
         lastState = state
         lastUpdate = .now
         Self.send(to: activity.id) { await $0.update(ActivityContent(state: state, staleDate: nil)) }
@@ -98,7 +101,7 @@ final class RecordingActivityController {
         }
     }
 
-    private static func state(of recording: RideRecording) -> RecordingAttributes.ContentState {
+    private static func state(of recording: RideRecording, route: ActivityRoute? = nil) -> RecordingAttributes.ContentState {
         // Rounded, so a tiny change of speed does not count as new.
         // The side value only for vehicles, to whole degrees: a bicycle's activity stays as it was.
         let lean = recording.vehicle == .eBike || recording.isPaused ? nil : recording.lastPoint?.fix.motion?.lean.rounded()
@@ -106,7 +109,7 @@ final class RecordingActivityController {
                                                 speed: (recording.currentSpeed * 36).rounded() / 36,
                                                 isPaused: recording.isPaused, lean: lean,
                                                 isReady: recording.isReady ? true : nil,
-                                                start: recording.startDate, device: device(of: recording))
+                                                start: recording.startDate, device: device(of: recording), route: route)
     }
 
     private static func device(of recording: RideRecording) -> RecordingAttributes.Device {

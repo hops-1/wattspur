@@ -58,6 +58,20 @@ enum ActivityRouteText {
         return feet < 1000 ? "\(Int((feet / 10).rounded()) * 10) ft" : ActivityFormat.distance(Double(metres))
     }
 
+    /// The name of a turn, for VoiceOver.
+    static func turn(_ hint: RouteGuidance.Hint) -> String {
+        switch (hint.kind, hint.direction) {
+        case (.slight, .left): String(localized: "Slight left")
+        case (.slight, .right): String(localized: "Slight right")
+        case (.normal, .left): String(localized: "Turn left")
+        case (.normal, .right): String(localized: "Turn right")
+        case (.sharp, .left): String(localized: "Sharp left")
+        case (.sharp, .right): String(localized: "Sharp right")
+        case (.uTurn, .left): String(localized: "U-turn to the left")
+        case (.uTurn, .right): String(localized: "U-turn to the right")
+        }
+    }
+
     /// What is left of the tour, rounded to 100 m: “18.6 km”.
     static func remaining(_ metres: Int) -> String { ActivityFormat.distance(Double(metres)) }
 }

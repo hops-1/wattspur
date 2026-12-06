@@ -25,28 +25,10 @@ struct RecordingLiveActivity: Widget {
             DynamicIsland {
                 // Beside the camera only one short line fits on each side; the rest goes below.
                 DynamicIslandExpandedRegion(.leading) {
-                    Label { Text(verbatim: ActivityFormat.distance(context.state.distance)) } icon: {
-                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                    }
-                    .font(.headline)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .dynamicIsland(verticalPlacement: .belowIfTooWide)
-                    .accessibilityLabel(Text("Distance"))
-                    .accessibilityValue(Text(verbatim: ActivityFormat.distance(context.state.distance)))
+                    IslandLeading(state: context.state)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Label { Text(verbatim: ActivityFormat.speed(context.state.speed)) } icon: {
-                        Image(systemName: "speedometer")
-                    }
-                    .font(.headline)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .dynamicIsland(verticalPlacement: .belowIfTooWide)
-                    .accessibilityLabel(Text("Speed"))
-                    .accessibilityValue(Text(verbatim: ActivityFormat.speed(context.state.speed)))
+                    IslandTrailing(state: context.state)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack(spacing: 12) {
@@ -65,24 +47,41 @@ struct RecordingLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                ActivitySymbol(context: context)
-                    .foregroundStyle(Color.track)
-            } compactTrailing: {
-                // Little room beside the island: the number large, the unit small.
-                let parts = ActivityFormat.distanceParts(context.state.distance)
-                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                    Text(verbatim: parts.number)
-                        .font(.caption.weight(.semibold))
-                    Text(verbatim: parts.unit)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                if let route = RecordingLiveActivity.hint(context.state) {
+                    RouteMark(route: route, size: 22)
+                } else {
+                    ActivitySymbol(context: context)
+                        .foregroundStyle(Color.track)
                 }
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            } compactTrailing: {
+                if let route = RecordingLiveActivity.hint(context.state), route.phase != .arrived {
+                    // The distance to the turn, or to the line: as wide as the island allows.
+                    Text(verbatim: RecordingLiveActivity.primary(route))
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                } else {
+                    // Little room beside the island: the number large, the unit small.
+                    let parts = ActivityFormat.distanceParts(context.state.distance)
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        Text(verbatim: parts.number)
+                            .font(.caption.weight(.semibold))
+                        Text(verbatim: parts.unit)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                }
             } minimal: {
-                ActivitySymbol(context: context)
-                    .foregroundStyle(Color.track)
+                if let route = RecordingLiveActivity.hint(context.state) {
+                    RouteMark(route: route, size: 20)
+                } else {
+                    ActivitySymbol(context: context)
+                        .foregroundStyle(Color.track)
+                }
             }
             .keylineTint(Color.track)
         }
@@ -92,6 +91,23 @@ struct RecordingLiveActivity: Widget {
         // your app for CarPlay”), and a `widgetURL` did not change that in the car (B-379, B-384).
         // Wattspur in CarPlay opens from its icon or the widget “This Week”.
         .supplementalActivityFamilies([.small])
+    }
+
+    /// The navigation, when it replaces the usual figures: a turn, the way back or the destination
+    /// (B-376). Not while ready, and not with only the rest of the tour to show.
+    static func hint(_ state: RecordingAttributes.ContentState) -> ActivityRoute? {
+        guard state.isReady != true, let route = state.route, route.phase != .remaining else { return nil }
+        return route
+    }
+
+    /// The large text of the hint: the distance to the turn or to the line, or the destination.
+    static func primary(_ route: ActivityRoute) -> String {
+        switch route.phase {
+        case .turn, .off:
+            route.metres.map(ActivityRouteText.distance) ?? String(localized: "Off the route")
+        case .arrived: String(localized: "Destination reached")
+        case .remaining: ""
+        }
     }
 
     /// Pause, an hourglass while ready (B-311), else the device's symbol.
@@ -131,6 +147,9 @@ private struct LockScreenView: View {
         }
     }
 
+    /// The navigation instead of the figures (B-376): a turn, the way back or the destination.
+    private var hint: ActivityRoute? { RecordingLiveActivity.hint(context.state) }
+
     /// The Lock Screen and the banner, with the buttons.
     private var medium: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -139,6 +158,12 @@ private struct LockScreenView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.track)
                 Spacer()
+                if context.state.isReady != true, let route = context.state.route, route.phase != .arrived {
+                    Text("\(ActivityRouteText.remaining(route.remaining)) to go")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.routeBlue)
+                        .monospacedDigit()
+                }
                 if context.state.isReady == true {
                     Text("Ready")
                         .font(.caption.weight(.semibold))
@@ -159,6 +184,9 @@ private struct LockScreenView: View {
                 // Auto-start (B-311): no time and no figures until the vehicle moves.
                 ReadyText()
                 CancelReadyButton()
+            } else if let hint {
+                hintRow(hint)
+                smallFigures
             } else {
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -180,6 +208,57 @@ private struct LockScreenView: View {
             }
         }
         .padding()
+    }
+
+    /// The turn large with its arrow, the turn behind it small, and a round Pause button.
+    private func hintRow(_ route: ActivityRoute) -> some View {
+        HStack(spacing: 12) {
+            RouteMark(route: route, size: 56)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: RecordingLiveActivity.primary(route))
+                    .font(.system(size: route.phase == .arrived ? 26 : 38, weight: .bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if route.phase == .off, route.metres != nil {
+                    Text("Off the route")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.routeOffText)
+                } else if let then = route.then {
+                    HStack(spacing: 5) {
+                        Text("then")
+                        TurnArrow(hint: then)
+                            .frame(width: 18, height: 18)
+                            .accessibilityLabel(Text(verbatim: ActivityRouteText.turn(then)))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RoundPauseButton(isPaused: context.state.isPaused)
+        }
+    }
+
+    /// Time, distance and speed in one small line below the hint.
+    private var smallFigures: some View {
+        HStack(spacing: 8) {
+            ElapsedTime(start: context.attributes.start(context.state))
+                .accessibilityLabel(Text("Time"))
+            Text(verbatim: "·")
+            Text(verbatim: ActivityFormat.distance(context.state.distance))
+                .accessibilityLabel(Text("Distance"))
+                .accessibilityValue(Text(verbatim: ActivityFormat.distance(context.state.distance)))
+            Text(verbatim: "·")
+            Text(verbatim: ActivityFormat.speed(context.state.speed))
+                .accessibilityLabel(Text("Speed"))
+                .accessibilityValue(Text(verbatim: ActivityFormat.speed(context.state.speed)))
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 }
 
@@ -207,6 +286,24 @@ private struct SmallTile: View {
             if context.state.isReady == true {
                 ReadyText()
                     .font(.caption)
+            } else if let route = RecordingLiveActivity.hint(context.state) {
+                // The turn or the way back instead of the figures (B-376); the speed stays small.
+                HStack(spacing: 8) {
+                    RouteMark(route: route, size: 38)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: RecordingLiveActivity.primary(route))
+                            .font(.title3.weight(.bold))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(verbatim: ActivityFormat.speed(context.state.speed))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                            .accessibilityLabel(Text("Speed"))
+                            .accessibilityValue(Text(verbatim: ActivityFormat.speed(context.state.speed)))
+                    }
+                }
             } else {
                 ElapsedTime(start: context.attributes.start(context.state))
                     .font(.title3.weight(.bold))
@@ -229,6 +326,117 @@ private struct SmallTile: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.horizontal, 2)
+    }
+}
+
+/// The tile of the navigation: the arrow of the next turn on blue, the way back on orange, the
+/// destination on green (B-376, design “A” of B-402).
+private struct RouteMark: View {
+    let route: ActivityRoute
+    var size: CGFloat
+
+    var body: some View {
+        content
+            .frame(width: size, height: size)
+            .background(fill, in: .rect(cornerRadius: size * 0.3))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: label))
+    }
+
+    @ViewBuilder private var content: some View {
+        switch route.phase {
+        case .turn:
+            if let hint = route.hint {
+                TurnArrow(hint: hint)
+                    .foregroundStyle(.white)
+                    .frame(width: size * 0.66, height: size * 0.66)
+            }
+        case .off:
+            Image(systemName: "location.slash.fill")
+                .font(.system(size: size * 0.42, weight: .bold))
+                .foregroundStyle(.white)
+        case .arrived:
+            Image(systemName: "flag.checkered")
+                .font(.system(size: size * 0.44, weight: .bold))
+                .foregroundStyle(.white)
+        case .remaining:
+            EmptyView()
+        }
+    }
+
+    private var fill: Color {
+        switch route.phase {
+        case .turn, .remaining: .routeBlue
+        case .off: .routeOff
+        case .arrived: .routeDone
+        }
+    }
+
+    private var label: String {
+        switch route.phase {
+        case .turn: route.hint.map(ActivityRouteText.turn) ?? ""
+        case .off: String(localized: "Off the route")
+        case .arrived: String(localized: "Destination reached")
+        case .remaining: ""
+        }
+    }
+}
+
+/// The left side of the expanded island: the hint with its distance, else the distance of the ride.
+private struct IslandLeading: View {
+    let state: RecordingAttributes.ContentState
+
+    var body: some View {
+        if let route = RecordingLiveActivity.hint(state) {
+            HStack(spacing: 8) {
+                RouteMark(route: route, size: 32)
+                Text(verbatim: RecordingLiveActivity.primary(route))
+                    .font(.headline.weight(.bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .dynamicIsland(verticalPlacement: .belowIfTooWide)
+        } else {
+            Label { Text(verbatim: ActivityFormat.distance(state.distance)) } icon: {
+                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+            }
+            .font(.headline)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .dynamicIsland(verticalPlacement: .belowIfTooWide)
+            .accessibilityLabel(Text("Distance"))
+            .accessibilityValue(Text(verbatim: ActivityFormat.distance(state.distance)))
+        }
+    }
+}
+
+/// The right side of the expanded island: what is left of the tour while navigating, else the speed.
+private struct IslandTrailing: View {
+    let state: RecordingAttributes.ContentState
+
+    var body: some View {
+        if state.isReady != true, let route = state.route, route.phase != .arrived {
+            Text("\(ActivityRouteText.remaining(route.remaining)) to go")
+                .font(.headline)
+                .foregroundStyle(Color.routeBlue)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicIsland(verticalPlacement: .belowIfTooWide)
+        } else {
+            Label { Text(verbatim: ActivityFormat.speed(state.speed)) } icon: {
+                Image(systemName: "speedometer")
+            }
+            .font(.headline)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .dynamicIsland(verticalPlacement: .belowIfTooWide)
+            .accessibilityLabel(Text("Speed"))
+            .accessibilityValue(Text(verbatim: ActivityFormat.speed(state.speed)))
+        }
     }
 }
 
@@ -319,6 +527,23 @@ private struct PauseButton: View {
     }
 }
 
+/// Pause and Resume as a round button beside the hint (B-376); the label is for VoiceOver.
+private struct RoundPauseButton: View {
+    let isPaused: Bool
+
+    var body: some View {
+        Button(intent: ToggleRecordingPauseIntent()) {
+            Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                .font(.title3.weight(.bold))
+                .frame(width: 44, height: 44)
+        }
+        .tint(isPaused ? .green : .orange)
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(Text(isPaused ? "Resume" : "Pause"))
+    }
+}
+
 /// What “Ready” means (B-311).
 private struct ReadyText: View {
     var body: some View {
@@ -348,5 +573,31 @@ extension Color {
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0xFF / 255, green: 0x4F / 255, blue: 0xAE / 255, alpha: 1)
             : UIColor(red: 0xC2 / 255, green: 0x18 / 255, blue: 0x7A / 255, alpha: 1)
+    })
+}
+
+extension Color {
+    /// The blue behind the arrow of a turn, a step darker in dark mode (as `PlannedTourColor.banner`).
+    static let routeBlue = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x1B / 255, green: 0x5B / 255, blue: 0xB0 / 255, alpha: 1)
+            : UIColor(red: 0x15 / 255, green: 0x65 / 255, blue: 0xC0 / 255, alpha: 1)
+    })
+    /// The tile of “off the route”, and the text beside it.
+    static let routeOff = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xA8 / 255, green: 0x5A / 255, blue: 0x0A / 255, alpha: 1)
+            : UIColor(red: 0x8B / 255, green: 0x4A / 255, blue: 0x0A / 255, alpha: 1)
+    })
+    static let routeOffText = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1, green: 0.63, blue: 0.25, alpha: 1)
+            : UIColor(red: 0.71, green: 0.33, blue: 0, alpha: 1)
+    })
+    /// The tile of “destination reached”.
+    static let routeDone = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.18, green: 0.55, blue: 0.30, alpha: 1)
+            : UIColor(red: 0.12, green: 0.45, blue: 0.24, alpha: 1)
     })
 }
