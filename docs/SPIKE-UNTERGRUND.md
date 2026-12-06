@@ -105,7 +105,15 @@ Gerechnet mit dem vorhandenen `CurvatureAnalyzer`, ausgedünnte Linie gegen die 
 
 ## Entwurf für die Anfrage an den Betreiber (nur bei Wahl A, Nils schickt sie)
 
-> Hello, I build Wattspur, a free ride app for iPhone and Mac. When a user asks for it, the app would download the zoom 14 tiles along one planned route (usually 50–200 tiles, a few MB, at most 4 parallel requests, with its own User-Agent) and read the `surface` attribute on the device. The result is stored, so a route is fetched once. Is this covered by your offline download terms, and is it fine with you? The attribution would be shown next to the result.
+> Hello,
+>
+> I am the developer of Wattspur, a small hobby project: a free ride recorder for iPhone and Mac, open source at https://github.com/hops-1/wattspur. So far only a few test users use it. I plan to release it in the App Store, and I expect the number of users to stay small.
+>
+> I would like to add one feature: when a user asks for it, the app downloads the zoom 14 tiles along one planned route (usually 50–200 tiles, a few MB, at most 4 parallel requests, with its own User-Agent) and reads the `surface` attribute on the device. The result is stored, so a route is fetched once, and there is no automatic or background loading.
+>
+> Is this covered by your offline download terms, and is it fine with you? The attribution would be shown next to the result.
+>
+> Thank you for OpenFreeMap!
 
 ## Wenn gebaut wird (Zuschnitt für B-400)
 
