@@ -16,7 +16,7 @@ import Foundation
 /// 5. The kind comes from the sum of the angles; the hint is where the turn starts.
 public struct TurnInstructions: Sendable, Equatable {
     public struct Turn: Sendable, Equatable {
-        public enum Kind: Sendable, Equatable, CaseIterable {
+        public enum Kind: String, Sendable, Equatable, CaseIterable, Codable {
             case slight, normal, sharp, uTurn
 
             /// The kind for a change of direction in degrees, either way: slight below 60, normal
@@ -31,7 +31,7 @@ public struct TurnInstructions: Sendable, Equatable {
             }
         }
 
-        public enum Direction: Sendable, Equatable {
+        public enum Direction: String, Sendable, Equatable, Codable {
             case left, right
         }
 
