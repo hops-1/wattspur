@@ -72,7 +72,7 @@ struct RecordingView: View {
                         .frame(height: 150)
                 } else if let recording = recorder.shown {
                     if isNavigating {
-                        NavigationHint(display: recorder.navigation) { endingNavigation = true }
+                        NavigationHint(display: recorder.navigation, course: recorder.movement?.course) { endingNavigation = true }
                         Divider()
                     }
                     // Swipe from the figures to the profile of the ride so far (B-277).
@@ -131,7 +131,7 @@ struct RecordingView: View {
                         Spacer(minLength: 0)
                     } else if let recording = recorder.shown {
                         if isNavigating {
-                            NavigationHint(display: recorder.navigation, compact: true) { endingNavigation = true }
+                            NavigationHint(display: recorder.navigation, course: recorder.movement?.course, compact: true) { endingNavigation = true }
                             Divider()
                         }
                         // Swipe from the figures to a small profile of the ride so far (B-277).
@@ -296,6 +296,10 @@ struct RecordingView: View {
         case .offRoute(let metres):
             marks.note = metres.map(NavigationText.distance)
             marks.isOffRoute = true
+            if let back = recorder.navigation?.back, let own = recorder.movement {
+                marks.way = (CLLocationCoordinate2D(latitude: own.latitude, longitude: own.longitude),
+                             CLLocationCoordinate2D(latitude: back.target.latitude, longitude: back.target.longitude))
+            }
         case .arrived:
             marks.goal = recorder.navigationLine.last
         case .onRoute:

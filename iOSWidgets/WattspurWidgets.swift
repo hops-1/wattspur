@@ -221,7 +221,9 @@ private struct LockScreenView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 if route.phase == .off, route.metres != nil {
-                    Text("Off the route")
+                    Text(verbatim: route.compass.map { "\(String(localized: "Off the route")) · \(ActivityRouteText.compass($0))" }
+                            ?? String(localized: "Off the route"))
+                        .lineLimit(1)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.routeOffText)
                 } else if let then = route.then {

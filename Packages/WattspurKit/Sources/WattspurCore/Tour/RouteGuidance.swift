@@ -45,6 +45,22 @@ public struct RouteGuidance: Sendable, Equatable {
         case offRoute(metresToRoute: Double?)
         /// The destination was reached; stays like that.
         case arrived
+
+        var isOff: Bool {
+            if case .offRoute = self { true } else { false }
+        }
+    }
+
+    /// The way back to the line while the ride is off it (B-378, design “B” of B-402): the nearest
+    /// place of the line still ahead, as the crow flies.
+    public struct Back: Sendable, Equatable {
+        /// Degrees clockwise from north, 0 ..< 360.
+        public var bearing: Double
+        /// Metres as the crow flies, as the screen shows them.
+        public var metres: Int
+        public var target: PlannedTour.Point
+
+        public var compass: Compass { Compass(bearing: bearing) }
     }
 
     /// What the screen shows after a position.
@@ -56,6 +72,8 @@ public struct RouteGuidance: Sendable, Equatable {
         public var remainingAscent: Int?
         /// Metres of the whole tour.
         public var length: Double
+        /// The way back while off the line; `nil` otherwise, and before the nearest place is known.
+        public var back: Back?
     }
 
     /// The next hint follows “then” when it starts at most this far behind the shown one.
@@ -98,7 +116,7 @@ public struct RouteGuidance: Sendable, Equatable {
     public var display: Display {
         if hasArrived {
             return Display(stage: .arrived, remaining: 0, remainingAscent: climb.remaining(from: progress.length),
-                           length: progress.length)
+                           length: progress.length, back: nil)
         }
         let stage: Stage = switch progress.state {
         case .approaching: .approaching(metresToRoute: progress.distanceFromRoute)
@@ -106,7 +124,17 @@ public struct RouteGuidance: Sendable, Equatable {
         case .onRoute: .onRoute(next(from: progress.distanceAlong ?? 0))
         }
         return Display(stage: stage, remaining: progress.remaining,
-                       remainingAscent: climb.remaining(from: progress.distanceAlong ?? 0), length: progress.length)
+                       remainingAscent: climb.remaining(from: progress.distanceAlong ?? 0), length: progress.length,
+                       back: stage.isOff ? back : nil)
+    }
+
+    private var back: Back? {
+        guard let position = progress.position, let along = progress.nearestAlong,
+              let target = progress.point(at: along) else { return nil }
+        let metres = GPXGeo.distance(position.latitude, position.longitude, target.latitude, target.longitude)
+        let bearing = GPXGeo.bearing(position.latitude, position.longitude, target.latitude, target.longitude)
+        return Back(bearing: (bearing + 360).truncatingRemainder(dividingBy: 360),
+                    metres: Self.shownMetres(metres), target: target)
     }
 
     private func next(from along: Double) -> Next? {

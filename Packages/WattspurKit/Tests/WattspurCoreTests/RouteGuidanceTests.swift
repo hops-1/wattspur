@@ -76,6 +76,38 @@ struct RouteGuidanceTests {
         #expect(back.stage == .onRoute(nil))
     }
 
+    @Test("Off the line the way back points to the nearest place still ahead, as the crow flies")
+    func wayBack() throws {
+        var guidance = Self.guidance(Self.straight)
+        #expect(guidance.display.back == nil)
+        Self.ride(&guidance, MadeUpRoute.along([Spot(0, 0), Spot(0, 500)]))
+        // 90 m east of the line: the line lies to the west.
+        let east = Self.ride(&guidance, MadeUpRoute.along([Spot(0, 500), Spot(90, 500)])).last!
+        let west = try #require(east.back)
+        #expect(abs(west.bearing - 270) < 3)
+        #expect(west.metres == 90)
+        #expect(west.compass == .west)
+        // Gone on to the north-east: the place ahead is north-west of the position.
+        let ahead = try #require(Self.ride(&guidance, MadeUpRoute.along([Spot(90, 500), Spot(90, 700)])).last!.back)
+        #expect(abs(ahead.bearing - 270) < 3, "nearest is abeam, not behind")
+        #expect(ahead.metres == 90)
+        // Back on the line the way back is gone.
+        let on = Self.ride(&guidance, MadeUpRoute.along([Spot(10, 710), Spot(0, 800)])).last!
+        #expect(on.back == nil)
+    }
+
+    @Test("A ride that left the line to the west is shown the way east")
+    func wayBackWest() throws {
+        var guidance = Self.guidance(Self.straight)
+        Self.ride(&guidance, MadeUpRoute.along([Spot(0, 0), Spot(0, 300)]))
+        let off = Self.ride(&guidance, MadeUpRoute.along([Spot(0, 300), Spot(-60, 300), Spot(-60, 240)])).last!
+        let back = try #require(off.back)
+        #expect(back.compass == .east || back.compass == .northEast)
+        #expect(back.bearing > 45 && back.bearing < 100)
+        // Never behind the line start: the place is not before the one left, within the slack.
+        #expect(back.target.latitude >= MadeUpRoute.points([Spot(0, 270)])[0].latitude - 1e-7)
+    }
+
     @Test("The destination is reached at the end and stays reached")
     func arrival() {
         var guidance = Self.guidance(Self.straight)

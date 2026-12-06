@@ -61,6 +61,16 @@
         }
       }
     },
+    "east" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "östlich"
+          }
+        }
+      }
+    },
     "Evening Ride" : {
       "localizations" : {
         "de" : {
@@ -77,6 +87,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letzte Fahrt"
+          }
+        }
+      }
+    },
+    "north" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nördlich"
+          }
+        }
+      }
+    },
+    "north-east" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nordöstlich"
+          }
+        }
+      }
+    },
+    "north-west" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nordwestlich"
           }
         }
       }
@@ -117,6 +157,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiter"
+          }
+        }
+      }
+    },
+    "south" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "südlich"
+          }
+        }
+      }
+    },
+    "south-east" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "südöstlich"
+          }
+        }
+      }
+    },
+    "south-west" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "südwestlich"
           }
         }
       }
@@ -357,6 +427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kehre rechts"
+          }
+        }
+      }
+    },
+    "west" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "westlich"
           }
         }
       }

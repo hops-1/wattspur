@@ -91,6 +91,10 @@ struct ActivityRouteTests {
         #expect(off.needsUpdate(after: turn(300)))
         #expect(!ActivityRoute(phase: .off, metres: 140, remaining: 3000).needsUpdate(after: off))
         #expect(ActivityRoute(phase: .remaining, remaining: 3000).needsUpdate(after: off))
+        // The direction back to the line changes (B-378).
+        let west = ActivityRoute(phase: .off, metres: 120, remaining: 3000, compass: .west)
+        #expect(ActivityRoute(phase: .off, metres: 120, remaining: 3000, compass: .north).needsUpdate(after: west))
+        #expect(!ActivityRoute(phase: .off, metres: 140, remaining: 3000, compass: .west).needsUpdate(after: west))
     }
 
     @Test("It survives the activity's storage, and a state without it reads as none")
