@@ -123,7 +123,7 @@ struct PlannedTourDetailView: View {
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
-        .tint(colourBySlope ? Color.accentColor : nil)
+        .tint(colourBySlope ? Color.track : nil)
         .help(Text("Color the route by slope"))
         .accessibilityLabel(Text("Color the route by slope"))
         .accessibilityValue(Text(colourBySlope ? LocalizedStringKey("On") : LocalizedStringKey("Off")))

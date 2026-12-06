@@ -79,7 +79,7 @@ struct BarChartCard: View {
                 x: .value("Period", bucket.interval.start, unit: grouping.component),
                 y: .value(metric.axisUnit, metric.value(bucket.aggregate))
             )
-            .foregroundStyle(index == picked ? Color.accentColor : Color.chartInactive)
+            .foregroundStyle(index == picked ? Color.track : Color.chartInactive)
             .cornerRadius(3)
             .accessibilityLabel(AnalysisFormat.bucketTitle(bucket.interval, grouping: grouping, calendar: model.calendar))
             .accessibilityValue(metric.formatted(bucket.aggregate))

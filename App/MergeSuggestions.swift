@@ -53,7 +53,7 @@ struct MergeSuggestionBanner: View {
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "arrow.triangle.merge")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.track)
             }
             HStack {
                 Spacer()
@@ -64,7 +64,7 @@ struct MergeSuggestionBanner: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
-        .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color.track.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .contain)
     }
 }

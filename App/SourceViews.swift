@@ -89,7 +89,7 @@ struct SourceFilterMenu: View {
                 .padding(.trailing, 9)
                 .padding(.vertical, 3)
                 .background(.quaternary.opacity(0.6), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.accentColor, lineWidth: effective.isActive ? 1.5 : 0))
+                .overlay(Capsule().strokeBorder(Color.track, lineWidth: effective.isActive ? 1.5 : 0))
                 .contentShape(Capsule())
             }
             .menuStyle(.button)

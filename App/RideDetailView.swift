@@ -219,7 +219,7 @@ extension RideDetailContent {
                 Label { Text("Route: \(group.name)") } icon: { Image(systemName: "point.3.connected.trianglepath.dotted") }
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.track)
             .help(Text("Show the rides on this route in the list"))
         }
     }
@@ -343,7 +343,7 @@ extension RideDetailContent {
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
-        .tint(sideBySide ? Color.accentColor : nil)
+        .tint(sideBySide ? Color.track : nil)
         .help(Text("Show the map beside the charts"))
         .accessibilityLabel(Text("Show the map beside the charts"))
         .accessibilityValue(Text(sideBySide ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
@@ -380,117 +380,10 @@ extension RideDetailContent {
                 .padding(12)
             }
             .overlay(alignment: .topLeading) {
-                HStack(spacing: 8) {
-                    // The new stretches (red) against the ones ridden before (blue), or a plain track (B-115, B-413).
-                    if hasNewPaths {
-                        let on = showsNew
-                        Button {
-                            colourByNew = !on
-                            if colourByNew { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
-                        } label: {
-                            Image(systemName: "sparkles")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .tint(on ? Color.accentColor : nil)
-                        .help(Text("Mark new roads"))
-                        .accessibilityLabel(Text("Mark new roads"))
-                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                        .accessibilityAddTraits(.isToggle)
-                    }
-                    if !curves.isEmpty {
-                        Button {
-                            colourByNew = false
-                            colourByCurves.toggle()
-                            if colourByCurves { colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
-                        } label: {
-                            Image(systemName: "road.lanes.curved.right")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .tint(colourByCurves ? Color.accentColor : nil)
-                        .help(Text("Color the route by curves"))
-                        .accessibilityLabel(Text("Color the route by curves"))
-                        .accessibilityValue(Text(colourByCurves ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                        .accessibilityAddTraits(.isToggle)
-                    }
-                    // One colouring at a time: curves or lean angle (B-247).
-                    if !leanStretches.isEmpty {
-                        let on = showsLean
-                        Button {
-                            colourByNew = false
-                            colourByLean = !on
-                            if colourByLean { colourByCurves = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
-                        } label: {
-                            Image(systemName: "angle")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .tint(on ? Color.accentColor : nil)
-                        .help(motion?.side == .lateralAcceleration ? Text("Color the route by lateral acceleration")
-                                                                   : Text("Color the route by lean angle"))
-                        .accessibilityLabel(motion?.side == .lateralAcceleration ? Text("Color the route by lateral acceleration")
-                                                                                 : Text("Color the route by lean angle"))
-                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                        .accessibilityAddTraits(.isToggle)
-                    }
-                    // Or by road surface (B-248).
-                    if !surfaceStretches.isEmpty {
-                        let on = showsSurface
-                        Button {
-                            colourByNew = false
-                            colourBySurface = !on
-                            if colourBySurface { colourByCurves = false; colourByLean = false; colourByElevation = false; colourBySlope = false }
-                        } label: {
-                            Image(systemName: "road.lanes")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .tint(on ? Color.accentColor : nil)
-                        .help(Text("Color the route by road surface"))
-                        .accessibilityLabel(Text("Color the route by road surface"))
-                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                        .accessibilityAddTraits(.isToggle)
-                    }
-                    // Or by height (B-063).
-                    if elevation != nil {
-                        let on = showsElevation
-                        Button {
-                            colourByNew = false
-                            colourByElevation = !on
-                            if colourByElevation { colourByCurves = false; colourByLean = false; colourBySurface = false; colourBySlope = false }
-                        } label: {
-                            Image(systemName: "mountain.2")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .tint(on ? Color.accentColor : nil)
-                        .help(Text("Color the route by elevation"))
-                        .accessibilityLabel(Text("Color the route by elevation"))
-                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                        .accessibilityAddTraits(.isToggle)
-                    }
-                    // Or by slope, on the map and in the elevation chart (B-396).
-                    if slope != nil {
-                        let on = showsSlope
-                        Button {
-                            colourByNew = false
-                            colourBySlope = !on
-                            if colourBySlope { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false }
-                        } label: {
-                            Image(systemName: "chart.line.uptrend.xyaxis")
-                        }
-                        .buttonStyle(.glass)
-                        .buttonBorderShape(.circle)
-                        .tint(on ? Color.accentColor : nil)
-                        .help(Text("Color the route by slope"))
-                        .accessibilityLabel(Text("Color the route by slope"))
-                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
-                        .accessibilityAddTraits(.isToggle)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.top, RideMapView.topBelowScale)
+                // One colouring of the track at a time, or one colour (B-247, B-248, B-063, B-396, B-413).
+                trackColouringMenu
+                    .padding(.horizontal, 12)
+                    .padding(.top, RideMapView.topBelowScale)
             }
     }
 
@@ -587,6 +480,88 @@ extension RideDetailContent {
         return kinds.map { kind in RecordBanner.Held(kind: kind, nextBest: others.first { $0.kind == kind }?.value) }
     }
 
+    /// What the map colours the track by; `plain` is one colour, as on the iPhone (B-413).
+    private enum Colouring: Hashable {
+        case curves, lean, surface, elevation, slope, newPaths, plain
+
+        var symbol: String {
+            switch self {
+            case .curves: "road.lanes.curved.right"
+            case .lean: "angle"
+            case .surface: "road.lanes"
+            case .elevation: "mountain.2"
+            case .slope: "chart.line.uptrend.xyaxis"
+            case .newPaths: "sparkles"
+            case .plain: "scribble"
+            }
+        }
+
+        func name(side: SideMeasure) -> LocalizedStringKey {
+            switch self {
+            case .curves: "Curves"
+            case .lean: side == .lateralAcceleration ? "Lateral Acceleration" : "Lean Angle"
+            case .surface: "Surface"
+            case .elevation: "Route Elevation"
+            case .slope: "Slope"
+            case .newPaths: "New Roads"
+            case .plain: "Plain"
+            }
+        }
+    }
+
+    private var colouringOptions: [Colouring] {
+        var options: [Colouring] = []
+        if !curves.isEmpty { options.append(.curves) }
+        if !leanStretches.isEmpty { options.append(.lean) }
+        if !surfaceStretches.isEmpty { options.append(.surface) }
+        if elevation != nil { options.append(.elevation) }
+        if slope != nil { options.append(.slope) }
+        if hasNewPaths { options.append(.newPaths) }
+        return options + [.plain]
+    }
+
+    private var colouring: Binding<Colouring> {
+        Binding {
+            if showsCurves { return .curves }
+            if showsLean { return .lean }
+            if showsSurface { return .surface }
+            if showsElevation { return .elevation }
+            if showsSlope { return .slope }
+            if showsNew { return .newPaths }
+            return .plain
+        } set: { choice in
+            colourByCurves = choice == .curves
+            colourByLean = choice == .lean
+            colourBySurface = choice == .surface
+            colourByElevation = choice == .elevation
+            colourBySlope = choice == .slope
+            colourByNew = choice == .newPaths
+        }
+    }
+
+    /// The button on the map: the chosen colouring in the track colour, the others in its menu.
+    private var trackColouringMenu: some View {
+        let side = motion?.side ?? .leanAngle
+        let selected = colouring.wrappedValue
+        return Menu {
+            Picker("Track Colour", selection: colouring) {
+                ForEach(colouringOptions, id: \.self) { option in
+                    Label(option.name(side: side), systemImage: option.symbol).tag(option)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label(selected.name(side: side), systemImage: selected.symbol)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.glass)
+        .tint(Color.track)
+        .fixedSize()
+        .help(Text("Track Colour"))
+        .accessibilityLabel(Text("Track Colour"))
+        .accessibilityValue(Text(selected.name(side: side)))
+    }
+
     /// Whether the map marks the new stretches: chosen, and no colouring on the route (B-247, B-278).
     private var showsNew: Bool {
         colourByNew && hasNewPaths && !showsCurves && !showsLean && !showsSurface && !showsElevation && !showsSlope
@@ -641,7 +616,7 @@ private struct RecordBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "star.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.track)
                 .accessibilityHidden(true)
             Text("\(Text(records.count == 1 ? "Record:" : "Records:").bold()) \(text)")
                 .font(.callout)
@@ -651,7 +626,7 @@ private struct RecordBanner: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
-        .background(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor.opacity(0.6)))
+        .background(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.track.opacity(0.6)))
         .accessibilityElement(children: .combine)
     }
 }
@@ -861,13 +836,13 @@ private struct RecordTag: View {
     var body: some View {
         // Text in the primary colour, so it stays readable; the star carries the accent.
         HStack(spacing: 3) {
-            Image(systemName: "star.fill").foregroundStyle(Color.accentColor)
+            Image(systemName: "star.fill").foregroundStyle(Color.track)
             Text("Record").foregroundStyle(.primary)
         }
         .font(.caption2.bold())
         .padding(.horizontal, 6)
         .padding(.vertical, 1)
-        .background(Color.accentColor.opacity(0.16), in: Capsule())
+        .background(Color.track.opacity(0.16), in: Capsule())
     }
 }
 

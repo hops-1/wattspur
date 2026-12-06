@@ -123,13 +123,13 @@ struct ImportLogView: View {
         VStack(spacing: 8) {
             Image(systemName: "square.and.arrow.down")
                 .font(.system(size: 28))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.track)
             Text("Drop FIT or GPX files here").font(.headline)
             Button("Choose Files…") { showingImporter = true }
         }
         .frame(maxWidth: .infinity, minHeight: 140)
-        .background(Color.accentColor.opacity(isDropTargeted ? 0.16 : 0.07), in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.accentColor.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [7, 5])))
+        .background(Color.track.opacity(isDropTargeted ? 0.16 : 0.07), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.track.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [7, 5])))
         .dropDestination(for: URL.self) { urls, _ in
             importFiles(urls)
             return true
@@ -140,7 +140,7 @@ struct ImportLogView: View {
         @Bindable var watcher = watcher
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Image(systemName: "folder").foregroundStyle(Color.accentColor)
+                Image(systemName: "folder").foregroundStyle(Color.track)
                 Text("Watched folder").font(.headline)
                 Spacer()
                 Toggle(isOn: $watcher.isEnabled) { Text("Watched folder") }
@@ -261,7 +261,7 @@ private struct LogEntryRow: View {
                 if let suggestion {
                     Label(suggestion.message, systemImage: "arrow.triangle.merge")
                         .font(.caption)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.track)
                         .lineLimit(2)
                 }
             }

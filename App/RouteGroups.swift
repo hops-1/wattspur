@@ -43,7 +43,7 @@ struct RouteSuggestionBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "point.3.connected.trianglepath.dotted")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.track)
             }
             HStack {
                 Spacer()
@@ -54,7 +54,7 @@ struct RouteSuggestionBanner: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
-        .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color.track.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .contain)
     }
 }
@@ -167,7 +167,7 @@ struct RouteJoinNoticeHost: View {
             if let join = similarity.joined, let group = routeGroups.first(where: { $0.id == join.routeID }) {
                 HStack(spacing: 12) {
                     Image(systemName: "point.3.connected.trianglepath.dotted")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.track)
                         .accessibilityHidden(true)
                     text(join.rideIDs.count, route: group.name)
                         .font(.callout)

@@ -36,7 +36,7 @@ struct RideReport {
         // colour is white then, so no blue shows between them, where it would read as a step.
         let line = PDFExport.MapLine(
             coordinates: route.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
-            color: pieces.isEmpty ? NSColor.controlAccentColor : .white, showsEndpoints: true,
+            color: pieces.isEmpty ? NSColor(Color.track) : .white, showsEndpoints: true,
             joinTicks: JoinTick.ticks(of: joins))
         let map = await PDFExport.mapImage([line] + pieces, mapType: mapType, size: CGSize(width: PDFExport.contentWidth, height: 380))
         let firstPage = VStack(alignment: .leading, spacing: 20) {

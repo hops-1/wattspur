@@ -17,7 +17,7 @@ extension RidesMapStyle {
         self.init(rides: rides, highlighted: highlighted, selected: selected, focused: focused, mode: mode, dark: dark,
                   highlightColor: { index in resolved { NSColor(ComparisonStyle.color(index)) } },
                   highlightDash: ComparisonStyle.dash,
-                  accent: resolved { NSColor.controlAccentColor })
+                  accent: resolved { NSColor(Color.track) })
     }
 }
 

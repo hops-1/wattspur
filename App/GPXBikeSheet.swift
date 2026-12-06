@@ -30,9 +30,9 @@ struct GPXBikeSheet: View {
             HStack(spacing: 14) {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.track)
                     .frame(width: 44, height: 44)
-                    .background(Color.accentColor.opacity(0.14), in: Circle())
+                    .background(Color.track.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Which vehicle?").font(.title3.bold())
@@ -139,12 +139,12 @@ private struct BikeChoiceRow: View {
                 }
                 Spacer()
                 Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isSelected ? Color.track : Color.secondary)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(isSelected ? Color.accentColor.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+            .background(isSelected ? Color.track.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
             .contentShape(RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)

@@ -1,6 +1,6 @@
 # Farben auf iPhone, iPad und Mac: Abgleich und Vorschlag
 
-Stand: 6.12.2026 · Wunsch Nils: „das Farbschema auf iPhone/iPad und Mac in allen Ansichten gleich“ · aus dem Code gelesen, nicht am Bildschirm geprüft
+Stand: 6.12.2026 (App-Farbe am Mac und Spur magenta gebaut, Rest offen) · Wunsch Nils: „das Farbschema auf iPhone/iPad und Mac in allen Ansichten gleich“ · aus dem Code gelesen, nicht am Bildschirm geprüft
 
 ## Schon gleich
 
@@ -30,6 +30,6 @@ Diese Farben kommen aus dem Kit (`MapPalette`) oder aus `Shared/` und sind auf a
 2. **Spur:** Magenta auf allen Geräten. `RouteColors.mac` nimmt `MapPalette.track` statt der Akzentfarbe des Systems (Abweichung 2).
 3. **Neu und schon gefahren:** „Schon gefahren“ ist die Spur selbst (Magenta), „Neu“ bleibt Orange. Damit ist das Blau frei für die geplante Tour, und der Mac sieht aus wie das iPhone. Am iPhone und iPad kommt „Neue Wege“ später als Eintrag im Menü der Spurfarbe dazu (neue Story), die Mac-Legende „Wege“ passt sich an.
 4. **Diagramme am iPhone:** Tempo, Trittfrequenz, Leistung und Schräglage aus `MapPalette`, Höhe und Puls bekommen je ein Paar dort.
-5. **App-Farbe am Mac:** Entscheidung für Nils. A: Magenta wie am iPhone (`.tint(MapPalette.track)` an der Wurzel). B: Akzentfarbe des Systems behalten, nur die Daten sind gleich. Ich empfehle B: Macs gehören der Akzentfarbe des Nutzers, die Daten sind das, was gleich aussehen soll.
+5. **App-Farbe am Mac:** Entscheidung Nils am 6.12.2026: **A, Magenta wie am iPhone.** Gebaut (PR 408): `Color.track` am Mac, `.tint(Color.track)` an den Fenstern, die Spur und alle Stellen mit `accentColor` oder `controlAccentColor` nehmen `MapPalette.track`. Offen bleiben die Punkte 1 bis 4 (Diagramme am iPhone, `MapPalette` für Höhe und Puls, „Neue Wege“ am iPhone).
 
 Aufwand: S bis M, kein neues Feld, keine Schema-Änderung.

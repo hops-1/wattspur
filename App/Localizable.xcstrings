@@ -382,22 +382,22 @@
         }
       }
     },
-    "Mark new roads" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Wege markieren"
-          }
-        }
-      }
-    },
     "Moves the library into a folder “Damaged Library” beside it and opens Wattspur with an empty one. With iCloud, the synced rides come back." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verschiebt die Mediathek in einen Ordner „Damaged Library“ daneben und öffnet Wattspur mit einer leeren. Mit iCloud kommen die synchronisierten Fahrten zurück."
+          }
+        }
+      }
+    },
+    "New Roads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Wege"
           }
         }
       }
@@ -418,6 +418,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neu öffnen"
+          }
+        }
+      }
+    },
+    "Plain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfarbig"
           }
         }
       }
@@ -658,6 +668,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optionen der Tour"
+          }
+        }
+      }
+    },
+    "Track Colour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe der Spur"
           }
         }
       }

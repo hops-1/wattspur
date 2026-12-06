@@ -125,7 +125,7 @@ private struct MergeTimeline: View {
                                 .lineLimit(1)
                                 .padding(.horizontal, 6)
                                 .frame(width: max(2, seconds(segment) * scale), height: 24, alignment: .leading)
-                                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 4))
+                                .background(Color.track, in: RoundedRectangle(cornerRadius: 4))
                                 .foregroundStyle(.white)
                         case .pause(_, let gap):
                             Text("\(Int((gap / 60).rounded())) min pause")

@@ -165,10 +165,10 @@ struct AnalysisView: View {
             .accessibilityLabel(Text("Analyze all rides instead"))
         }
         .font(.callout.weight(.semibold))
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(Color.track)
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
-        .background(Color.accentColor.opacity(0.14), in: Capsule())
+        .background(Color.track.opacity(0.14), in: Capsule())
     }
 
     // MARK: Trends

@@ -35,7 +35,7 @@ struct RecordNoticeView: View {
                 .font(.system(size: 17))
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
-                .background(Color.accentColor, in: Circle())
+                .background(Color.track, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: notice.title).font(.headline)
@@ -116,7 +116,7 @@ struct YearTileView: View {
                     Image(systemName: "chevron.right").font(.caption2.bold())
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.track)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: "\(km) km").font(.title2.bold())
                     Text("· \(review.aggregate.rideCount) rides").font(.callout).foregroundStyle(.secondary)
@@ -126,8 +126,8 @@ struct YearTileView: View {
                     ForEach(review.months.indices, id: \.self) { i in
                         let distance = review.months[i].distance
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(i == month ? Color.accentColor
-                                  : distance > 0 ? Color.accentColor.opacity(0.45) : Color.secondary.opacity(0.2))
+                            .fill(i == month ? Color.track
+                                  : distance > 0 ? Color.track.opacity(0.45) : Color.secondary.opacity(0.2))
                             .frame(height: max(2, distance / maxKm * 22))
                             .frame(maxWidth: .infinity)
                     }
@@ -137,7 +137,7 @@ struct YearTileView: View {
             .padding(.vertical, 10)
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+            .background(Color.track.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)

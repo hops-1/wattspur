@@ -58,7 +58,7 @@ struct PlannedToursView: View {
         .overlay {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
+                    .strokeBorder(Color.track, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
                     .padding(6)
                     .allowsHitTesting(false)
             }
@@ -136,7 +136,7 @@ struct PlannedToursView: View {
             Button { showingFilters.toggle() } label: {
                 Image(systemName: filtering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                     .font(.title3)
-                    .foregroundStyle(filtering ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(filtering ? Color.track : Color.secondary)
             }
             .buttonStyle(.plain)
             .help(Text("Filter"))

@@ -84,12 +84,12 @@ private struct GoalCard: View {
             }
             .monospacedDigit()
             ProgressView(value: min(1, progress.current.fraction))
-                .tint(Color.accentColor)
+                .tint(Color.track)
                 .accessibilityLabel(Text(verbatim: "\(HighlightsFormat.title(progress.period)), \(HighlightsFormat.title(metric))"))
                 .accessibilityValue(Text(verbatim: "\(HighlightsFormat.number(metric, progress.current.value)) \(ofTarget)"))
             HStack(spacing: 6) {
                 if progress.current.isReached {
-                    Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(Color.accentColor)
+                    Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(Color.track)
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: note).font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -127,7 +127,7 @@ private struct GoalCard: View {
             HStack(alignment: .bottom, spacing: 4) {
                 ForEach(results) { result in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(result.isReached ? Color.accentColor : Color.accentColor.opacity(0.4))
+                        .fill(result.isReached ? Color.track : Color.track.opacity(0.4))
                         .frame(height: max(3, min(1, result.fraction) * 28))
                         .frame(maxWidth: .infinity)
                         .help(Text(verbatim: result.fraction.formatted(.percent.precision(.fractionLength(0)))))

@@ -7,8 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
-### Added
-- Mac: a button on the map of a ride switches “New – never ridden before” against “Ridden before” on and off (B-413). Off, the track has one colour, as on the iPhone; the choice is remembered. A colouring of the track (curves, lean, surface, height, slope) still hides it.
+### Changed
+- Mac: the colour of the app and of a ride's track is the magenta of the iPhone instead of the system accent colour (B-412). Buttons, switches and selections, the plain track and “Ridden before” on the map are magenta.
+- Mac: the map of a ride has one button for the track colour, as on the iPhone (B-413): curves, lean angle, surface, height, slope, “New Roads” (new against ridden before) or “Plain”, one colour. The choice is remembered. Before, the colourings were separate switches, and a plain track was possible only by chance.
 
 ## [iOS 1.9.1 · Mac 1.12.1] – 2026-12-06
 

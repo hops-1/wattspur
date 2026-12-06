@@ -663,7 +663,7 @@ struct SidebarRail: View {
             .padding(.vertical, 8)
             .padding(.horizontal, compact ? 0 : 6)
             .frame(maxWidth: .infinity, alignment: compact ? .center : .leading)
-            .background(selected ? Color.accentColor.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .background(selected ? Color.track.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -702,7 +702,7 @@ struct SidebarRail: View {
             HStack(spacing: 10) {
                 Image(systemName: systemImage)
                     .font(.system(size: compact ? 17 : 14))
-                    .foregroundStyle(selected ? Color.accentColor : .secondary)
+                    .foregroundStyle(selected ? Color.track : .secondary)
                     .frame(width: 22)
                 if !compact {
                     Text(title)
@@ -717,7 +717,7 @@ struct SidebarRail: View {
             .padding(.vertical, 7)
             .padding(.horizontal, compact ? 0 : 8)
             .frame(maxWidth: .infinity, alignment: compact ? .center : .leading)
-            .background(selected ? Color.accentColor.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .background(selected ? Color.track.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
             .contentShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
