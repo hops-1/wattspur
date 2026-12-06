@@ -84,7 +84,7 @@ struct YearReviewContent: View {
         let data = months
         return Chart(Array(data.enumerated()), id: \.offset) { index, month in
             BarMark(x: .value("Month", month.label), y: .value("Kilometres", month.km))
-                .foregroundStyle(index == best ? Color.accentColor : Color.accentColor.opacity(0.45))
+                .foregroundStyle(index == best ? Color.track : Color.track.opacity(0.45))
                 .cornerRadius(4)
                 .annotation(position: .top, spacing: 2) {
                     if month.km > 0 {
@@ -107,7 +107,7 @@ struct YearReviewContent: View {
             ForEach(review.records) { record in
                 HStack(spacing: 10) {
                     Image(systemName: "star")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.track)
                         .accessibilityHidden(true)
                     Text(verbatim: HighlightsFormat.title(record.kind))
                     Spacer()
@@ -253,7 +253,7 @@ struct YearHeatmap: View {
         if let date {
             let day = byDay[date]
             let shape = RoundedRectangle(cornerRadius: 3)
-            let fill: Color = if let day { Color.accentColor.opacity(Self.shades[day.level - 1]) } else { Color.secondary.opacity(0.14) }
+            let fill: Color = if let day { Color.track.opacity(Self.shades[day.level - 1]) } else { Color.secondary.opacity(0.14) }
             Group {
                 if date > today {
                     shape.strokeBorder(.separator)
@@ -281,7 +281,7 @@ struct YearHeatmap: View {
             RoundedRectangle(cornerRadius: 3).fill(Color.secondary.opacity(0.14)).frame(width: 12, height: 12)
                 .help(Text(verbatim: "0 km"))
             ForEach(Self.shades.indices, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 3).fill(Color.accentColor.opacity(Self.shades[i]))
+                RoundedRectangle(cornerRadius: 3).fill(Color.track.opacity(Self.shades[i]))
                     .frame(width: 12, height: 12)
                     .help(Text(verbatim: legendRange(i + 1)))
             }

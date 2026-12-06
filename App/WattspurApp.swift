@@ -140,18 +140,22 @@ struct WattspurApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if let libraryFailure {
-                LibraryErrorView(error: libraryFailure)
-                    .environment(backup)
-            } else {
-                mainWindow
+            Group {
+                if let libraryFailure {
+                    LibraryErrorView(error: libraryFailure)
+                        .environment(backup)
+                } else {
+                    mainWindow
+                }
             }
+            .tint(Color.track)
         }
         .modelContainer(container)
         .defaultSize(width: 1280, height: 860)
         .commands { commands }
 
         Window("Import", id: "importLog") {
+            Group {
             if libraryFailure != nil {
                 LibraryClosedNote()
             } else {
@@ -161,21 +165,26 @@ struct WattspurApp: App {
                     .environment(watcher)
                     .environment(mergeSuggestions)
             }
+            }
+            .tint(Color.track)
         }
         .modelContainer(container)
         .defaultSize(width: 860, height: 700)
 
         Settings {
-            if libraryFailure != nil {
-                LibraryClosedNote()
-            } else {
-                SettingsView()
-                    .environment(library)
-                    .environment(watcher)
-                    .environment(curvyRoads)
-                    .environment(iCloudSync)
-                    .environment(\.librarySyncs, iCloudSync.isActive)
+            Group {
+                if libraryFailure != nil {
+                    LibraryClosedNote()
+                } else {
+                    SettingsView()
+                        .environment(library)
+                        .environment(watcher)
+                        .environment(curvyRoads)
+                        .environment(iCloudSync)
+                        .environment(\.librarySyncs, iCloudSync.isActive)
+                }
             }
+            .tint(Color.track)
         }
         .modelContainer(container)
 

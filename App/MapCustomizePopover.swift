@@ -129,7 +129,7 @@ private struct MapStyleTile: View {
                     .padding(3)
                     .overlay {
                         RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2.5)
+                            .strokeBorder(isSelected ? Color.track : .clear, lineWidth: 2.5)
                     }
                 Text(label)
                     .font(.callout)

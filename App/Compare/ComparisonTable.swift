@@ -149,7 +149,7 @@ private extension View {
         padding(.horizontal, 12)
             .padding(.vertical, 7)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(highlighted ? Color.accentColor.opacity(0.12) : .clear)
+            .background(highlighted ? Color.track.opacity(0.12) : .clear)
             .overlay(alignment: .leading) { Divider().opacity(0.6) }
     }
 }
@@ -234,7 +234,7 @@ private struct ComparisonValueCell: View {
                 if isBest {
                     Image(systemName: "star.fill")
                         .font(.caption)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.track)
                 }
                 Text(verbatim: value)
                     .fontWeight(isBest ? .bold : .regular)

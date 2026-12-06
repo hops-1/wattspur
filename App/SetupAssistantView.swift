@@ -33,7 +33,7 @@ struct SetupAssistantView: View {
             HStack(spacing: 8) {
                 ForEach(1...Self.stepCount, id: \.self) { index in
                     Capsule()
-                        .fill(index <= step ? Color.accentColor : Color.secondary.opacity(0.3))
+                        .fill(index <= step ? Color.track : Color.secondary.opacity(0.3))
                         .frame(width: index == step ? 22 : 6, height: 6)
                 }
                 Spacer()
@@ -103,7 +103,7 @@ struct SetupAssistantView: View {
         VStack(spacing: 14) {
             Image(systemName: "bicycle")
                 .font(.system(size: 48))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.track)
             Text("Welcome to Wattspur").font(.largeTitle.bold())
             Text("Wattspur analyses the rides you export from the Bosch eBike Flow app – locally on your Mac, without an account or subscription.")
                 .multilineTextAlignment(.center)
@@ -240,7 +240,7 @@ struct SetupAssistantView: View {
         VStack(spacing: 14) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 48))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.track)
             Text("All set").font(.largeTitle.bold())
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
                 GridRow {
@@ -335,8 +335,8 @@ private struct ExportStep: View {
             Text(verbatim: "\(number)")
                 .font(.caption.bold())
                 .frame(width: 24, height: 24)
-                .background(Color.accentColor.opacity(0.15), in: Circle())
-                .foregroundStyle(Color.accentColor)
+                .background(Color.track.opacity(0.15), in: Circle())
+                .foregroundStyle(Color.track)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.semibold)
                 Text(detail).font(.caption).foregroundStyle(.secondary)

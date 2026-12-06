@@ -166,10 +166,10 @@ struct AllRidesMapView: View {
             .accessibilityLabel(Text("Show the map's own period instead"))
         }
         .font(.callout.weight(.semibold))
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(Color.track)
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
-        .background(Color.accentColor.opacity(0.14), in: Capsule())
+        .background(Color.track.opacity(0.14), in: Capsule())
     }
 
     private var periodControls: some View {

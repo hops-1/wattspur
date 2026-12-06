@@ -53,7 +53,7 @@ struct RecordsContent: View {
         let holder = record.rideIDs.first.flatMap { rides[$0] }
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Image(systemName: "star").foregroundStyle(Color.accentColor).accessibilityHidden(true)
+                Image(systemName: "star").foregroundStyle(Color.track).accessibilityHidden(true)
                 Text(verbatim: HighlightsFormat.title(record.kind)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 if isNew(record) { NewBadge() }
@@ -107,8 +107,8 @@ private struct NewBadge: View {
             .font(.caption2.bold())
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
-            .background(Color.accentColor.opacity(0.18), in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.accentColor))
+            .background(Color.track.opacity(0.18), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.track))
     }
 }
 

@@ -15,7 +15,7 @@ struct BikesHintBanner: View {
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
-                .background(Color.accentColor, in: Circle())
+                .background(Color.track, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text("New in 1.5: Set up your bikes").font(.headline)
@@ -34,7 +34,7 @@ struct BikesHintBanner: View {
         .padding(14)
         .frame(maxWidth: 760)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.accentColor.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.track.opacity(0.5)))
         .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("New in 1.5: Set up your bikes"))

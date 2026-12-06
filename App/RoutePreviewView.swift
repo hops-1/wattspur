@@ -38,7 +38,7 @@ struct RoutePreviewView: View {
             func point(_ p: RoutePreview.Point) -> CGPoint {
                 CGPoint(x: inset + p.x * side, y: inset + p.y * side)
             }
-            let color: Color = onAccent ? .white : .accentColor
+            let color: Color = onAccent ? .white : .track
             for segment in preview.segments {
                 var path = Path()
                 for (i, p) in segment.enumerated() {
@@ -48,7 +48,7 @@ struct RoutePreviewView: View {
             }
             if let start = preview.start {
                 let dot = CGRect(x: point(start).x - 2.6, y: point(start).y - 2.6, width: 5.2, height: 5.2)
-                context.fill(Path(ellipseIn: dot.insetBy(dx: -1.2, dy: -1.2)), with: .color(onAccent ? .accentColor : Color(nsColor: .windowBackgroundColor)))
+                context.fill(Path(ellipseIn: dot.insetBy(dx: -1.2, dy: -1.2)), with: .color(onAccent ? .track : Color(nsColor: .windowBackgroundColor)))
                 context.fill(Path(ellipseIn: dot), with: .color(.green))
             }
         }

@@ -32,7 +32,7 @@ extension RouteColors {
     static func mac(dark: Bool, accent: Color? = nil) -> RouteColors {
         var colors = RouteColors(accent: CGColor(gray: 0, alpha: 1), noHeight: CGColor(gray: 0.5, alpha: 1))
         NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance {
-            colors = RouteColors(accent: accent.map { NSColor($0).cgColor } ?? NSColor.controlAccentColor.cgColor,
+            colors = RouteColors(accent: accent.map { NSColor($0).cgColor } ?? NSColor(Color.track).cgColor,
                                  noHeight: NSColor.systemGray.cgColor)
         }
         return colors
@@ -356,7 +356,7 @@ private struct NewPathsLegend: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Paths").font(.caption.weight(.bold))
             row(Color.newPaths, width: 4.5, text: "New – never ridden before")
-            row(Color.accentColor, width: 4.5, text: "Ridden before")
+            row(Color.track, width: 4.5, text: "Ridden before")
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)

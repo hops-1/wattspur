@@ -242,7 +242,7 @@ struct RideListView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
+                    .background(Color.track.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
                     .padding(.horizontal, 12)
                     .padding(.top, 8)
             } else if activeSimilarFilter == nil, yearRides.contains(where: { $0.countsInTotals(sport: sport) }) {
@@ -346,7 +346,7 @@ struct RideListView: View {
         .overlay {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
+                    .strokeBorder(Color.track, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
                     .padding(6)
                     .allowsHitTesting(false)
             }
@@ -508,10 +508,10 @@ struct RideListView: View {
             .help(Text("Show all rides"))
             .accessibilityLabel(Text("Show all rides"))
         }
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(Color.track)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(Color.accentColor.opacity(0.12), in: Capsule())
+        .background(Color.track.opacity(0.12), in: Capsule())
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
@@ -532,10 +532,10 @@ struct RideListView: View {
             .help(Text("Show all rides"))
             .accessibilityLabel(Text("Show all rides"))
         }
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(Color.track)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(Color.accentColor.opacity(0.12), in: Capsule())
+        .background(Color.track.opacity(0.12), in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Rides of \(label)"))
         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -575,7 +575,7 @@ struct RideListView: View {
         return Button { showingSliders.toggle() } label: {
             Image(systemName: "slider.horizontal.3")
                 .font(.system(size: 16))
-                .foregroundStyle(filtering ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                .foregroundStyle(filtering ? AnyShapeStyle(Color.track) : AnyShapeStyle(.secondary))
         }
         .buttonStyle(.plain)
         .help(Text("Filter by length and ascent"))
@@ -622,7 +622,7 @@ struct RideListView: View {
         } label: {
             Image(systemName: isFiltered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .font(.system(size: 18))
-                .foregroundStyle(isFiltered ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                .foregroundStyle(isFiltered ? AnyShapeStyle(Color.track) : AnyShapeStyle(.secondary))
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -876,7 +876,7 @@ struct RideRow: View {
                 if isRecord {
                     Image(systemName: "star.fill")
                         .font(.caption)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.track)
                         .help(Text("Holds a record"))
                         .accessibilityLabel(Text("Holds a record"))
                 }

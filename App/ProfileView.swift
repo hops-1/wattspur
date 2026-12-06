@@ -355,7 +355,7 @@ struct RiderAvatar: View {
                     .font(.system(size: size * 0.4, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.accentColor)
+                    .background(Color.track)
             }
         }
         .frame(width: size, height: size)
@@ -390,7 +390,7 @@ private struct BikeTile: View {
                             .font(.system(size: 16))
                             .foregroundStyle(isActive ? Color.orange : Color.secondary)
                             .frame(width: 32, height: 32)
-                            .background(isActive ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05), in: Circle())
+                            .background(isActive ? Color.track.opacity(0.14) : Color.primary.opacity(0.05), in: Circle())
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -429,7 +429,7 @@ private struct BikeTile: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(isActive ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.separator), lineWidth: isActive ? 2 : 1)
+                .strokeBorder(isActive ? AnyShapeStyle(Color.track) : AnyShapeStyle(.separator), lineWidth: isActive ? 2 : 1)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: bike.name))
@@ -463,7 +463,7 @@ private struct BikeTile: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
-                    .background(Color.accentColor, in: Capsule())
+                    .background(Color.track, in: Capsule())
                     .padding(12)
             }
         }

@@ -98,7 +98,7 @@ struct RouteHistoryView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(metric.title).font(.title3.bold())
             TrendChart(points: series.points, title: metric.chartTitle, unit: metric.unit, factor: metric.factor,
-                       digits: metric.digits, color: .accentColor,
+                       digits: metric.digits, color: .track,
                        xDomain: first.addingTimeInterval(-margin)...last.addingTimeInterval(margin), height: 240,
                        bestIndex: series.bestIndex, lastIndex: series.lastIndex) { index in
                 if series.rideIDs.indices.contains(index) { onSelect(series.rideIDs[index]) }
@@ -152,8 +152,8 @@ struct RouteHistoryView: View {
     /// What the marks mean; the chart says it with shapes, not only with colour.
     private var legend: some View {
         HStack(spacing: 14) {
-            Label { Text("Per ride") } icon: { Circle().fill(Color.accentColor.opacity(0.45)).frame(width: 7, height: 7) }
-            Label { Text("5-ride average") } icon: { Capsule().fill(Color.accentColor).frame(width: 16, height: 2.5) }
+            Label { Text("Per ride") } icon: { Circle().fill(Color.track.opacity(0.45)).frame(width: 7, height: 7) }
+            Label { Text("5-ride average") } icon: { Capsule().fill(Color.track).frame(width: 16, height: 2.5) }
             Label { Text("Best") } icon: { Image(systemName: "star.fill").font(.caption2) }
             Label { Text("Latest") } icon: { Image(systemName: "circle").font(.caption2) }
             Spacer(minLength: 0)

@@ -62,10 +62,10 @@ struct SportSwitch: View {
                     Button { selection = sport } label: {
                         Image(systemName: sport.symbol)
                             .font(.system(size: 15))
-                            .foregroundStyle(selected ? Color.accentColor : .secondary)
+                            .foregroundStyle(selected ? Color.track : .secondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
-                            .background(selected ? Color.accentColor.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                            .background(selected ? Color.track.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 8))
                             .contentShape(RoundedRectangle(cornerRadius: 8))
                     }
                     .buttonStyle(.plain)

@@ -392,6 +392,16 @@
         }
       }
     },
+    "New Roads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Wege"
+          }
+        }
+      }
+    },
     "No Matches" : {
       "localizations" : {
         "de" : {
@@ -408,6 +418,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neu öffnen"
+          }
+        }
+      }
+    },
+    "Plain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfarbig"
           }
         }
       }
@@ -648,6 +668,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optionen der Tour"
+          }
+        }
+      }
+    },
+    "Track Colour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe der Spur"
           }
         }
       }

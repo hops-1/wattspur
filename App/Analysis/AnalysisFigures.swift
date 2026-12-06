@@ -158,7 +158,7 @@ struct ChangeLabel: View {
                 if rounded != 0 {
                     Image(systemName: rounded > 0 ? "arrow.up" : "arrow.down")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(isIncrease ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(isIncrease ? AnyShapeStyle(Color.track) : AnyShapeStyle(.secondary))
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: AnalysisFormat.percent(change))

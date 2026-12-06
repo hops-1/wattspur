@@ -26,7 +26,7 @@ struct SampleRideBanner: View {
         HStack(spacing: 12) {
             Image(systemName: "info.circle")
                 .font(.title3)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.track)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("This is a sample ride").font(.callout.weight(.semibold))
@@ -40,7 +40,7 @@ struct SampleRideBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color.track.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
     }
 }

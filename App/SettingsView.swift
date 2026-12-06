@@ -141,7 +141,7 @@ struct ImportSettingsView: View {
             LabeledContent("Folder:") {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        Image(systemName: "folder").foregroundStyle(Color.accentColor)
+                        Image(systemName: "folder").foregroundStyle(Color.track)
                         Text(verbatim: watcher.displayPath ?? String(localized: "No folder chosen"))
                             .lineLimit(1)
                             .truncationMode(.middle)

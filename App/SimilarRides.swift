@@ -339,7 +339,7 @@ struct SimilarRidesBar<MenuContent: View>: View {
                 .help(Text("Show all rides"))
                 .accessibilityLabel(Text("Show all rides"))
             }
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.track)
 
             HStack(spacing: 8) {
                 Text("Similarity")
@@ -378,7 +378,7 @@ struct SimilarRidesBar<MenuContent: View>: View {
         .controlSize(.small)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color.track.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .contain)
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
