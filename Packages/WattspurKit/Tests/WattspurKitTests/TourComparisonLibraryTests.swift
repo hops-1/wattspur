@@ -30,10 +30,10 @@ final class TourComparisonLibraryTests {
     }
 
     /// 20 points 50 m apart with 1 s steps; between 400 m and 600 m 80 m to the east.
-    private static func ride() -> Data {
+    private static func ride(sideStep: Double = 80) -> Data {
         let start = Date(timeIntervalSince1970: 1_780_732_800)
         let body = (0..<20).map { i in
-            let east = (8...11).contains(i) ? 80.0 / (111_320 * cos(50 * Double.pi / 180)) : 0
+            let east = (8...11).contains(i) ? sideStep / (111_320 * cos(50 * Double.pi / 180)) : 0
             return "<trkpt lat=\"\(50 + Double(i) * 50 / 110_540)\" lon=\"\(9.0 + east)\"><ele>\(300 + i)</ele><time>\(GPXWriter.timestamp(start.addingTimeInterval(Double(i) * 10)))</time></trkpt>"
         }.joined()
         return Data("""
@@ -76,5 +76,49 @@ final class TourComparisonLibraryTests {
         library.moveToTrash(ride)
         #expect(library.tourComparisonInput(rideID: ride.id) == nil)
         #expect(library.rides(following: tourID).isEmpty)
+    }
+
+    @Test("The rider can link a ride with a tour and unlink it again")
+    func choose() throws {
+        let (tourID, ride) = try importBoth()
+        #expect(library.tourChoices().map(\.id) == [tourID])
+        #expect(library.setTour(tourID, forRide: ride.id))
+        #expect(ride.plannedRouteID == tourID)
+        #expect(!library.setTour(tourID, forRide: ride.id), "nothing changed")
+        #expect(library.tourComparisonInput(rideID: ride.id) != nil)
+        #expect(library.setTour(nil, forRide: ride.id))
+        #expect(ride.plannedRouteID == nil)
+        #expect(!library.setTour(UUID(), forRide: ride.id), "a tour that does not exist")
+        #expect(ride.plannedRouteID == nil)
+    }
+
+    @Test("A tour in the trash is not offered for choosing")
+    func choicesWithoutTrash() throws {
+        let (tourID, _) = try importBoth()
+        library.moveToTrash([try #require(library.plannedRoute(withID: tourID))])
+        #expect(library.tourChoices().isEmpty)
+    }
+
+    @Test("The suggestion needs an unlinked ride and finds the tour it followed")
+    func suggestion() throws {
+        let (tourID, _) = try importBoth()
+        guard case .imported(let rideID) = library.importFile(data: Self.ride(sideStep: 0), fileName: "Gerade.gpx", as: .ride).outcome else {
+            throw ImportFailure()
+        }
+        let ride = try #require(library.ride(withID: rideID))
+        let input = try #require(library.tourSuggestionInput(rideID: ride.id))
+        let found = try #require(input.suggestion())
+        #expect(found.tourID == tourID)
+        #expect(found.name == "Waldschleife")
+        library.link(ride, toPlannedRoute: tourID)
+        #expect(library.tourSuggestionInput(rideID: ride.id) == nil, "already linked")
+    }
+
+    @Test("Without a tour in the library there is no suggestion")
+    func noTours() throws {
+        guard case .imported(let rideID) = library.importFile(data: Self.ride(), fileName: "Runde.gpx", as: .ride).outcome else {
+            throw ImportFailure()
+        }
+        #expect(library.tourSuggestionInput(rideID: rideID) == nil)
     }
 }

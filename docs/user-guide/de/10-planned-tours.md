@@ -122,15 +122,16 @@ Wattspur glättet die Höhen und rechnet die Steigung über 100 m Strecke. So ma
 - **Am iPhone und iPad:** den Finger über das Profil ziehen; beim Loslassen verschwindet die Stelle. Ein Tipp auf die Route zeigt die Stelle, bis du daneben tippst.
 
 ## Geplant gegen gefahren
-Seit iPhone 1.9 und Mac 1.12 legt Wattspur eine Fahrt über die Tour, der sie gefolgt ist. Eine Fahrt gehört zu einer Tour, wenn du die Tour **navigiert** hast.
+Seit iPhone 1.9 und Mac 1.12 legt Wattspur eine Fahrt über die Tour, der sie gefolgt ist; seit iPhone 1.9.1 und Mac 1.12.1 liegt sie **auf der Karte der Fahrt**. Eine Fahrt gehört zu einer Tour, wenn du die Tour **navigiert** hast, oder wenn du sie selbst zuordnest.
 
-- **Wo du es findest:** In der **Fahrt** (iPhone, iPad, Mac) die Zeile oder den Knopf **Geplant vs. gefahren**, in der **Tour** die Liste der Fahrten darunter.
-- **Karte:** die Tour breit in Blau, deine Fahrt darüber in Magenta, die Stellen, an denen du abgewichen bist, in Orange.
+- **Wo du es findest:** In der **Fahrt** (iPhone, iPad, Mac) die Karte **Geplant vs. gefahren** unter den Zahlen und Diagrammen; in der **Tour** die Liste der Fahrten darunter, ein Tipp öffnet die Fahrt.
+- **Karte:** Der Schalter **Tour auf der Karte zeigen** legt die Tour breit in Blau unter deine Fahrt, die Stellen, an denen du abgewichen bist, sind darüber in Orange. Es gelten alle Kartenstile der Fahrt.
+- **Fahrt ohne Tour:** Hast du die Tour nicht navigiert, schlägt Wattspur die Tour vor, die zur Fahrt passt (mindestens 80 % der Fahrt auf der Tour, mindestens die Hälfte der Tour gefahren): **Vergleichen** ordnet sie zu. **Andere Tour …** zeigt alle Touren. Mit **⋯ › Verknüpfung mit der Tour lösen** ordnest du die Fahrt wieder keiner Tour zu; **Andere Tour wählen …** tauscht die Tour.
 - **Zahlen:** Strecke und Anstieg der Tour und der Fahrt nebeneinander, dazu der Unterschied und wie viel Prozent der Fahrt auf der Tour lagen.
 - **Abweichungen:** Eine Zeile je Stelle. **Umweg** heißt: Du bist von der Tour abgekommen und später zurückgekehrt, und die Fahrt war länger als das Stück der Tour. **Abgekürzt** heißt: Die Fahrt war kürzer; die Zeile nennt, wie viel der Tour ausgelassen wurde. **Abseits der Tour** heißt: Du bist am Anfang oder Ende nicht auf der Tour gefahren oder nicht zurückgekehrt. Eine Stelle zählt ab 100 m.
 - **Nicht gefahren:** Stücke der Tour, in deren Nähe keine Fahrt kam, zum Beispiel wenn du früher aufgehört hast oder das Track eine Lücke hat.
 
-Als „auf der Tour“ gilt, was höchstens 30 m neben der Linie liegt. Die Karte nutzt Apples Karte, unabhängig vom Kartenstil der Fahrten. Wo eine Tour über sich selbst läuft, kann Wattspur das ausgelassene Stück falsch zuordnen.
+Als „auf der Tour“ gilt, was höchstens 30 m neben der Linie liegt. Wo eine Tour über sich selbst läuft, kann Wattspur das ausgelassene Stück falsch zuordnen.
 
 ## Werte
 Strecke, Anstieg und Abstieg rechnet Wattspur selbst aus den Punkten der Datei, auf allen Geräten gleich. Die Höhen werden geglättet, und eine Änderung zählt ab 2 m. Darum können die Zahlen etwas von denen in komoot abweichen. Eine Datei ohne Höhen hat keinen Anstieg und kein Höhenprofil.

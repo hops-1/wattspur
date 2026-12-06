@@ -122,15 +122,16 @@ Wattspur smooths the heights and works out the slope over 100 m, so an inaccurat
 - **On the iPhone and iPad:** drag a finger across the profile; the spot goes when you lift it. A tap on the route shows the spot until you tap beside it.
 
 ## Planned vs. ridden
-Since iPhone 1.9 and Mac 1.12 Wattspur lays a ride over the tour it followed. A ride belongs to a tour when you **navigated** the tour.
+Since iPhone 1.9 and Mac 1.12 Wattspur lays a ride over the tour it followed; since iPhone 1.9.1 and Mac 1.12.1 it lies **on the map of the ride**. A ride belongs to a tour when you **navigated** the tour, or when you assign it yourself.
 
-- **Where to find it:** in the **ride** (iPhone, iPad, Mac) the row or button **Planned vs. Ridden**, in the **tour** the list of rides below.
-- **Map:** the tour wide in blue, your ride over it in magenta, the places where you left the tour in orange.
+- **Where to find it:** in the **ride** (iPhone, iPad, Mac) the card **Planned vs. Ridden** below the figures and charts; in the **tour** the list of rides below, a tap opens the ride.
+- **Map:** the switch **Show the tour on the map** lays the tour wide in blue under your ride, and the places where you left the tour in orange over it. Every map style of the ride works.
+- **A ride without a tour:** if you did not navigate the tour, Wattspur suggests the tour that fits the ride (at least 80 % of the ride on the tour, at least half of the tour ridden): **Compare** assigns it. **Another Tour…** lists all tours. **⋯ › Unlink the Tour** assigns the ride to no tour again; **Choose Another Tour…** swaps it.
 - **Figures:** distance and ascent of the tour and of the ride side by side, the difference, and how much of the ride was on the tour.
 - **Deviations:** one row for each place. **Detour** means you left the tour and came back later, and the ride was longer than the part of the tour. **Shortcut** means the ride was shorter; the row says how much of the tour was left out. **Off the tour** means you were not on the tour at the start or end, or did not come back. A place counts from 100 m.
 - **Not ridden:** parts of the tour that no part of the ride came near, for example when you stopped early or the track has a gap.
 
-“On the tour” means at most 30 m from the line. The map is Apple's map, whatever map style you chose for rides. Where a tour runs over itself, Wattspur may match the skipped part wrongly.
+“On the tour” means at most 30 m from the line. Where a tour runs over itself, Wattspur may match the skipped part wrongly.
 
 ## Figures
 Wattspur works out distance, ascent and descent itself from the points of the file, the same way on every device. The heights are smoothed and a change counts from 2 m. So the numbers may differ a little from komoot's. A file without heights has no ascent and no elevation profile.

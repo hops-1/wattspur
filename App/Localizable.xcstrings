@@ -72,6 +72,26 @@
         }
       }
     },
+    "Another Tour…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Tour …"
+          }
+        }
+      }
+    },
+    "Back to Planned Tours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zu den Touren"
+          }
+        }
+      }
+    },
     "Back Up and Turn On" : {
       "localizations" : {
         "de" : {
@@ -152,6 +172,16 @@
         }
       }
     },
+    "Choose Another Tour…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Tour wählen …"
+          }
+        }
+      }
+    },
     "Choose what to do in the main window of Wattspur." : {
       "localizations" : {
         "de" : {
@@ -208,6 +238,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach Steigung gefärbt: blau bergab, grün flach, dann gelb, orange und rot bis lila ab 15 Prozent"
+          }
+        }
+      }
+    },
+    "Compare with a Tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer Tour vergleichen"
+          }
+        }
+      }
+    },
+    "Compare with a tour?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer Tour vergleichen?"
           }
         }
       }
@@ -432,6 +482,16 @@
         }
       }
     },
+    "Show the tour on the map" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour auf der Karte zeigen"
+          }
+        }
+      }
+    },
     "Silver" : {
       "localizations" : {
         "de" : {
@@ -542,6 +602,26 @@
         }
       }
     },
+    "This ride looks like the tour “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Fahrt sieht aus wie die Tour „%@“."
+          }
+        }
+      }
+    },
+    "Tour options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen der Tour"
+          }
+        }
+      }
+    },
     "Track coloured by elevation, from blue at %@ to red at %@" : {
       "localizations" : {
         "de" : {
@@ -558,6 +638,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Art"
+          }
+        }
+      }
+    },
+    "Unlink the Tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfung mit der Tour lösen"
           }
         }
       }

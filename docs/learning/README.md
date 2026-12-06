@@ -50,7 +50,7 @@ Zu jeder Story steht hier kurz: **was** gebaut wurde, **warum** so und **welche 
 | [44](44-google-route-als-datei.md) | Google-Maps-Route als Datei: Bedingungen der Dienste, Web-Ansicht mit Download, App Group, ein falscher Pfeil durch einen winzigen Rückschritt | V-27, V-28, B-390, B-404, B-405 |
 | [45](45-bosch-teilfahrt-und-querformat.md) | Eine Fahrt aus Bosch-Datei und Aufnahme, Knöpfe der Aufnahme im Querformat: Safe Area und Auto-Layout | B-406, B-407 |
 | [46](46-hoehenprofil-voraus.md) | Höhenprofil der kommenden Strecke: zwei Höhenquellen verbinden, Glätten, zwei Reihen in Swift Charts | B-408 |
-| [47](47-navigation-fertig.md) | Navigation fertig: Live-Aktivität in Stufen, Rückweg als Luftlinie, Tour gegen Fahrt | B-376, B-378, B-409 |
+| [47](47-navigation-fertig.md) | Navigation fertig: Live-Aktivität in Stufen, Rückweg als Luftlinie, Tour gegen Fahrt, Vergleich in der Karte | B-376, B-378, B-409, B-411 |
 
 **Begriffe, die oft vorkommen**
 - **Swift Package (`WattspurKit`)**: ein eigenständiges Code-Modul ohne Oberfläche. Es lässt sich mit `swift test` allein testen und später unverändert in der iOS-App nutzen.

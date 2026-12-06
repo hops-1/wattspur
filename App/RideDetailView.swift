@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftData
 import SwiftUI
 import WattspurKit
@@ -59,9 +60,8 @@ private struct RideDetailContent: View {
     @AppStorage(SettingsKey.similarRoutesThreshold) private var similarDefault = RouteSimilarity.defaultThreshold
     /// Other rides on this ride's route at that similarity; `nil` until the index is there.
     @State private var similarCount: Int?
-    /// The tour this ride followed, for “planned vs. ridden” (B-409); `nil` without one.
-    @State private var comparisonInput: TourComparisonInput?
-    @State private var showsComparison = false
+    /// The tour of this ride and its comparison (B-409, B-411), read once per ride.
+    @State private var tourModel: RideTourModel?
     @State private var route: [RoutePoint] = []
     /// The route in pieces by curve (B-181) and whether the map shows them.
     @State private var curves: [CurvatureAnalyzer.Piece] = []
@@ -302,15 +302,6 @@ extension RideDetailContent {
                         similarCount = await similarity.countSimilar(
                             to: ride.id, threshold: RouteSimilarity.clampedThreshold(similarDefault))
                     }
-                // The ride laid over the tour it followed (B-409).
-                if let comparisonInput {
-                    Button("Planned vs. Ridden", systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
-                        showsComparison = true
-                    }
-                    .buttonStyle(.glass)
-                    .help(Text("Show where the ride left the planned tour"))
-                    .sheet(isPresented: $showsComparison) { TourComparisonSheet(input: comparisonInput) }
-                }
             }
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -326,7 +317,17 @@ extension RideDetailContent {
             RideSourceLine(ride: ride)
             routeLine
         }
-        .task(id: ride.id) { comparisonInput = sharedLibrary.tourComparisonInput(rideID: ride.id) }
+        .task(id: ride.id) {
+            guard !ride.isSample else { tourModel = nil; return }
+            let library = sharedLibrary
+            let model = RideTourModel(rideID: ride.id, source: RideTourModel.Source(
+                comparisonInput: { library.tourComparisonInput(rideID: $0) },
+                suggestionInput: { library.tourSuggestionInput(rideID: $0) },
+                choices: { library.tourChoices() },
+                setTour: { library.setTour($0, forRide: $1) }))
+            tourModel = model
+            await model.reload()
+        }
     }
 
     /// Switches between the map above and beside the charts; only there when the window is wide enough.
@@ -358,7 +359,11 @@ extension RideDetailContent {
                     surfaceStretches: showsSurface ? surfaceStretches : [],
                     curvyRoads: curvyRoads.set(enabled: showsCurvyRoads),
                     elevation: showsElevation ? elevation : nil,
-                    slope: showsSlope ? slope?.stretches ?? [] : [])
+                    slope: showsSlope ? slope?.stretches ?? [] : [],
+                    tour: (tourModel?.tourLine ?? []).map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
+                    deviations: (tourModel?.deviationLines ?? []).map { line in
+                        line.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+                    })
             // A fresh map for each ride; route and new paths update it in place,
             // drawn in a fixed order (B-127).
             .id(ride.id)
@@ -488,6 +493,11 @@ extension RideDetailContent {
             if let fresh, !ride.isSample {
                 NewPathsFigure(share: fresh.share, distance: fresh.share * ride.distance)
                     .frame(maxWidth: 420, alignment: .leading)
+            }
+            // The comparison with the planned tour, or the offer to compare (B-409, B-411).
+            if let tourModel, !ride.isSample {
+                RideTourCard(model: tourModel)
+                    .frame(maxWidth: 520, alignment: .leading)
             }
 
             DisclosureGroup("Details", isExpanded: $showDetails) {

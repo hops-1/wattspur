@@ -142,6 +142,10 @@ public final class RideLibrary {
     /// Notes which planned tour a ride followed (B-375, `Ride.plannedRouteID`).
     public func link(_ ride: Ride, toPlannedRoute id: UUID) { rides.link(ride, toPlannedRoute: id) }
 
+    /// The tour a ride followed, chosen for the comparison (B-411); `nil` unlinks it. Returns whether anything changed.
+    @discardableResult
+    func setPlannedRoute(_ ride: Ride, to id: UUID?) -> Bool { rides.setPlannedRoute(ride, to: id) }
+
     /// Moves a ride to the trash (LIST-07). It stays restorable for 30 days.
     public func moveToTrash(_ ride: Ride, at date: Date = .now) { rides.moveToTrash(ride, at: date) }
     /// Moves several rides to the trash with one save, so one undo brings them all back.

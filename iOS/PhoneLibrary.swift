@@ -572,6 +572,29 @@ final class PhoneLibrary {
         database?.tourComparisonInput(rideID: rideID)
     }
 
+    /// What the card “planned vs. ridden” of a ride reads and writes (B-411).
+    var tourSource: RideTourModel.Source {
+        RideTourModel.Source(
+            comparisonInput: { [self] in tourComparisonInput(rideID: $0) },
+            suggestionInput: { [self] in tourSuggestionInput(rideID: $0) },
+            choices: { [self] in tourChoices() },
+            setTour: { [self] tour, ride in setTour(tour, forRide: ride) })
+    }
+
+    /// The tour that fits a ride without one (B-411), for the offer to compare.
+    func tourSuggestionInput(rideID: UUID) -> TourSuggestionInput? {
+        database?.tourSuggestionInput(rideID: rideID)
+    }
+
+    /// The tours to choose from for a ride (B-411).
+    func tourChoices() -> [TourChoice] { database?.tourChoices() ?? [] }
+
+    /// Links a ride with the tour it followed, or none (B-411).
+    @discardableResult
+    func setTour(_ tourID: UUID?, forRide rideID: UUID) -> Bool {
+        LibraryWriteHold.writing { database?.setTour(tourID, forRide: rideID) } == true
+    }
+
     /// The rides that followed a tour, newest first (B-409).
     func rides(followingTour id: UUID) -> [RideOfTour] {
         database?.rides(followingTour: id) ?? []

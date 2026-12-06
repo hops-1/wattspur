@@ -856,6 +856,16 @@
         }
       }
     },
+    "Another Tour…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Tour …"
+          }
+        }
+      }
+    },
     "Apple" : {
       "localizations" : {
         "de" : {
@@ -1038,6 +1048,16 @@
         }
       }
     },
+    "Choose Another Tour…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Tour wählen …"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "de" : {
@@ -1064,6 +1084,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach Steigung gefärbt: blau bergab, grün flach, dann gelb, orange und rot bis lila ab 15 Prozent"
+          }
+        }
+      }
+    },
+    "Compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleichen"
+          }
+        }
+      }
+    },
+    "Compare with a Tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer Tour vergleichen"
+          }
+        }
+      }
+    },
+    "Compare with a tour?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer Tour vergleichen?"
           }
         }
       }
@@ -1229,6 +1279,16 @@
         }
       }
     },
+    "Show the tour on the map" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour auf der Karte zeigen"
+          }
+        }
+      }
+    },
     "Slight left" : {
       "localizations" : {
         "de" : {
@@ -1339,6 +1399,16 @@
         }
       }
     },
+    "This ride looks like the tour “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Fahrt sieht aus wie die Tour „%@“."
+          }
+        }
+      }
+    },
     "to go" : {
       "localizations" : {
         "de" : {
@@ -1355,6 +1425,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "noch auf der Tour"
+          }
+        }
+      }
+    },
+    "Tour options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen der Tour"
           }
         }
       }
@@ -1395,6 +1475,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kehre rechts"
+          }
+        }
+      }
+    },
+    "Unlink the Tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfung mit der Tour lösen"
           }
         }
       }

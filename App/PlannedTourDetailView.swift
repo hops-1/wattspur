@@ -25,7 +25,8 @@ struct PlannedTourDetailView: View {
     @State private var newName = ""
     /// The rides that followed the tour, and the one whose comparison is open (B-409).
     @State private var rides: [RideOfTour] = []
-    @State private var comparing: TourComparisonInput?
+    /// Opens a ride of this tour in the list of rides (B-411).
+    var onOpenRide: (UUID) -> Void = { _ in }
     /// Apple's map or an OpenStreetMap style, the same choice as for rides.
     @AppStorage(SettingsKey.mapType) private var mapType: RideMapType = .standard
     @AppStorage(SettingsKey.tourColourBySlope) private var colourBySlope = true
@@ -69,7 +70,6 @@ struct PlannedTourDetailView: View {
         }
         // Off the main thread, so a long tour does not stall the arrow keys in the table.
         .task(id: route.id) { await load() }
-        .sheet(item: $comparing) { TourComparisonSheet(input: $0) }
         .alert("Rename Tour", isPresented: $renaming) {
             TextField("Name", text: $newName)
             Button("Rename") { library.rename(route, to: newName) }
@@ -158,7 +158,7 @@ struct PlannedTourDetailView: View {
         .padding(.vertical, 14)
     }
 
-    /// The rides that followed this tour; each opens “planned vs. ridden” (B-409).
+    /// The rides that followed this tour; each opens in the list of rides, where the comparison lies on its map (B-409, B-411).
     @ViewBuilder
     private var followedBy: some View {
         if !rides.isEmpty {
@@ -167,7 +167,7 @@ struct PlannedTourDetailView: View {
                     .font(.subheadline.weight(.semibold))
                 ForEach(rides) { ride in
                     Button {
-                        comparing = library.tourComparisonInput(rideID: ride.id)
+                        onOpenRide(ride.id)
                     } label: {
                         HStack(spacing: 8) {
                             Text(verbatim: ride.name)
