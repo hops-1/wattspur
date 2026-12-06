@@ -54,4 +54,56 @@ extension RideLibrary {
         let rides = LibraryFetch.fetchOrEmpty(descriptor, in: context)
         return rides.filter { !$0.isSample }.map { RideOfTour(id: $0.id, name: $0.name, date: $0.startDate, distance: $0.distance) }
     }
+
+    /// The tour the ride most likely followed, for a ride without one (B-411); `nil` when the ride is
+    /// linked already, has no GPS, or no tour fits. The comparison is worked out off the main thread:
+    /// call `suggestion(for:)` of the input there.
+    public func tourSuggestionInput(rideID: UUID) -> TourSuggestionInput? {
+        guard let ride = ride(withID: rideID), !ride.isInTrash, ride.plannedRouteID == nil,
+              let route = ride.overviewRoute, !route.isEmpty else { return nil }
+        let tours = plannedRoutes().filter { !$0.points.isEmpty }
+        guard !tours.isEmpty else { return nil }
+        return TourSuggestionInput(
+            rideID: rideID, ride: route,
+            tours: tours.map { TourSuggestion.Candidate(id: $0.id, points: $0.points) },
+            names: Dictionary(tours.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }))
+    }
+
+    /// The tours of the library outside the trash, for choosing one to compare a ride with (B-411).
+    public func tourChoices() -> [TourChoice] {
+        plannedRoutes().map { TourChoice(id: $0.id, name: $0.name, distance: $0.distance, ascent: $0.ascent, kind: $0.kind) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Links a ride with the tour it followed, or with none (`nil`), for the comparison (B-411).
+    /// Returns whether anything changed.
+    @discardableResult
+    public func setTour(_ tourID: UUID?, forRide rideID: UUID) -> Bool {
+        guard let ride = ride(withID: rideID), !ride.isInTrash, !ride.isSample else { return false }
+        if let tourID, plannedRoute(withID: tourID) == nil { return false }
+        return setPlannedRoute(ride, to: tourID)
+    }
+}
+
+/// What the suggestion needs, copied out of the store so it can be worked out off the main thread (B-411).
+public struct TourSuggestionInput: Sendable, Equatable {
+    public var rideID: UUID
+    public var ride: OverviewRoute
+    public var tours: [TourSuggestion.Candidate]
+    var names: [UUID: String]
+
+    /// The best fitting tour with its name; `nil` when none fits.
+    public func suggestion() -> (tourID: UUID, name: String, onTourShare: Double)? {
+        guard let found = TourSuggestion.best(for: ride, among: tours) else { return nil }
+        return (found.tourID, names[found.tourID] ?? "", found.onTourShare)
+    }
+}
+
+/// One tour in the list for choosing (B-411).
+public struct TourChoice: Sendable, Equatable, Identifiable {
+    public var id: UUID
+    public var name: String
+    public var distance: Double
+    public var ascent: Int?
+    public var kind: BikeKind
 }

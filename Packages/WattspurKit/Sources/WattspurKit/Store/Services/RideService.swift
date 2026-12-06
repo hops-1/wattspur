@@ -13,6 +13,15 @@ struct RideService: LibraryService {
         LibrarySave.save(context)
     }
 
+    /// The tour a ride followed, chosen by the rider for the comparison (B-411); `nil` unlinks it.
+    @discardableResult
+    func setPlannedRoute(_ ride: Ride, to id: UUID?) -> Bool {
+        guard ride.plannedRouteID != id else { return false }
+        ride.plannedRouteID = id
+        LibrarySave.save(context)
+        return true
+    }
+
     func rename(_ ride: Ride, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed != ride.name else { return }

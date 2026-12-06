@@ -18,6 +18,9 @@ struct RouteMap: View {
     var side: SideMeasure = .leanAngle
     /// The track by slope (B-396) from the ride's time series; without it from the route.
     var slopeStretches: [RouteSlope.Stretch] = []
+    /// The planned tour the ride followed and the stretches where it left it (B-411); empty without a tour.
+    var tour: [PlannedTour.Point] = []
+    var deviations: [[RoutePoint]] = []
     /// Which colouring the detail map shows, remembered.
     @AppStorage(PhoneSettingsKey.trackColouring) private var colouring: TrackColouring = .lean
     /// The track by height (B-283), worked out from the route once per route; every ride with heights has it.
@@ -59,7 +62,8 @@ struct RouteMap: View {
 
     var body: some View {
         PhoneMapView(mapType: mapType, segments: segments, colouring: routeColouring, marker: marker,
-                     interactive: interactive, area: Self.rect(for: segments.flatMap { $0 }))
+                     interactive: interactive, area: Self.rect(for: (segments + [tourLine]).flatMap { $0 }),
+                     tour: tourLine, deviations: deviations.map(coordinates))
         .allowsHitTesting(interactive)
         // MapKit's "Legal" link still takes taps despite allowsHitTesting(false) and opens
         // Safari; a clear layer on top catches them, so they reach the tile (the attribution
@@ -126,6 +130,14 @@ struct RouteMap: View {
         } else {
             legend
         }
+    }
+
+    private var tourLine: [CLLocationCoordinate2D] {
+        tour.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+    }
+
+    private func coordinates(_ points: [RoutePoint]) -> [CLLocationCoordinate2D] {
+        points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
     }
 
     private var segments: [[CLLocationCoordinate2D]] {
@@ -376,6 +388,9 @@ struct RideMap: View {
     var surfaceStretches: [RideMotion.SurfaceStretch] = []
     var side: SideMeasure = .leanAngle
     var slopeStretches: [RouteSlope.Stretch] = []
+    /// The planned tour and the deviations on the map of the ride (B-411).
+    var tour: [PlannedTour.Point] = []
+    var deviations: [[RoutePoint]] = []
     @State private var loaded: RideExchange.Route?
     @State private var finished = false
 
@@ -383,7 +398,8 @@ struct RideMap: View {
         Group {
             if let shown = route ?? loaded, shown.pointCount > 0 {
                 RouteMap(route: shown, interactive: interactive, marker: marker, leanStretches: leanStretches,
-                         surfaceStretches: surfaceStretches, side: side, slopeStretches: slopeStretches)
+                         surfaceStretches: surfaceStretches, side: side, slopeStretches: slopeStretches,
+                         tour: tour, deviations: deviations)
                     // A fresh map for each route: `Map(initialPosition:)` frames the track only once,
                     // so the tile "Last Ride" kept the view of the ride before (B-275), and of the
                     // recording after the Mac brought its Bosch file (B-279).

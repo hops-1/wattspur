@@ -32,6 +32,16 @@ extension PhoneDatabase {
         library.tourComparisonInput(rideID: rideID)
     }
 
+    /// The tour that fits a ride without one, for the offer to compare (B-411); `nil` when linked or none fits.
+    public func tourSuggestionInput(rideID: UUID) -> TourSuggestionInput? { library.tourSuggestionInput(rideID: rideID) }
+
+    /// The tours to choose from for a ride (B-411).
+    public func tourChoices() -> [TourChoice] { library.tourChoices() }
+
+    /// Links a ride with the tour it followed, or none (B-411).
+    @discardableResult
+    public func setTour(_ tourID: UUID?, forRide rideID: UUID) -> Bool { library.setTour(tourID, forRide: rideID) }
+
     /// The rides that followed a tour, newest first (B-409).
     public func rides(followingTour id: UUID) -> [RideOfTour] { library.rides(following: id) }
 

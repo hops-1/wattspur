@@ -26,9 +26,9 @@ struct PlannedTourDetailView: View {
     private let embedded: Bool
     @State private var detail: PhoneDatabase.PlannedTourDetail?
     @State private var line: Line?
-    /// The rides that followed the tour, and the one whose comparison is open (B-409).
+    /// The rides that followed the tour, and the one opened from the list (B-409, B-411).
     @State private var rides: [RideOfTour] = []
-    @State private var comparing: TourComparisonInput?
+    @State private var openedRide: RideExchange.Ride?
     /// The spot under the finger on the profile, in kilometres; gone when the finger lifts.
     @State private var chartKm: Double?
     /// The spot tapped on the map, in metres; it stays until the next tap.
@@ -107,7 +107,14 @@ struct PlannedTourDetailView: View {
             tappedDistance = nil
             rides = library.rides(followingTour: tour.id)
         }
-        .sheet(item: $comparing) { TourComparisonSheet(input: $0) }
+        .sheet(item: $openedRide) { ride in
+            NavigationStack {
+                TourDetailView(ride: ride)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { OpenedRideDone() }
+                    }
+            }
+        }
         .onChange(of: chartKm) {
             if chartKm != nil { tappedDistance = nil }
         }
@@ -294,7 +301,7 @@ struct PlannedTourDetailView: View {
             } else {
                 ForEach(rides) { ride in
                     Button {
-                        comparing = library.tourComparisonInput(rideID: ride.id)
+                        openedRide = library.state?.rides.first { $0.id == ride.id }
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
@@ -396,5 +403,14 @@ struct PlannedTourProfile: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .glassEffect(.regular, in: .rect(cornerRadius: 16))
+    }
+}
+
+/// “Done” in the sheet of a ride opened from the page of its tour (B-411).
+private struct OpenedRideDone: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button("Done") { dismiss() }
     }
 }

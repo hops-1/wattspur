@@ -61,6 +61,10 @@ struct RideMapView: View {
     var elevation: RouteElevation.Result?
     /// The route by slope (B-396); used only while the other colourings are empty.
     var slope: [RouteSlope.Stretch] = []
+    /// The planned tour the ride followed, wide and calm under the ride, and the stretches where the
+    /// ride left it, on top (B-411); empty without a tour.
+    var tour: [CLLocationCoordinate2D] = []
+    var deviations: [[CLLocationCoordinate2D]] = []
 
     @Environment(\.colorScheme) private var colorScheme
     /// The spot shared with the charts (B-062); not there in the PDF.
@@ -81,7 +85,8 @@ struct RideMapView: View {
                              colouring: .first(curves: curves, lean: leanStretches, surface: surfaceStretches,
                                                elevation: elevation?.stretches ?? [], slope: slope),
                              curvyRoads: curvyRoads,
-                             ticks: JoinTick.ticks(of: joins), mapType: mapType, isLoop: isLoop, dark: colorScheme == .dark, cursor: cursor)
+                             ticks: JoinTick.ticks(of: joins), mapType: mapType, isLoop: isLoop, dark: colorScheme == .dark, cursor: cursor,
+                             tour: tour, deviations: deviations)
             .mapCredits(for: mapType, curvyRoads: curvyRoads != nil)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(alignment: .bottomLeading) {
@@ -129,6 +134,8 @@ struct RideMapRepresentable: NSViewRepresentable {
     let cursor: (any MapCursor)?
     /// The plain line's colour in place of the accent colour: blue for a planned tour.
     var accent: Color?
+    var tour: [CLLocationCoordinate2D] = []
+    var deviations: [[CLLocationCoordinate2D]] = []
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -166,16 +173,20 @@ struct RideMapRepresentable: NSViewRepresentable {
         // Rebuilt whenever route, new stretches or appearance change; one overlay, so
         // there is no order between route and new stretches left to MapKit.
         let drawingKey = "\(coordinates.count)|\(coordinates.first.map { "\($0.latitude),\($0.longitude)" } ?? "")"
-            + "|\(newStretches.map(\.count))|\(colouring.key)|\(curvyRoads?.id.uuidString ?? "-")|\(ticks.count)|\(ticks.first.map { "\($0.coordinate.latitude)" } ?? "")|\(dark)"
+            + "|\(newStretches.map(\.count))|\(colouring.key)|\(curvyRoads?.id.uuidString ?? "-")|\(ticks.count)|\(ticks.first.map { "\($0.coordinate.latitude)" } ?? "")|\(dark)|\(tour.count)|\(deviations.map(\.count))"
+        coordinator.dark = dark
         if coordinator.drawingKey != drawingKey {
             coordinator.drawingKey = drawingKey
             map.removeOverlays(map.drawnOverlays)
+            if tour.count > 1 { map.addOverlay(TourBackdropLine(coordinates: tour, count: tour.count), level: map.drawnOverlayLevel) }
             // The curvy roads first, so the route lies on top of them.
             if let curvyRoads { map.addOverlay(CurvyRoadsOverlay(set: curvyRoads, dark: dark), level: map.drawnOverlayLevel) }
             if coordinates.count > 1 {
                 map.addOverlay(RideRouteOverlay(route: coordinates, newStretches: newStretches, colouring: colouring,
                                                  ticks: ticks, dark: dark, colors: .mac(dark: dark, accent: accent)), level: map.drawnOverlayLevel)
             }
+            let lines = deviations.filter { $0.count > 1 }.map { MKPolyline(coordinates: $0, count: $0.count) }
+            if !lines.isEmpty { map.addOverlay(DeviationLines(lines), level: map.drawnOverlayLevel) }
         }
         // Markers and the visible area follow the route only, not the new stretches.
         // The loop marker is in the label colour, so it is made again with the appearance.
@@ -184,7 +195,6 @@ struct RideMapRepresentable: NSViewRepresentable {
         if coordinator.routeKey != routeKey {
             let routeChanged = coordinator.routeKey?.hasPrefix(markerKey + "|") != true
             coordinator.routeKey = routeKey
-            coordinator.dark = dark
             map.removeAnnotations(map.annotations.filter { $0 is RideMarker })
             if let start = coordinates.first {
                 map.addAnnotation(RideMarker(coordinate: start, kind: isLoop ? .loop : .start, title: RideMarker.title(isLoop ? .loop : .start)))
@@ -243,7 +253,9 @@ struct RideMapRepresentable: NSViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
-            MapRenderers.renderer(for: overlay)
+            if let line = overlay as? TourBackdropLine { return line.renderer(dark: dark) }
+            if let lines = overlay as? DeviationLines { return lines.renderer(dark: dark) }
+            return MapRenderers.renderer(for: overlay)
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
@@ -264,6 +276,31 @@ struct RideMapRepresentable: NSViewRepresentable {
         }
 
         static let cursorImage = RouteMarkerImage.cursor().map { NSImage(cgImage: $0, size: NSSize(width: 18, height: 18)) }
+    }
+}
+
+/// The planned tour under the ride (B-411): wide, blue and half transparent.
+private final class TourBackdropLine: MKPolyline {
+    func renderer(dark: Bool) -> MKOverlayRenderer {
+        let renderer = MKPolylineRenderer(polyline: self)
+        renderer.strokeColor = NSColor(PlannedTourColor.line(dark ? .dark : .light)).withAlphaComponent(0.55)
+        renderer.lineWidth = 9
+        renderer.lineCap = .round
+        renderer.lineJoin = .round
+        return renderer
+    }
+}
+
+/// The stretches where the ride left the tour (B-411), orange over the ride.
+private final class DeviationLines: MKMultiPolyline {
+    func renderer(dark: Bool) -> MKOverlayRenderer {
+        let renderer = MKMultiPolylineRenderer(multiPolyline: self)
+        renderer.strokeColor = dark ? NSColor(red: 1, green: 0.63, blue: 0.25, alpha: 1)
+            : NSColor(red: 0.71, green: 0.33, blue: 0, alpha: 1)
+        renderer.lineWidth = 6
+        renderer.lineCap = .round
+        renderer.lineJoin = .round
+        return renderer
     }
 }
 

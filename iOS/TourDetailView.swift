@@ -33,6 +33,8 @@ struct TourDetailView: View {
     /// The track and the elevation chart by slope (B-396).
     @State private var slope: RideSlope?
     @State private var slopePieces: [RideSlope.Piece] = []
+    /// The tour of the ride and its comparison (B-411), read once per ride.
+    @State private var tourModel: RideTourModel?
 
     private var marker: CLLocationCoordinate2D? {
         guard let latitude = spot?.latitude, let longitude = spot?.longitude else { return nil }
@@ -96,6 +98,12 @@ struct TourDetailView: View {
         .task(id: ride.routeFile) {
             if route == nil { loaded = await library.route(for: ride) }
         }
+        .task(id: ride.id) {
+            guard route == nil, library.database != nil else { return }
+            let model = RideTourModel(rideID: ride.id, source: library.tourSource)
+            tourModel = model
+            await model.reload()
+        }
         // Again when the Mac changed the ride: its route file name changes with it (R-62).
         .task(id: "\(ride.id)|\(ride.routeFile ?? "")") {
             // Decoding a few thousand samples is quick, but keep it out of every redraw; once (R-33).
@@ -115,7 +123,8 @@ struct TourDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
+                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [],
+                        tour: tourModel?.tourLine ?? [], deviations: tourModel?.deviationLines ?? [])
                     .frame(height: 300)
                     .clipShape(.rect(cornerRadius: 24))
                 // Right below the map, so both stay on screen while the finger is on a chart (B-221).
@@ -135,7 +144,8 @@ struct TourDetailView: View {
     private var landscape: some View {
         HStack(spacing: 16) {
             RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
+                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [],
+                        tour: tourModel?.tourLine ?? [], deviations: tourModel?.deviationLines ?? [])
                 .clipShape(.rect(cornerRadius: 24))
                 .containerRelativeFrame(.horizontal) { width, _ in width * 0.45 }
             ScrollView {
@@ -188,7 +198,8 @@ struct TourDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             heading
             RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                    surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
+                    surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [],
+                        tour: tourModel?.tourLine ?? [], deviations: tourModel?.deviationLines ?? [])
                 .containerRelativeFrame(.vertical) { height, _ in min(380, height * 0.4) }
                 .clipShape(.rect(cornerRadius: 24))
             ScrollView {
@@ -212,7 +223,8 @@ struct TourDetailView: View {
                 heading
                 HStack(alignment: .top, spacing: 12) {
                     RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
-                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [])
+                        surfaceStretches: surfaceStretches, side: side, slopeStretches: slope?.stretches ?? [],
+                        tour: tourModel?.tourLine ?? [], deviations: tourModel?.deviationLines ?? [])
                         .frame(width: 170, height: 190)
                         .clipShape(.rect(cornerRadius: 20))
                     FigureGrid(ride: ride, motion: motion, compact: true)
@@ -291,8 +303,8 @@ struct TourDetailView: View {
         if !hasCarousel, let shownRoute, ElevationProfile.hasAltitude(shownRoute) {
             ElevationProfile(route: shownRoute)
         }
-        // Only for a ride that followed a planned tour (B-409).
-        TourComparisonRow(rideID: ride.id)
+        // The comparison with the planned tour, or the offer to compare (B-409, B-411).
+        if let tourModel { RideTourCard(model: tourModel) }
     }
 }
 

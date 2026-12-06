@@ -24,12 +24,17 @@ struct PhoneMapView: View {
     var neutralMarker = false
     /// A tap on the map: where it was, and how many metres around it still count as the spot (B-392).
     var onTap: ((CLLocationCoordinate2D, Double) -> Void)?
+    /// The planned tour the ride followed, wide and calm under the ride, and the stretches where the
+    /// ride left it, on top (B-411).
+    var tour: [CLLocationCoordinate2D] = []
+    var deviations: [[CLLocationCoordinate2D]] = []
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         PhoneMapRepresentable(mapType: mapType, segments: segments, colouring: colouring, marker: marker,
                               interactive: interactive, area: area, dark: colorScheme == .dark, accent: accent,
-                              bottomInset: bottomInset, neutralMarker: neutralMarker, onTap: onTap)
+                              bottomInset: bottomInset, neutralMarker: neutralMarker, onTap: onTap,
+                              tour: tour, deviations: deviations)
             .overlay(alignment: .bottomTrailing) {
                 if let source = mapType.tileSource {
                     TileAttribution(source: source, interactive: interactive)
@@ -62,6 +67,8 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
     let bottomInset: CGFloat
     let neutralMarker: Bool
     let onTap: ((CLLocationCoordinate2D, Double) -> Void)?
+    let tour: [CLLocationCoordinate2D]
+    let deviations: [[CLLocationCoordinate2D]]
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -91,14 +98,20 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
             coordinator.mapType = mapType
             map.show(mapType)
         }
-        let drawingKey = "\(segments.map(\.count))|\(segments.first?.first.map { "\($0.latitude),\($0.longitude)" } ?? "")|\(colouring.key)|\(dark)|\(accent == nil ? "track" : "accent")"
+        let drawingKey = "\(segments.map(\.count))|\(segments.first?.first.map { "\($0.latitude),\($0.longitude)" } ?? "")|\(colouring.key)|\(dark)|\(accent == nil ? "track" : "accent")|\(tour.count)|\(deviations.map(\.count))"
+        coordinator.dark = dark
         if coordinator.drawingKey != drawingKey {
             coordinator.drawingKey = drawingKey
             map.removeOverlays(map.drawnOverlays)
+            if tour.count > 1 {
+                map.addOverlay(TourBackdropLine(coordinates: tour, count: tour.count), level: map.drawnOverlayLevel)
+            }
             if segments.contains(where: { $0.count > 1 }) {
                 map.addOverlay(RideRouteOverlay(segments: segments, colouring: colouring, dark: dark, colors: .phone(dark: dark, accent: accent)),
                                level: map.drawnOverlayLevel)
             }
+            let lines = deviations.filter { $0.count > 1 }.map { MKPolyline(coordinates: $0, count: $0.count) }
+            if !lines.isEmpty { map.addOverlay(DeviationLines(lines), level: map.drawnOverlayLevel) }
         }
         // Room below the track for the credit of an OpenStreetMap style.
         map.bottomRoom = (mapType.tileSource == nil ? 0 : (interactive ? 36 : 22)) + bottomInset
@@ -113,6 +126,7 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
         var drawingKey: String?
         var onTap: ((CLLocationCoordinate2D, Double) -> Void)?
         var neutralMarker = false
+        var dark = false
         private var markerAnnotation: CursorAnnotation?
         private var markerDark: Bool?
 
@@ -148,7 +162,9 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
                                shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
-            MapRenderers.renderer(for: overlay)
+            if let line = overlay as? TourBackdropLine { return line.renderer(dark: dark) }
+            if let lines = overlay as? DeviationLines { return lines.renderer(dark: dark) }
+            return MapRenderers.renderer(for: overlay)
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
@@ -165,6 +181,31 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
             view.isAccessibilityElement = false
             return view
         }
+    }
+}
+
+/// The planned tour under the ride (B-411): as wide and as blue as on the recording map.
+private final class TourBackdropLine: MKPolyline {
+    func renderer(dark: Bool) -> MKOverlayRenderer {
+        let renderer = MKPolylineRenderer(polyline: self)
+        renderer.strokeColor = UIColor(PlannedTourColor.line(dark ? .dark : .light)).withAlphaComponent(0.55)
+        renderer.lineWidth = 9
+        renderer.lineCap = .round
+        renderer.lineJoin = .round
+        return renderer
+    }
+}
+
+/// The stretches where the ride left the tour (B-411), orange over the ride.
+private final class DeviationLines: MKMultiPolyline {
+    func renderer(dark: Bool) -> MKOverlayRenderer {
+        let renderer = MKMultiPolylineRenderer(multiPolyline: self)
+        renderer.strokeColor = dark ? UIColor(red: 1, green: 0.63, blue: 0.25, alpha: 1)
+            : UIColor(red: 0.71, green: 0.33, blue: 0, alpha: 1)
+        renderer.lineWidth = 6
+        renderer.lineCap = .round
+        renderer.lineJoin = .round
+        return renderer
     }
 }
 

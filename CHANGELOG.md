@@ -7,6 +7,16 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.9.1 · Mac 1.12.1] – 2026-12-06
+
+“Planned vs. Ridden” moves into the map of the ride. iPhone and iPad 1.9.1 (62), Mac 1.12.1. The library and the iCloud schema are unchanged.
+
+### Changed
+- iPhone, iPad and Mac: the comparison of a ride with its planned tour lies on the map of the ride instead of a sheet with its own map (B-411). The switch “Show the tour on the map” draws the tour under the ride and the deviations in orange, in every map style of the rides; the figures and the rows of detours, shortcuts and parts not ridden stand on a card below the figures. The tour page lists its rides; a tap opens the ride.
+
+### Added
+- iPhone, iPad and Mac: a ride without a tour offers “Compare with a tour?” (B-411). Wattspur suggests the tour that fits (at least 80 % of the ride on the tour and at least half of the tour ridden), “Another Tour…” lists all tours, and “Unlink the Tour” takes the link away again. The link is the one the navigation sets already, so the iCloud schema does not change.
+
 ## [iOS 1.9 · Mac 1.12] – 2026-12-06
 
 Navigation finished: the hint on the Lock Screen, the way back to the route and “Planned vs. Ridden”. iPhone and iPad 1.9 (61), Mac 1.12; the Mac gets “Planned vs. Ridden” only. The library and the iCloud schema are unchanged.

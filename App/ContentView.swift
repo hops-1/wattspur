@@ -454,7 +454,11 @@ struct ContentView: View {
     @ViewBuilder
     private var plannedTourDetail: some View {
         if let id = selectedTourID, let route = plannedRoutes.first(where: { $0.id == id }) {
-            PlannedTourDetailView(route: route)
+            PlannedTourDetailView(route: route) { id in
+                returnSection = .plannedTours
+                selectedRideIDs = [id]
+                section = .rides
+            }
         } else {
             ContentUnavailableView("Select a Tour", systemImage: "point.bottomleft.forward.to.point.topright.scurvepath")
         }
@@ -472,6 +476,7 @@ struct ContentView: View {
                 switch target {
                 case .map: Label("Back to Map", systemImage: "chevron.left")
                 case .highlights: Label("Back to Highlights", systemImage: "chevron.left")
+                case .plannedTours: Label("Back to Planned Tours", systemImage: "chevron.left")
                 default: Label("Back to Analysis", systemImage: "chevron.left")
                 }
             }

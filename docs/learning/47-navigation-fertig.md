@@ -16,3 +16,8 @@ Stories: B-376, B-378, B-409 (iOS 1.9, Mac 1.12, 6.12.2026). Davor: [Lern-Notiz 
 ## Selbst nachprüfen
 1. `swift test --no-parallel` im Paket `WattspurKit`: alle Tests grün.
 2. Mit einer erfundenen Tour im Simulator navigieren und die Route verlassen: orange Linie und Zeile mit Richtung.
+
+## Nachtrag 1.9.1: der Vergleich in der Karte (B-411)
+- **Gleiche Rechnung, andere Ansicht.** `TourComparison` blieb, wie sie war; nur das eigene Blatt mit eigener Karte ist weg. Die Karte der Fahrt zeichnet die Tour und die Abweichungen als zwei weitere Überzüge, deshalb gelten alle Kartenstile.
+- **`@Observable` als Brücke.** `RideTourModel` liest Fahrt und Tour einmal und rechnet neben der Oberfläche; die Karte und die Karte „Planned vs. Ridden“ lesen dasselbe Modell, damit der Schalter beide ändert.
+- **Ein Vorschlag braucht zwei Schwellen.** Nur „viel von der Fahrt liegt auf der Tour“ passt auch für ein kurzes Stück einer langen Tour; darum muss auch die Hälfte der Tour gefahren sein (`TourSuggestion`).
