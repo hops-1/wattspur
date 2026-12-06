@@ -22,6 +22,9 @@ struct RecordingAttributes: ActivityAttributes {
         /// attributes cannot. `nil` in an activity of an older build.
         var start: Date? = nil
         var device: Device? = nil
+        /// The tour being navigated: the next turn, the way back or the destination (B-376); `nil`
+        /// without navigation and in an activity of an older build.
+        var route: ActivityRoute? = nil
     }
 
     struct Device: Codable, Hashable, Sendable {
@@ -42,6 +45,21 @@ struct RecordingAttributes: ActivityAttributes {
     var kind: String? = nil
     /// What the side value means (B-289): `lateral` for a car, `lean` for a motorcycle; `nil` shows none.
     var side: String? = nil
+}
+
+/// What the activity shows of the navigation as text and symbols (B-376).
+enum ActivityRouteText {
+    /// “200 m”, or “1.2 km” from a kilometre on; in feet and miles where the region uses them.
+    static func distance(_ metres: Int) -> String {
+        if Locale.current.measurementSystem == .metric {
+            return metres < 1000 ? "\(metres) m" : ActivityFormat.distance(Double(metres))
+        }
+        let feet = Double(metres) * 3.28084
+        return feet < 1000 ? "\(Int((feet / 10).rounded()) * 10) ft" : ActivityFormat.distance(Double(metres))
+    }
+
+    /// What is left of the tour, rounded to 100 m: “18.6 km”.
+    static func remaining(_ metres: Int) -> String { ActivityFormat.distance(Double(metres)) }
 }
 
 /// Pause or Resume from the Live Activity. A `LiveActivityIntent` runs in the app's process, so
