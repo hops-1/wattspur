@@ -7,6 +7,18 @@ enum PlannedTourColor {
         scheme == .dark ? Color(red: 0x5A / 255, green: 0xA2 / 255, blue: 0xFF / 255)
             : Color(red: 0x15 / 255, green: 0x65 / 255, blue: 0xC0 / 255)
     }
+
+    /// The tour under a ride in the comparison (B-411): violet, because blue and orange are already
+    /// the “already ridden” and “new” stretches of the map, and magenta is the ride.
+    static func comparison(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0xB7 / 255, green: 0x94 / 255, blue: 0xF6 / 255)
+            : Color(red: 0x6F / 255, green: 0x42 / 255, blue: 0xC1 / 255)
+    }
+
+    /// Where the ride left the tour (B-411): amber.
+    static func deviation(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 1, green: 0.82, blue: 0.2) : Color(red: 0.88, green: 0.6, blue: 0)
+    }
 }
 
 /// “Ride or planned tour?” (B-372, sheet A of B-371): a GPX file whose times look estimated. The map

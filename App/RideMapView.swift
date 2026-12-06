@@ -279,24 +279,24 @@ struct RideMapRepresentable: NSViewRepresentable {
     }
 }
 
-/// The planned tour under the ride (B-411): wide, blue and half transparent.
+/// The planned tour under the ride (B-411): wide, violet and dotted.
 private final class TourBackdropLine: MKPolyline {
     func renderer(dark: Bool) -> MKOverlayRenderer {
         let renderer = MKPolylineRenderer(polyline: self)
-        renderer.strokeColor = NSColor(PlannedTourColor.line(dark ? .dark : .light)).withAlphaComponent(0.55)
+        renderer.strokeColor = NSColor(PlannedTourColor.comparison(dark ? .dark : .light)).withAlphaComponent(0.6)
         renderer.lineWidth = 9
+        renderer.lineDashPattern = [1, 14]
         renderer.lineCap = .round
         renderer.lineJoin = .round
         return renderer
     }
 }
 
-/// The stretches where the ride left the tour (B-411), orange over the ride.
+/// The stretches where the ride left the tour (B-411), amber over the ride.
 private final class DeviationLines: MKMultiPolyline {
     func renderer(dark: Bool) -> MKOverlayRenderer {
         let renderer = MKMultiPolylineRenderer(multiPolyline: self)
-        renderer.strokeColor = dark ? NSColor(red: 1, green: 0.63, blue: 0.25, alpha: 1)
-            : NSColor(red: 0.71, green: 0.33, blue: 0, alpha: 1)
+        renderer.strokeColor = NSColor(PlannedTourColor.deviation(dark ? .dark : .light))
         renderer.lineWidth = 6
         renderer.lineCap = .round
         renderer.lineJoin = .round

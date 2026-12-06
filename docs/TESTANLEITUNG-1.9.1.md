@@ -26,9 +26,16 @@ Für Nils. Jeder Punkt bekommt ✓, oder ✗ mit einer kurzen Notiz oder einem S
 
 1. In der Tour steht die Liste ihrer Fahrten. Ein Tipp öffnet die Fahrt (am iPhone in einem Blatt mit **Fertig**, am Mac in der Liste der Fahrten mit **Zurück zu den Touren**).
 
+## D. Nachbesserung (Build 63)
+
+1. Tour violett gepunktet, Abweichungen gelb: Sind sie von „Neu“ und „Schon gefahren“ zu unterscheiden?
+2. Ein Tipp auf eine Abweichung setzt den Punkt auf Karte und Diagramme (am iPhone scrollt die Karte ins Bild).
+3. Die Karte „Geplant vs. gefahren“ lässt sich einklappen; auf breitem Mac-Fenster oder iPad liegt sie rechts neben den Diagrammen.
+4. Eine Rundtour: Am Ziel steht keine „Abgekürzt … 38 km ausgelassen“ mehr.
+
 ## Nicht vorab geprüft
 
-Die Bildschirme im Simulator und am Mac, und eine echte Fahrt. Außerdem: Ein Tipp auf eine Zeile zeigt noch nicht die Stelle auf der Karte, und die Fahrt kann in mehreren Teilen vorliegen.
+Die Bildschirme im Simulator und am Mac, und eine echte Fahrt. Außerdem: die Fahrt kann in mehreren Teilen vorliegen.
 
 ## Wenn etwas nicht klappt
 

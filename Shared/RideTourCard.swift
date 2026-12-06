@@ -69,12 +69,14 @@ final class RideTourModel {
 /// deviation; for a ride without one the tour that fits, or the way to choose one.
 struct RideTourCard: View {
     @Bindable var model: RideTourModel
+    /// A tap on the row of a deviation: the app shows the place on the map and in the charts.
+    var onSelect: ((TourComparison.Deviation) -> Void)?
     @Environment(\.colorScheme) private var scheme
     @State private var choosing = false
+    /// Folded to its heading, remembered (B-411).
+    @AppStorage("rideTourCardExpanded") private var expanded = true
 
-    private var deviationColour: Color {
-        scheme == .dark ? Color(red: 1, green: 0.63, blue: 0.25) : Color(red: 0.71, green: 0.33, blue: 0)
-    }
+    private var deviationColour: Color { PlannedTourColor.deviation(scheme) }
 
     var body: some View {
         Group {
@@ -99,13 +101,25 @@ struct RideTourCard: View {
     private func linked(_ input: TourComparisonInput) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Planned vs. Ridden").font(.headline)
-                    Text("Tour “\(input.tourName)”")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                Button { withAnimation(.snappy) { expanded.toggle() } } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Planned vs. Ridden").font(.headline)
+                            Text(verbatim: expanded ? String(localized: "Tour “\(input.tourName)”") : foldedLine(input))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
                 Spacer(minLength: 8)
                 Menu {
                     Button("Choose Another Tour…", systemImage: "arrow.left.arrow.right") { choosing = true }
@@ -119,23 +133,31 @@ struct RideTourCard: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Tour options"))
             }
-            Toggle("Show the tour on the map", isOn: $model.showsOnMap)
-            if model.showsOnMap { legendRow }
-            if let comparison = model.comparison {
-                figures(input, comparison)
-                rows(comparison)
-            } else if model.finished {
-                Text("This ride and tour have no line to compare.")
-                    .foregroundStyle(.secondary)
+            if expanded {
+                Toggle("Show the tour on the map", isOn: $model.showsOnMap)
+                if model.showsOnMap { legendRow }
+                if let comparison = model.comparison {
+                    figures(input, comparison)
+                    rows(comparison)
+                } else if model.finished {
+                    Text("This ride and tour have no line to compare.")
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .padding(14)
         .background(.quinary, in: RoundedRectangle(cornerRadius: 14))
     }
 
+    /// The heading's second line while the card is folded: the share on the tour.
+    private func foldedLine(_ input: TourComparisonInput) -> String {
+        guard let comparison = model.comparison else { return String(localized: "Tour “\(input.tourName)”") }
+        return String(localized: "\(TourComparisonText.share(comparison.onTourShare)) of the ride on the tour")
+    }
+
     private var legendRow: some View {
         HStack(spacing: 14) {
-            legend(PlannedTourColor.line(scheme), "Planned")
+            legend(PlannedTourColor.comparison(scheme), "Planned")
             legend(deviationColour, "Deviation")
         }
         .font(.footnote)
@@ -191,7 +213,8 @@ struct RideTourCard: View {
             VStack(spacing: 8) {
                 ForEach(comparison.deviations) { deviation in
                     row(title: TourComparisonText.title(deviation), detail: TourComparisonText.detail(deviation),
-                        value: deviation.difference.map(TourComparisonText.difference))
+                        value: deviation.difference.map(TourComparisonText.difference),
+                        select: onSelect.map { action in { action(deviation) } })
                 }
                 ForEach(comparison.notRidden) { stretch in
                     row(title: TourComparisonText.title(stretch), detail: TourComparisonText.detail(stretch), value: nil)
@@ -200,7 +223,18 @@ struct RideTourCard: View {
         }
     }
 
-    private func row(title: String, detail: String, value: String?) -> some View {
+    @ViewBuilder
+    private func row(title: String, detail: String, value: String?, select: (() -> Void)? = nil) -> some View {
+        if let select {
+            Button(action: select) { rowContent(title: title, detail: detail, value: value, tappable: true) }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Shows the place on the map"))
+        } else {
+            rowContent(title: title, detail: detail, value: value, tappable: false)
+        }
+    }
+
+    private func rowContent(title: String, detail: String, value: String?, tappable: Bool) -> some View {
         HStack(spacing: 10) {
             Capsule().fill(deviationColour).frame(width: 4, height: 34)
             VStack(alignment: .leading, spacing: 1) {
@@ -209,9 +243,13 @@ struct RideTourCard: View {
             }
             Spacer(minLength: 8)
             if let value { Text(verbatim: value).font(.callout.weight(.semibold)).monospacedDigit() }
+            if tappable {
+                Image(systemName: "scope").font(.footnote).foregroundStyle(.tertiary).accessibilityHidden(true)
+            }
         }
         .padding(10)
         .background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+        .contentShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
     }
 

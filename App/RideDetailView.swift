@@ -97,6 +97,8 @@ private struct RideDetailContent: View {
     @AppStorage(SettingsKey.rideSideBySide) private var sideBySide = false
     @AppStorage(SettingsKey.rideColumnWidth) private var columnWidth = SideBySide.defaultColumn
     @State private var showDetails = true
+    /// The width of the column below the map, to put the comparison beside the charts when it is wide.
+    @State private var contentWidth: CGFloat = 0
     @State private var exporting = false
 
     var body: some View {
@@ -494,11 +496,9 @@ extension RideDetailContent {
                 NewPathsFigure(share: fresh.share, distance: fresh.share * ride.distance)
                     .frame(maxWidth: 420, alignment: .leading)
             }
-            // The comparison with the planned tour, or the offer to compare (B-409, B-411).
-            if let tourModel, !ride.isSample {
-                RideTourCard(model: tourModel)
-                    .frame(maxWidth: 520, alignment: .leading)
-            }
+            // The comparison with the planned tour, or the offer to compare (B-409, B-411); on a wide
+            // window it lies beside the charts instead.
+            if !tourCardBesideCharts { tourCard.frame(maxWidth: 520, alignment: .leading) }
 
             DisclosureGroup("Details", isExpanded: $showDetails) {
                 DetailsGrid(ride: ride, records: Set(held.map(\.kind)))
@@ -508,16 +508,47 @@ extension RideDetailContent {
             .padding(14)
             .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
 
-            Picker("Chart axis", selection: $chartAxis) {
-                Text("Distance").tag(ChartAxis.distance)
-                Text("Time").tag(ChartAxis.time)
+            if tourCardBesideCharts {
+                HStack(alignment: .top, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 22) { axisPicker; charts }
+                    tourCard.frame(width: 360)
+                }
+            } else {
+                axisPicker
+                charts
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .help(Text("What the charts show along the bottom"))
-            RideChartsView(ride: ride, points: chartPoints, axis: chartAxis, joins: joins, slopePieces: shownSlopePieces)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
+    }
+
+    private var axisPicker: some View {
+        Picker("Chart axis", selection: $chartAxis) {
+            Text("Distance").tag(ChartAxis.distance)
+            Text("Time").tag(ChartAxis.time)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+        .help(Text("What the charts show along the bottom"))
+    }
+
+    private var charts: some View {
+        RideChartsView(ride: ride, points: chartPoints, axis: chartAxis, joins: joins, slopePieces: shownSlopePieces)
+    }
+
+    /// The comparison with the tour: only for a ride of the library.
+    @ViewBuilder private var tourCard: some View {
+        if let tourModel, !ride.isSample { RideTourCard(model: tourModel, onSelect: showDeviation) }
+    }
+
+    /// On a wide column the card lies right of the charts (B-411).
+    private var tourCardBesideCharts: Bool { contentWidth >= 1000 && tourModel != nil && !ride.isSample }
+
+    /// A tap on a deviation: holds the spot there, so the map and the charts show it (B-411).
+    private func showDeviation(_ deviation: TourComparison.Deviation) {
+        guard !deviation.points.isEmpty else { return }
+        let point = deviation.points[deviation.points.count / 2]
+        cursor.hold(nearestToLatitude: point.latitude, longitude: point.longitude)
     }
 
     /// The records this ride holds now, each with the best value of all other rides.

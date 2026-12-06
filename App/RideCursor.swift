@@ -84,6 +84,14 @@ final class RideCursor: MapCursor {
         }
     }
 
+    /// Holds the spot of the ride nearest to a position, as when a deviation of the tour is chosen (B-411).
+    func hold(nearestToLatitude latitude: Double, longitude: Double) {
+        guard let found = track.fix(nearestToLatitude: latitude, longitude: longitude) else { return }
+        hover = nil
+        held = found.fix
+        announce(String(localized: "Position held at \(describe(found.fix))"))
+    }
+
     func release() {
         guard held != nil else { return }
         held = nil
