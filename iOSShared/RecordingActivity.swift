@@ -72,6 +72,20 @@ enum ActivityRouteText {
         }
     }
 
+    /// The direction of the way back to the route (B-378).
+    static func compass(_ compass: Compass) -> String {
+        switch compass {
+        case .north: String(localized: "north")
+        case .northEast: String(localized: "north-east")
+        case .east: String(localized: "east")
+        case .southEast: String(localized: "south-east")
+        case .south: String(localized: "south")
+        case .southWest: String(localized: "south-west")
+        case .west: String(localized: "west")
+        case .northWest: String(localized: "north-west")
+        }
+    }
+
     /// What is left of the tour, rounded to 100 m: “18.6 km”.
     static func remaining(_ metres: Int) -> String { ActivityFormat.distance(Double(metres)) }
 }

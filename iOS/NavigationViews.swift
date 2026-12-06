@@ -7,6 +7,8 @@ import WattspurCore
 struct NavigationHint: View {
     /// `nil` for the moment the turns of the tour are worked out.
     var display: RouteGuidance.Display?
+    /// The course of the GPS in degrees, to turn the arrow of the way back to the direction of travel.
+    var course: Double?
     /// Smaller, in the bar of the landscape recording; the rest then gets a line of its own.
     var compact = false
     var end: () -> Void
@@ -90,9 +92,13 @@ struct NavigationHint: View {
     private var rest: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("to go on the tour")
-                    .font(.system(size: compact ? 12 : 13))
-                    .foregroundStyle(.secondary)
+                if let back = display?.back {
+                    backRow(back)
+                } else {
+                    Text("to go on the tour")
+                        .font(.system(size: compact ? 12 : 13))
+                        .foregroundStyle(.secondary)
+                }
                 Text(verbatim: display.map { RideFormat.distance($0.remaining) } ?? "–")
                     .font(.system(size: compact ? 38 : 40, weight: .bold))
                     .foregroundStyle(PlannedTourColor.line(scheme))
@@ -114,6 +120,18 @@ struct NavigationHint: View {
                 .fixedSize()
             }
         }
+    }
+
+    /// Off the line (B-378): the way back, with an arrow turned to the course when the GPS has one.
+    private func backRow(_ back: RouteGuidance.Back) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "location.north.fill")
+                .rotationEffect(.degrees(course.map { back.bearing - $0 } ?? back.bearing))
+                .accessibilityHidden(true)
+            Text("\(NavigationText.distance(Double(back.metres))) to the route · \(NavigationText.compass(back.compass))")
+        }
+        .font(.system(size: compact ? 12 : 13, weight: .semibold))
+        .foregroundStyle(Color.orange)
     }
 
     private var arrived: some View {
@@ -145,7 +163,9 @@ struct NavigationHint: View {
         case .onRoute(.some):
             let rest = String(localized: "\(RideFormat.distance(display.remaining)) to go")
             return ascent.map { "\(rest) · ↗ \($0)" } ?? rest
-        case .approaching, .offRoute, .onRoute(nil):
+        case .approaching, .onRoute(nil):
+            return ascent.map { "\(String(localized: "Ascent to go")) ↗ \($0)" }
+        case .offRoute:
             return ascent.map { "\(String(localized: "Ascent to go")) ↗ \($0)" }
         case .arrived:
             return nil
@@ -172,6 +192,9 @@ enum NavigationText {
         let shown = RouteGuidance.shownMetres(metres)
         return shown < 1000 ? RideFormat.ascent(shown) : RideFormat.distance(Double(shown))
     }
+
+    /// “west”, as the way back names its direction.
+    static func compass(_ compass: Compass) -> String { ActivityRouteText.compass(compass) }
 
     /// The name of a turn, for VoiceOver.
     static func turn(_ hint: RouteGuidance.Hint) -> String {

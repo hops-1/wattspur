@@ -72,12 +72,16 @@ struct RecordingMapMarks: Equatable {
     var start: CLLocationCoordinate2D?
     /// A flag at the destination, once reached.
     var goal: CLLocationCoordinate2D?
+    /// The way back while off the route (B-378): a dotted line from the own position to the nearest
+    /// place of the route ahead.
+    var way: (from: CLLocationCoordinate2D, to: CLLocationCoordinate2D)?
 
     static func == (a: Self, b: Self) -> Bool {
         func same(_ x: CLLocationCoordinate2D?, _ y: CLLocationCoordinate2D?) -> Bool {
             x?.latitude == y?.latitude && x?.longitude == y?.longitude
         }
         return a.note == b.note && a.isOffRoute == b.isOffRoute && same(a.start, b.start) && same(a.goal, b.goal)
+            && same(a.way?.from, b.way?.from) && same(a.way?.to, b.way?.to)
     }
 }
 
@@ -180,6 +184,7 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
         private var plannedLine: (key: String, line: PlannedLine)?
         private var marks = RecordingMapMarks()
         private var points: [NavigationPoint] = []
+        private var backLine: BackLine?
 
         func draw(_ map: MKMapView, planned: [CLLocationCoordinate2D], dark: Bool) {
             let key = "\(planned.count)|\(dark)"
@@ -205,6 +210,12 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
             points = [marks.start.map { NavigationPoint(coordinate: $0, isGoal: false) },
                       marks.goal.map { NavigationPoint(coordinate: $0, isGoal: true) }].compactMap { $0 }
             map.addAnnotations(points)
+            if let old = backLine { map.removeOverlay(old) }
+            backLine = marks.way.map { way in
+                let line = BackLine(coordinates: [way.from, way.to], count: 2)
+                map.addOverlay(line, level: map.drawnOverlayLevel)
+                return line
+            }
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
@@ -418,6 +429,7 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
             (overlay as? TrackLine)?.renderer() ?? (overlay as? PlannedLine)?.renderer()
+                ?? (overlay as? BackLine)?.renderer()
                 ?? MapRenderers.renderer(for: overlay)
         }
     }
@@ -475,6 +487,18 @@ private final class PlannedLine: MKMultiPolyline {
         renderer.lineWidth = 14
         renderer.lineCap = .round
         renderer.lineJoin = .round
+        return renderer
+    }
+}
+
+/// The way back to the route (B-378, design “B”): a dotted orange line, as the crow flies.
+private final class BackLine: MKPolyline {
+    func renderer() -> MKOverlayRenderer {
+        let renderer = MKPolylineRenderer(polyline: self)
+        renderer.strokeColor = .systemOrange
+        renderer.lineWidth = 4
+        renderer.lineDashPattern = [1, 9]
+        renderer.lineCap = .round
         return renderer
     }
 }

@@ -48,9 +48,13 @@ public struct ActivityRoute: Codable, Hashable, Sendable {
     public var metres: Int?
     /// Metres of the tour still to ride, to 100 m.
     public var remaining: Int
+    /// Where the line lies from the own position, with `.off` (B-378): the activity cannot turn an
+    /// arrow to the course, so it names the direction.
+    public var compass: Compass?
 
     public init(phase: Phase, hint: RouteGuidance.Hint? = nil, then: RouteGuidance.Hint? = nil,
-                metres: Int? = nil, remaining: Int) {
+                metres: Int? = nil, remaining: Int, compass: Compass? = nil) {
+        self.compass = compass
         self.phase = phase
         self.hint = hint
         self.then = then
@@ -70,7 +74,8 @@ public struct ActivityRoute: Codable, Hashable, Sendable {
             phase = .remaining
         case .offRoute(let metresToRoute):
             phase = .off
-            metres = metresToRoute.map(RouteGuidance.shownMetres)
+            metres = display.back?.metres ?? metresToRoute.map(RouteGuidance.shownMetres)
+            compass = display.back?.compass
         case .arrived:
             phase = .arrived
         }
@@ -87,6 +92,6 @@ public struct ActivityRoute: Codable, Hashable, Sendable {
     /// further away.
     public func needsUpdate(after previous: ActivityRoute?) -> Bool {
         guard let previous else { return true }
-        return phase != previous.phase || hint != previous.hint || then != previous.then || level != previous.level
+        return phase != previous.phase || hint != previous.hint || then != previous.then || compass != previous.compass || level != previous.level
     }
 }

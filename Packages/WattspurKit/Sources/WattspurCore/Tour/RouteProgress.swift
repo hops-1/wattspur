@@ -50,6 +50,13 @@ public struct RouteProgress: Sendable, Equatable {
     /// place still ahead, approaching to the nearest place at all. `nil` before the first position.
     public private(set) var distanceFromRoute: Double?
 
+    /// Metres along the line to the nearest place still ahead while off or not yet on the line (the
+    /// way back, B-378); `nil` on it and before the first position.
+    public private(set) var nearestAlong: Double?
+
+    /// The last position that was fed in.
+    public var position: PlannedTour.Point? { previous }
+
     private let points: [PlannedTour.Point]
     /// Metres from the start to each point.
     private let distances: [Double]
@@ -103,17 +110,25 @@ public struct RouteProgress: Sendable, Equatable {
             state = .onRoute
             distanceAlong = likely.along
             distanceFromRoute = likely.metres
+            nearestAlong = nil
         } else {
             state = reached == nil ? .approaching : .offRoute
             distanceAlong = reached
             let from = max(0, (reached ?? 0) - Self.backSlack)
-            distanceFromRoute = nearest(position, from: from, to: length)?.metres
+            let back = nearest(position, from: from, to: length)
+            distanceFromRoute = back?.metres
+            nearestAlong = back?.along
         }
     }
 
     /// The point of the line at `distanceAlong`, without height; `nil` while approaching.
     public var placeOnRoute: PlannedTour.Point? {
-        guard let along = distanceAlong, points.count > 1 else { return nil }
+        distanceAlong.flatMap(point(at:))
+    }
+
+    /// The point of the line at a distance along it, without height.
+    public func point(at along: Double) -> PlannedTour.Point? {
+        guard points.count > 1 else { return nil }
         let index = segment(at: along)
         let a = points[index], b = points[index + 1]
         let span = distances[index + 1] - distances[index]
@@ -126,6 +141,7 @@ public struct RouteProgress: Sendable, Equatable {
         reached = along
         isLost = false
         candidates = []
+        nearestAlong = nil
         state = .onRoute
         distanceAlong = along
         distanceFromRoute = metres
