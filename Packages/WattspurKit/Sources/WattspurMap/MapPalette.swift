@@ -82,8 +82,8 @@ public enum MapPalette {
     /// The magenta of a ride's track, lighter in dark mode so it stands out on the map.
     public static let track = Pair(light: 0xC2187A, dark: 0xFF4FAE)
 
-    /// Stretches no earlier ride had passed (B-115).
-    public static let newPaths = Pair(light: 0xC2410C, dark: 0xFF8A4C)
+    /// Stretches no earlier ride had passed (B-115): blue, far from the magenta of the track (B-412).
+    public static let newPaths = Pair(light: 0x1F5BD8, dark: 0x6FA0FF)
 
     /// Orange for curvy roads (from 300), red for very curvy ones (from 1000) (B-183).
     public static func curvyRoad(veryCurvy: Bool) -> Pair {

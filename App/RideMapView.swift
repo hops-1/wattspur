@@ -186,7 +186,10 @@ struct RideMapRepresentable: NSViewRepresentable {
                                                  ticks: ticks, dark: dark, colors: .mac(dark: dark, accent: accent)), level: map.drawnOverlayLevel)
             }
             let lines = deviations.filter { $0.count > 1 }.map { MKPolyline(coordinates: $0, count: $0.count) }
-            if !lines.isEmpty { map.addOverlay(DeviationLines(lines), level: map.drawnOverlayLevel) }
+            if !lines.isEmpty {
+                map.addOverlay(DeviationLines(lines, casing: true), level: map.drawnOverlayLevel)
+                map.addOverlay(DeviationLines(lines, casing: false), level: map.drawnOverlayLevel)
+            }
         }
         // Markers and the visible area follow the route only, not the new stretches.
         // The loop marker is in the label colour, so it is made again with the appearance.
@@ -292,12 +295,20 @@ private final class TourBackdropLine: MKPolyline {
     }
 }
 
-/// The stretches where the ride left the tour (B-411), amber over the ride.
+/// The stretches where the ride left the tour (B-411), turquoise over the ride: as wide as the track
+/// (4.5) with the white edge of the track (8) under it, drawn as a second pair of lines.
 private final class DeviationLines: MKMultiPolyline {
+    private(set) var casing = false
+
+    convenience init(_ lines: [MKPolyline], casing: Bool) {
+        self.init(lines)
+        self.casing = casing
+    }
+
     func renderer(dark: Bool) -> MKOverlayRenderer {
         let renderer = MKMultiPolylineRenderer(multiPolyline: self)
-        renderer.strokeColor = NSColor(PlannedTourColor.deviation(dark ? .dark : .light))
-        renderer.lineWidth = 6
+        renderer.strokeColor = casing ? NSColor.white : NSColor(PlannedTourColor.deviation(dark ? .dark : .light))
+        renderer.lineWidth = casing ? 8 : 4.5
         renderer.lineCap = .round
         renderer.lineJoin = .round
         return renderer
