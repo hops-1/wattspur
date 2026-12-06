@@ -90,7 +90,7 @@ struct NewPathsFigure: View {
 }
 
 extension Color {
-    /// New stretches on the ride's map and their figure: orange, apart from the
+    /// New stretches on the ride's map and their figure: blue, apart from the
     /// accent-coloured route (at least 3:1 against the map, NFR-16).
     static let newPaths = Color.map(MapPalette.newPaths)
     /// The magenta of the app and of a ride's track, as on the iPhone (B-412).

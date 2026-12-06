@@ -8,16 +8,18 @@ enum PlannedTourColor {
             : Color(red: 0x15 / 255, green: 0x65 / 255, blue: 0xC0 / 255)
     }
 
-    /// The tour under a ride in the comparison (B-411): violet, because blue and orange are already
-    /// the “already ridden” and “new” stretches of the map, and magenta is the ride.
+    /// The tour under a ride in the comparison (B-411): violet, because magenta is the ride, blue the
+    /// new stretches of the map and turquoise the deviations.
     static func comparison(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? Color(red: 0xB7 / 255, green: 0x94 / 255, blue: 0xF6 / 255)
             : Color(red: 0x6F / 255, green: 0x42 / 255, blue: 0xC1 / 255)
     }
 
-    /// Where the ride left the tour (B-411): amber.
+    /// Where the ride left the tour (B-411, B-412): turquoise, far from magenta (ridden before) and
+    /// blue (new).
     static func deviation(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 1, green: 0.82, blue: 0.2) : Color(red: 0.88, green: 0.6, blue: 0)
+        scheme == .dark ? Color(red: 0x2E / 255, green: 0xD8 / 255, blue: 0xE8 / 255)
+            : Color(red: 0, green: 0xB4 / 255, blue: 0xC8 / 255)
     }
 }
 

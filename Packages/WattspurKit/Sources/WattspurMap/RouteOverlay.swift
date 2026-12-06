@@ -115,7 +115,7 @@ public final class RideRouteOverlay: NSObject, MKOverlay, @unchecked Sendable {
     public let boundingMapRect: MKMapRect
     public var coordinate: CLLocationCoordinate2D { MKMapPoint(x: boundingMapRect.midX, y: boundingMapRect.midY).coordinate }
 
-    /// - Parameter newStretches: stretches no earlier ride had passed (B-115), drawn on top in orange.
+    /// - Parameter newStretches: stretches no earlier ride had passed (B-115), drawn on top in blue.
     /// - Parameter ticks: where the parts of a merged ride meet (B-131).
     public convenience init(route: [CLLocationCoordinate2D], newStretches: [[RoutePoint]], colouring: RouteColouring,
                             ticks: [JoinTick], dark: Bool, colors: RouteColors) {
@@ -142,7 +142,7 @@ public final class RideRouteOverlay: NSObject, MKOverlay, @unchecked Sendable {
 }
 
 /// Draws, in this order: the route's white outline and accent line, then the new
-/// stretches' white outline and orange line, so the new stretches are always on top,
+/// stretches' white outline and blue line, so the new stretches are always on top,
 /// and last the black ticks where the parts of a merged ride meet.
 public final class RideRouteRenderer: MKOverlayRenderer {
     override public func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) {

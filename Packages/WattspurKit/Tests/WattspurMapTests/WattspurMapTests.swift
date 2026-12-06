@@ -30,7 +30,7 @@ struct WattspurMapTests {
         #expect(MapPalette.curve(.tight) == .init(light: 0xC81D25, dark: 0xFF5A5F))
         #expect(MapPalette.lean(.extreme).hex(dark: true) == 0xC08BFF)
         #expect(MapPalette.surface(.uneven).hex(dark: false) == 0xF59F00)
-        #expect(MapPalette.newPaths == .init(light: 0xC2410C, dark: 0xFF8A4C))
+        #expect(MapPalette.newPaths == .init(light: 0x1F5BD8, dark: 0x6FA0FF))
         #expect(MapPalette.elevation(-3) == RouteElevation.palette.first)
         #expect(MapPalette.elevation(99) == RouteElevation.palette.last)
         #expect(hex(MapPalette.curvyRoad(veryCurvy: true).cgColor(dark: false)) == 0xD7263D)
