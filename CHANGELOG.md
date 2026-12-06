@@ -7,6 +7,13 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.9.2] – 2026-12-06
+
+iPhone and iPad 1.9.2 (64). The library and the iCloud schema are unchanged.
+
+### Changed
+- iPhone and iPad: new stretches are blue instead of orange, and the deviations from the tour are turquoise instead of amber, as on the Mac (B-412). A deviation is as wide as the track and has the same white edge. The Mac has this since 1.12.3.
+
 ## [Mac 1.12.3] – 2026-12-06
 
 Mac only; the iPhone and iPad stay at 1.9.1 (63). The library is unchanged.
