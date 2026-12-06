@@ -286,11 +286,13 @@ struct TourDetailView: View {
         }
     }
 
-    /// Without the carousel, the elevation profile from the route.
+    /// Without the carousel, the elevation profile from the route; then the comparison with the tour.
     @ViewBuilder private var elevationProfile: some View {
         if !hasCarousel, let shownRoute, ElevationProfile.hasAltitude(shownRoute) {
             ElevationProfile(route: shownRoute)
         }
+        // Only for a ride that followed a planned tour (B-409).
+        TourComparisonRow(rideID: ride.id)
     }
 }
 

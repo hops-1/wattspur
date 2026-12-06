@@ -67,7 +67,7 @@ The tab **Tours** is between **Rides** and **Map**.
 
 - **Import:** share a file to **Wattspur**, or fetch it from the Files app with **+** beside the search field. If there were only tours, the app then shows the tab **Tours**.
 - **List:** each tour as a card with its line in blue, with kilometres, metres of ascent, loop or **One Way** and the source. At the top you search by name. The pills **Length**, **Ascent**, **Loops**, **One Way** and, with tours from more than one source, **Source** narrow the list (see above); ✕ resets them. A loop ends at most 200 m from its start.
-- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, shape, source and when you imported it. **Navigate** starts the ride along the tour (from 1.8, see [Navigating](#navigating)). **Planned vs. Ridden** stays empty for now.
+- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, shape, source and when you imported it. **Navigate** starts the ride along the tour (from 1.8, see [Navigating](#navigating)). **Planned vs. Ridden** lists the rides of this tour (from 1.9, see [Planned vs. ridden](#planned-vs-ridden)).
 - **Share GPX**, **Rename …**, **Move to Trash**, also with a long press on a tour in the list.
 - Held sideways, the list and the tour stand side by side, as with the rides.
 
@@ -118,6 +118,17 @@ Wattspur smooths the heights and works out the slope over 100 m, so an inaccurat
 
 - **On the Mac:** move the pointer over the profile or the route. A click holds the spot, another click or **Esc** lets it go.
 - **On the iPhone and iPad:** drag a finger across the profile; the spot goes when you lift it. A tap on the route shows the spot until you tap beside it.
+
+## Planned vs. ridden
+Since iPhone 1.9 and Mac 1.12 Wattspur lays a ride over the tour it followed. A ride belongs to a tour when you **navigated** the tour.
+
+- **Where to find it:** in the **ride** (iPhone, iPad, Mac) the row or button **Planned vs. Ridden**, in the **tour** the list of rides below.
+- **Map:** the tour wide in blue, your ride over it in magenta, the places where you left the tour in orange.
+- **Figures:** distance and ascent of the tour and of the ride side by side, the difference, and how much of the ride was on the tour.
+- **Deviations:** one row for each place. **Detour** means you left the tour and came back later, and the ride was longer than the part of the tour. **Shortcut** means the ride was shorter; the row says how much of the tour was left out. **Off the tour** means you were not on the tour at the start or end, or did not come back. A place counts from 100 m.
+- **Not ridden:** parts of the tour that no part of the ride came near, for example when you stopped early or the track has a gap.
+
+“On the tour” means at most 30 m from the line. The map is Apple's map, whatever map style you chose for rides. Where a tour runs over itself, Wattspur may match the skipped part wrongly.
 
 ## Figures
 Wattspur works out distance, ascent and descent itself from the points of the file, the same way on every device. The heights are smoothed and a change counts from 2 m. So the numbers may differ a little from komoot's. A file without heights has no ascent and no elevation profile.

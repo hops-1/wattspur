@@ -7,6 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Added
+- iPhone, iPad and Mac: “Planned vs. Ridden” (B-409). A ride that followed a planned tour opens a page with one map for both lines (tour in blue, ride in magenta, deviations in orange), the figures of both side by side and one row for each detour, shortcut or part not ridden. It opens from the ride and from the tour, which lists its rides. The library and the iCloud schema are unchanged.
+
 ## [iOS 1.8.3] – 2026-12-05
 
 The route ahead in the altitude profile. iPhone and iPad 1.8.3 (60); the Mac stays at 1.11.4. The library and the iCloud schema are unchanged.

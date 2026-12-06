@@ -59,6 +59,9 @@ private struct RideDetailContent: View {
     @AppStorage(SettingsKey.similarRoutesThreshold) private var similarDefault = RouteSimilarity.defaultThreshold
     /// Other rides on this ride's route at that similarity; `nil` until the index is there.
     @State private var similarCount: Int?
+    /// The tour this ride followed, for “planned vs. ridden” (B-409); `nil` without one.
+    @State private var comparisonInput: TourComparisonInput?
+    @State private var showsComparison = false
     @State private var route: [RoutePoint] = []
     /// The route in pieces by curve (B-181) and whether the map shows them.
     @State private var curves: [CurvatureAnalyzer.Piece] = []
@@ -299,6 +302,15 @@ extension RideDetailContent {
                         similarCount = await similarity.countSimilar(
                             to: ride.id, threshold: RouteSimilarity.clampedThreshold(similarDefault))
                     }
+                // The ride laid over the tour it followed (B-409).
+                if let comparisonInput {
+                    Button("Planned vs. Ridden", systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
+                        showsComparison = true
+                    }
+                    .buttonStyle(.glass)
+                    .help(Text("Show where the ride left the planned tour"))
+                    .sheet(isPresented: $showsComparison) { TourComparisonSheet(input: comparisonInput) }
+                }
             }
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -314,6 +326,7 @@ extension RideDetailContent {
             RideSourceLine(ride: ride)
             routeLine
         }
+        .task(id: ride.id) { comparisonInput = sharedLibrary.tourComparisonInput(rideID: ride.id) }
     }
 
     /// Switches between the map above and beside the charts; only there when the window is wide enough.

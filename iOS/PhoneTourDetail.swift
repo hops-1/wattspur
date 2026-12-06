@@ -26,6 +26,9 @@ struct PlannedTourDetailView: View {
     private let embedded: Bool
     @State private var detail: PhoneDatabase.PlannedTourDetail?
     @State private var line: Line?
+    /// The rides that followed the tour, and the one whose comparison is open (B-409).
+    @State private var rides: [RideOfTour] = []
+    @State private var comparing: TourComparisonInput?
     /// The spot under the finger on the profile, in kilometres; gone when the finger lifts.
     @State private var chartKm: Double?
     /// The spot tapped on the map, in metres; it stays until the next tap.
@@ -102,7 +105,9 @@ struct PlannedTourDetailView: View {
             line = detail.map { Line(points: $0.points) }
             chartKm = nil
             tappedDistance = nil
+            rides = library.rides(followingTour: tour.id)
         }
+        .sheet(item: $comparing) { TourComparisonSheet(input: $0) }
         .onChange(of: chartKm) {
             if chartKm != nil { tappedDistance = nil }
         }
@@ -271,19 +276,45 @@ struct PlannedTourDetailView: View {
         .monospacedDigit()
     }
 
-    /// Empty until part 3, which lays a ride over the plan.
+    /// The rides that followed this tour; each opens the comparison with the plan (B-409).
     private var plannedVersusRidden: some View {
         Section("Planned vs. Ridden") {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("No ride of this tour yet")
-                    Text("Later Wattspur shows here how a ride went against the plan.")
-                        .font(.footnote)
+            if rides.isEmpty {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("No ride of this tour yet")
+                        Text("Navigate this tour, then Wattspur shows here how the ride went against the plan.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "chart.line.uptrend.xyaxis")
                         .foregroundStyle(.secondary)
                 }
-            } icon: {
-                Image(systemName: "chart.line.uptrend.xyaxis")
-                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(rides) { ride in
+                    Button {
+                        comparing = library.tourComparisonInput(rideID: ride.id)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(verbatim: ride.name)
+                                Text(ride.date.formatted(date: .abbreviated, time: .omitted))
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 8)
+                            Text(verbatim: RideFormat.distance(ride.distance))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
     }

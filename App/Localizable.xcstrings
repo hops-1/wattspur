@@ -10706,6 +10706,206 @@
           }
         }
       }
+    },
+    "Detour at km %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umweg bei km %@"
+          }
+        }
+      }
+    },
+    "Shortcut at km %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgekürzt bei km %@"
+          }
+        }
+      }
+    },
+    "Off the tour at km %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abseits der Tour bei km %@"
+          }
+        }
+      }
+    },
+    "instead of %@ planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "statt %@ geplant"
+          }
+        }
+      }
+    },
+    "%@ of the tour left out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ der Tour ausgelassen"
+          }
+        }
+      }
+    },
+    "%@ off the tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ abseits der Tour"
+          }
+        }
+      }
+    },
+    "Tour not ridden to the end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour nicht bis zum Ende gefahren"
+          }
+        }
+      }
+    },
+    "Not ridden at km %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gefahren ab km %@"
+          }
+        }
+      }
+    },
+    "%@ of the tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ der Tour"
+          }
+        }
+      }
+    },
+    "This ride and tour have no line to compare." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Fahrt und Tour gibt es keine Linie zum Vergleichen."
+          }
+        }
+      }
+    },
+    "Tour “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour „%@“"
+          }
+        }
+      }
+    },
+    "Map of the planned tour and the ride" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte der geplanten Tour und der Fahrt"
+          }
+        }
+      }
+    },
+    "Planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant"
+          }
+        }
+      }
+    },
+    "Ridden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefahren"
+          }
+        }
+      }
+    },
+    "Deviation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abweichung"
+          }
+        }
+      }
+    },
+    "Difference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterschied"
+          }
+        }
+      }
+    },
+    "%@ of the ride on the tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ der Fahrt auf der Tour"
+          }
+        }
+      }
+    },
+    "The ride followed the tour." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fahrt ist der Tour gefolgt."
+          }
+        }
+      }
+    },
+    "Planned vs. Ridden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant vs. gefahren"
+          }
+        }
+      }
+    },
+    "Show where the ride left the planned tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wo die Fahrt die geplante Tour verlassen hat"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
