@@ -7,6 +7,10 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.9 · Mac 1.12] – 2026-12-06
+
+Navigation finished: the hint on the Lock Screen, the way back to the route and “Planned vs. Ridden”. iPhone and iPad 1.9 (61), Mac 1.12; the Mac gets “Planned vs. Ridden” only. The library and the iCloud schema are unchanged.
+
 ### Changed
 - iPhone: while navigating a planned tour with heights, the speed page of the recording no longer shows only “The profile appears after the first few hundred metres.” before any speed was recorded: it shows the planned altitude profile in grey, with a note that the speed profile follows. The altitude page showed the tour from the start already.
 
