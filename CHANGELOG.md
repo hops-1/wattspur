@@ -7,6 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Changed
+- iPhone: while navigating a planned tour with heights, the speed page of the recording no longer shows only “The profile appears after the first few hundred metres.” before any speed was recorded: it shows the planned altitude profile in grey, with a note that the speed profile follows. The altitude page showed the tour from the start already.
+
 ### Added
 - iPhone, iPad and Mac: “Planned vs. Ridden” (B-409). A ride that followed a planned tour opens a page with one map for both lines (tour in blue, ride in magenta, deviations in orange), the figures of both side by side and one row for each detour, shortcut or part not ridden. It opens from the ride and from the tour, which lists its rides. The library and the iCloud schema are unchanged.
 

@@ -7809,6 +7809,26 @@
           }
         }
       }
+    },
+    "Planned altitude. The speed profile appears after the first few hundred metres." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplante Höhe. Das Tempoprofil erscheint nach den ersten paar hundert Metern."
+          }
+        }
+      }
+    },
+    "Altitude profile of the planned tour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhenprofil der geplanten Tour"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
