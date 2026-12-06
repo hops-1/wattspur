@@ -66,6 +66,8 @@ private struct RideDetailContent: View {
     /// The route in pieces by curve (B-181) and whether the map shows them.
     @State private var curves: [CurvatureAnalyzer.Piece] = []
     @AppStorage(SettingsKey.routeByCurves) private var colourByCurves = false
+    /// The new stretches against the ones ridden before; on unless switched off (B-413).
+    @AppStorage(SettingsKey.routeByNew) private var colourByNew = true
     /// Lean, acceleration and sprint, and the route by lean angle (B-247); only rides recorded with
     /// the iPhone app from 0.5.1 on have them.
     @State private var motion: RideMotion?
@@ -354,8 +356,7 @@ extension RideDetailContent {
         // A colouring of the route (curves, lean angle, surface, height, slope) hides the new
         // stretches, which would cover it in red too (B-247, B-278).
         RideMapView(route: route, mapType: mapType, joins: joins,
-                    newStretches: showsCurves || showsLean || showsSurface || showsElevation || showsSlope
-                        ? [] : newPaths.result(for: ride)?.stretches ?? [],
+                    newStretches: showsNew ? newPaths.result(for: ride)?.stretches ?? [] : [],
                     curves: colourByCurves ? curves : [], leanStretches: showsLean ? leanStretches : [],
                     side: motion?.side ?? .leanAngle,
                     surfaceStretches: showsSurface ? surfaceStretches : [],
@@ -380,8 +381,26 @@ extension RideDetailContent {
             }
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 8) {
+                    // The new stretches (red) against the ones ridden before (blue), or a plain track (B-115, B-413).
+                    if hasNewPaths {
+                        let on = showsNew
+                        Button {
+                            colourByNew = !on
+                            if colourByNew { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
+                        } label: {
+                            Image(systemName: "sparkles")
+                        }
+                        .buttonStyle(.glass)
+                        .buttonBorderShape(.circle)
+                        .tint(on ? Color.accentColor : nil)
+                        .help(Text("Mark new roads"))
+                        .accessibilityLabel(Text("Mark new roads"))
+                        .accessibilityValue(Text(on ? LocalizedStringKey("On") : LocalizedStringKey("Off")))
+                        .accessibilityAddTraits(.isToggle)
+                    }
                     if !curves.isEmpty {
                         Button {
+                            colourByNew = false
                             colourByCurves.toggle()
                             if colourByCurves { colourByLean = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
                         } label: {
@@ -399,6 +418,7 @@ extension RideDetailContent {
                     if !leanStretches.isEmpty {
                         let on = showsLean
                         Button {
+                            colourByNew = false
                             colourByLean = !on
                             if colourByLean { colourByCurves = false; colourBySurface = false; colourByElevation = false; colourBySlope = false }
                         } label: {
@@ -418,6 +438,7 @@ extension RideDetailContent {
                     if !surfaceStretches.isEmpty {
                         let on = showsSurface
                         Button {
+                            colourByNew = false
                             colourBySurface = !on
                             if colourBySurface { colourByCurves = false; colourByLean = false; colourByElevation = false; colourBySlope = false }
                         } label: {
@@ -435,6 +456,7 @@ extension RideDetailContent {
                     if elevation != nil {
                         let on = showsElevation
                         Button {
+                            colourByNew = false
                             colourByElevation = !on
                             if colourByElevation { colourByCurves = false; colourByLean = false; colourBySurface = false; colourBySlope = false }
                         } label: {
@@ -452,6 +474,7 @@ extension RideDetailContent {
                     if slope != nil {
                         let on = showsSlope
                         Button {
+                            colourByNew = false
                             colourBySlope = !on
                             if colourBySlope { colourByCurves = false; colourByLean = false; colourBySurface = false; colourByElevation = false }
                         } label: {
@@ -564,6 +587,11 @@ extension RideDetailContent {
         return kinds.map { kind in RecordBanner.Held(kind: kind, nextBest: others.first { $0.kind == kind }?.value) }
     }
 
+    /// Whether the map marks the new stretches: chosen, and no colouring on the route (B-247, B-278).
+    private var showsNew: Bool {
+        colourByNew && hasNewPaths && !showsCurves && !showsLean && !showsSurface && !showsElevation && !showsSlope
+    }
+    private var hasNewPaths: Bool { newPaths.result(for: ride) != nil }
     /// Whether the map shows the route by lean angle (B-247).
     private var showsCurves: Bool { colourByCurves && !curves.isEmpty }
     private var showsLean: Bool { colourByLean && !colourByCurves && !colourBySurface && !colourByElevation && !showsSlope && !leanStretches.isEmpty }

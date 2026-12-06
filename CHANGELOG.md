@@ -7,6 +7,9 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Added
+- Mac: a button on the map of a ride switches “New – never ridden before” against “Ridden before” on and off (B-413). Off, the track has one colour, as on the iPhone; the choice is remembered. A colouring of the track (curves, lean, surface, height, slope) still hides it.
+
 ## [iOS 1.9.1 · Mac 1.12.1] – 2026-12-06
 
 “Planned vs. Ridden” moves into the map of the ride. iPhone and iPad 1.9.1 (63), Mac 1.12.1. The library and the iCloud schema are unchanged.

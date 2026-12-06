@@ -36,6 +36,8 @@ enum SettingsKey {
     static let chartAxis = "chartAxis"
     /// The route on the ride's map coloured by curve (B-181).
     static let routeByCurves = "routeByCurves"
+    /// The new stretches of the ride's map against the ones ridden before; on unless switched off (B-413).
+    static let routeByNew = "routeByNew"
     /// The ride's map coloured by lean angle, for rides with lean angles (B-247).
     static let routeByLean = "routeByLean"
     /// The ride's map coloured by road surface (B-248).

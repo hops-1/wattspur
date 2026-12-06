@@ -382,6 +382,16 @@
         }
       }
     },
+    "Mark new roads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Wege markieren"
+          }
+        }
+      }
+    },
     "Moves the library into a folder “Damaged Library” beside it and opens Wattspur with an empty one. With iCloud, the synced rides come back." : {
       "localizations" : {
         "de" : {
