@@ -254,6 +254,8 @@ final class Recorder {
         write(.endNavigation)
         stopNavigation()
         publish()
+        // The hint leaves the Lock Screen at once.
+        if let recording { activity.update(recording, route: nil, force: true) }
     }
 
     /// Follows the tour of the recording, if it has one: works out its turns off the main thread and
@@ -282,6 +284,9 @@ final class Recorder {
         }
     }
 
+    /// What the Live Activity shows of the tour (B-376); `nil` without navigation.
+    private var activityRoute: ActivityRoute? { guidance.map { ActivityRoute($0.display) } }
+
     private func stopNavigation() {
         guidanceTask?.cancel()
         guidanceTask = nil
@@ -298,7 +303,7 @@ final class Recorder {
         write(.pause)
         publish()
         motion?.record(event: "pause")
-        if let recording { activity.update(recording, force: true) }
+        if let recording { activity.update(recording, route: activityRoute, force: true) }
     }
 
     func resume() {
@@ -307,7 +312,7 @@ final class Recorder {
         write(.resume)
         publish()
         motion?.record(event: "resume")
-        if let recording { activity.update(recording, force: true) }
+        if let recording { activity.update(recording, route: activityRoute, force: true) }
     }
 
     /// Ends “Ready” without a ride (B-311): nothing was recorded, so nothing is asked or kept.
@@ -483,7 +488,7 @@ final class Recorder {
             guidance?.update(latitude: fix.latitude, longitude: fix.longitude)
             // When the ride begins (B-311) its time counts from now; the Live Activity takes that in an
             // update, as an app in the background may not start a new one (B-370).
-            if let recording { activity.update(recording, force: wasReady) }
+            if let recording { activity.update(recording, route: activityRoute, force: wasReady) }
         } else {
             droppedMotion = fix.motion
         }

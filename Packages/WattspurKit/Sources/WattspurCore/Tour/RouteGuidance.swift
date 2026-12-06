@@ -8,7 +8,7 @@ import Foundation
 /// Building it works out the turns of the whole tour, so the app does that off the main thread.
 public struct RouteGuidance: Sendable, Equatable {
     /// A turn ahead.
-    public struct Hint: Sendable, Equatable {
+    public struct Hint: Sendable, Equatable, Hashable, Codable {
         public var kind: TurnInstructions.Turn.Kind
         public var direction: TurnInstructions.Turn.Direction
 
