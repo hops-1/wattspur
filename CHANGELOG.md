@@ -9,10 +9,15 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [iOS 1.9.1 · Mac 1.12.1] – 2026-12-06
 
-“Planned vs. Ridden” moves into the map of the ride. iPhone and iPad 1.9.1 (62), Mac 1.12.1. The library and the iCloud schema are unchanged.
+“Planned vs. Ridden” moves into the map of the ride. iPhone and iPad 1.9.1 (63), Mac 1.12.1. The library and the iCloud schema are unchanged.
 
 ### Changed
-- iPhone, iPad and Mac: the comparison of a ride with its planned tour lies on the map of the ride instead of a sheet with its own map (B-411). The switch “Show the tour on the map” draws the tour under the ride and the deviations in orange, in every map style of the rides; the figures and the rows of detours, shortcuts and parts not ridden stand on a card below the figures. The tour page lists its rides; a tap opens the ride.
+- iPhone, iPad and Mac: the comparison of a ride with its planned tour lies on the map of the ride instead of a sheet with its own map (B-411). The switch “Show the tour on the map” draws the tour under the ride and the deviations in amber, in every map style of the rides; the figures and the rows of detours, shortcuts and parts not ridden stand on a card below the figures. The tour page lists its rides; a tap opens the ride.
+
+- iPhone, iPad and Mac: the tour is violet and dotted and the deviations are amber, so they no longer look like the “Never ridden” and “Already ridden” roads of the map. A tap on the row of a deviation holds the place on the map and in the charts; on the iPhone the map scrolls into view. The card folds to its heading (remembered), and on a wide Mac window or iPad it lies beside the charts.
+
+### Fixed
+- Planned vs. Ridden: on a loop tour, a short detour at the finish was counted as a shortcut over the whole tour (“38 km skipped”). On a loop the shorter way round counts now.
 
 ### Added
 - iPhone, iPad and Mac: a ride without a tour offers “Compare with a tour?” (B-411). Wattspur suggests the tour that fits (at least 80 % of the ride on the tour and at least half of the tour ridden), “Another Tour…” lists all tours, and “Unlink the Tour” takes the link away again. The link is the one the navigation sets already, so the iCloud schema does not change.

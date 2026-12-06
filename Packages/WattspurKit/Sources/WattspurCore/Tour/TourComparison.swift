@@ -11,8 +11,9 @@ import Foundation
 ///
 /// A deviation that joins the tour again is a *detour* when the ride was longer than the tour
 /// stretch it replaces and a *shortcut* when it was shorter. The stretch replaced is read from the
-/// distance along the tour at the two places where the ride left and rejoined; where a tour runs
-/// over itself the nearest place may be the wrong one, which is accepted. Distances use the
+/// distance along the tour at the two places where the ride left and rejoined; on a loop (start and
+/// end of the tour at one place) the shorter way round counts, since the ride may be placed at either
+/// end. Where a tour runs over itself the nearest place may be the wrong one, which is accepted. Distances use the
 /// nearest point, so they are up to a few metres too long next to the line.
 public struct TourComparison: Sendable, Equatable {
     /// One stretch where the ride left the tour.
@@ -101,6 +102,12 @@ public struct TourComparison: Sendable, Equatable {
         }
         onTourShare = min(1, onLength / riddenLength)
 
+        // A loop: the tour ends where it began, so a ride near that place may be placed at either end.
+        let closed: Bool = {
+            guard let first = planned.points.first, let last = planned.points.last else { return false }
+            return hypot(first.x - last.x, first.y - last.y) <= 2 * tolerance
+        }()
+
         // Deviations: runs of ridden points off the tour, inside one part of the ride.
         var found: [Deviation] = []
         var index = 0
@@ -118,7 +125,9 @@ public struct TourComparison: Sendable, Equatable {
             let kind: Deviation.Kind
             let replaced: Double?
             if let before, let after {
-                let tourStretch = abs(planned.along[after] - planned.along[before])
+                var tourStretch = abs(planned.along[after] - planned.along[before])
+                // On a loop the start and the end of the tour are one place: the stretch is the shorter way round.
+                if closed { tourStretch = min(tourStretch, plannedLength - tourStretch) }
                 replaced = tourStretch
                 kind = length >= tourStretch ? .detour : .shortcut
             } else {

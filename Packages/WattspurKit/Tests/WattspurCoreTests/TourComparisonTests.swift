@@ -155,6 +155,16 @@ struct TourComparisonTests {
         #expect(result.onTourShare > 0.95)
     }
 
+    @Test("on a loop, leaving the tour at its end and rejoining at its start is no shortcut of the whole tour")
+    func loopWrap() throws {
+        let loop: [(Double, Double)] = [(0, 0), (1500, 0), (1500, 1500), (0, 1500), (0, 0)]
+        // Round the loop, a detour of 200 m at the finish, back on the line at the start.
+        let ride = Lines.ride([(0, 0), (1500, 0), (1500, 1500), (0, 1500), (0, 20), (-100, -60), (-100, -100), (60, -100), (100, 0), (600, 0)])
+        let result = try #require(TourComparison(tour: Lines.tour(loop), ride: ride))
+        let deviation = try #require(result.deviations.first { $0.startMetres > 5000 })
+        #expect((deviation.plannedLength ?? 0) < 1000)
+    }
+
     @Test("a ride far from the tour is all deviation and the whole tour is not ridden")
     func elsewhere() throws {
         let ride = Lines.ride([(0, 2000), (4000, 2000)])

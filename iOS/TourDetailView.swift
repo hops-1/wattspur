@@ -35,6 +35,10 @@ struct TourDetailView: View {
     @State private var slopePieces: [RideSlope.Piece] = []
     /// The tour of the ride and its comparison (B-411), read once per ride.
     @State private var tourModel: RideTourModel?
+    /// Counts the taps on a deviation, to scroll the map into view on the iPhone.
+    @State private var mapScroll = 0
+    /// The width of the iPad's detail, to put the comparison beside the charts when it is wide.
+    @State private var padWidth: CGFloat = 0
 
     private var marker: CLLocationCoordinate2D? {
         guard let latitude = spot?.latitude, let longitude = spot?.longitude else { return nil }
@@ -120,6 +124,7 @@ struct TourDetailView: View {
     }
 
     private var portrait: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 RideMap(ride: ride, route: route, interactive: true, marker: marker, leanStretches: leanStretches,
@@ -127,6 +132,7 @@ struct TourDetailView: View {
                         tour: tourModel?.tourLine ?? [], deviations: tourModel?.deviationLines ?? [])
                     .frame(height: 300)
                     .clipShape(.rect(cornerRadius: 24))
+                    .id("rideMap")
                 // Right below the map, so both stay on screen while the finger is on a chart (B-221).
                 if hasCarousel {
                     RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces)
@@ -136,6 +142,10 @@ struct TourDetailView: View {
                 elevationProfile
             }
             .padding()
+        }
+        .onChange(of: mapScroll) {
+            withAnimation { proxy.scrollTo("rideMap", anchor: .top) }
+        }
         }
     }
 
@@ -203,15 +213,31 @@ struct TourDetailView: View {
                 .containerRelativeFrame(.vertical) { height, _ in min(380, height * 0.4) }
                 .clipShape(.rect(cornerRadius: 24))
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if hasCarousel {
-                        RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces, height: 230)
+                // On a wide iPad the comparison lies beside the charts (B-411).
+                if padWidth >= 900, tourModel != nil {
+                    HStack(alignment: .top, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            if hasCarousel {
+                                RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces, height: 230)
+                            }
+                            FigureGrid(ride: ride, motion: motion)
+                            elevationOnly
+                        }
+                        tourCard.frame(width: 340)
                     }
-                    FigureGrid(ride: ride, motion: motion)
-                    elevationProfile
+                    .padding(.bottom)
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if hasCarousel {
+                            RideChartCarousel(ride: ride, points: chartPoints, track: track, spot: $spot, side: side, slope: slope, slopePieces: slopePieces, height: 230)
+                        }
+                        FigureGrid(ride: ride, motion: motion)
+                        elevationProfile
+                    }
+                    .padding(.bottom)
                 }
-                .padding(.bottom)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { padWidth = $0 }
             .clipShape(.rect(cornerRadius: 24))
         }
         .padding([.horizontal, .top])
@@ -300,11 +326,28 @@ struct TourDetailView: View {
 
     /// Without the carousel, the elevation profile from the route; then the comparison with the tour.
     @ViewBuilder private var elevationProfile: some View {
+        elevationOnly
+        tourCard
+    }
+
+    @ViewBuilder private var elevationOnly: some View {
         if !hasCarousel, let shownRoute, ElevationProfile.hasAltitude(shownRoute) {
             ElevationProfile(route: shownRoute)
         }
-        // The comparison with the planned tour, or the offer to compare (B-409, B-411).
-        if let tourModel { RideTourCard(model: tourModel) }
+    }
+
+    /// The comparison with the planned tour, or the offer to compare (B-409, B-411).
+    @ViewBuilder private var tourCard: some View {
+        if let tourModel { RideTourCard(model: tourModel, onSelect: showDeviation) }
+    }
+
+    /// A tap on a deviation: the spot lies there on the map and in the charts, the map in view again.
+    private func showDeviation(_ deviation: TourComparison.Deviation) {
+        guard !deviation.points.isEmpty else { return }
+        let point = deviation.points[deviation.points.count / 2]
+        guard let found = track.fix(nearestToLatitude: point.latitude, longitude: point.longitude) else { return }
+        spot = found.fix
+        mapScroll += 1
     }
 }
 
