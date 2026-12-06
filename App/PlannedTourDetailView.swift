@@ -23,6 +23,9 @@ struct PlannedTourDetailView: View {
     @State private var cursor = TourCursor()
     @State private var renaming = false
     @State private var newName = ""
+    /// The rides that followed the tour, and the one whose comparison is open (B-409).
+    @State private var rides: [RideOfTour] = []
+    @State private var comparing: TourComparisonInput?
     /// Apple's map or an OpenStreetMap style, the same choice as for rides.
     @AppStorage(SettingsKey.mapType) private var mapType: RideMapType = .standard
     @AppStorage(SettingsKey.tourColourBySlope) private var colourBySlope = true
@@ -66,6 +69,7 @@ struct PlannedTourDetailView: View {
         }
         // Off the main thread, so a long tour does not stall the arrow keys in the table.
         .task(id: route.id) { await load() }
+        .sheet(item: $comparing) { TourComparisonSheet(input: $0) }
         .alert("Rename Tour", isPresented: $renaming) {
             TextField("Name", text: $newName)
             Button("Rename") { library.rename(route, to: newName) }
@@ -145,12 +149,46 @@ struct PlannedTourDetailView: View {
                 actions
             }
             profile
+            followedBy
             Text("Navigation comes with a later version, on the iPhone.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
+    }
+
+    /// The rides that followed this tour; each opens “planned vs. ridden” (B-409).
+    @ViewBuilder
+    private var followedBy: some View {
+        if !rides.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Planned vs. Ridden")
+                    .font(.subheadline.weight(.semibold))
+                ForEach(rides) { ride in
+                    Button {
+                        comparing = library.tourComparisonInput(rideID: ride.id)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(verbatim: ride.name)
+                            Text(ride.date.formatted(date: .abbreviated, time: .omitted))
+                                .foregroundStyle(.secondary)
+                            Spacer(minLength: 8)
+                            Text(verbatim: RideFormat.distance(ride.distance))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(10)
+            .background(.quinary, in: RoundedRectangle(cornerRadius: 8))
+        }
     }
 
     private var actions: some View {
@@ -259,5 +297,6 @@ struct PlannedTourDetailView: View {
         guard !Task.isCancelled else { return }
         cursor.reset(track: values.track)
         loaded = values
+        rides = library.rides(following: id)
     }
 }

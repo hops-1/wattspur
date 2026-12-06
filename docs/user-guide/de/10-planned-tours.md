@@ -67,7 +67,7 @@ Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 
 - **Importieren:** eine Datei an **Wattspur** teilen, oder mit **+** neben dem Suchfeld aus der Dateien-App holen. Waren es nur Touren, zeigt die App danach den Tab **Touren**.
 - **Liste:** jede Tour als Karte mit ihrer Linie in Blau, mit Kilometern, Höhenmetern, Rundtour oder **Von A nach B** und der Quelle. Oben suchst du nach dem Namen. Die Pillen **Länge**, **Anstieg**, **Rundtouren**, **Von A nach B** und, bei Touren aus mehreren Quellen, **Quelle** grenzen die Liste ein (siehe oben); ✕ setzt sie zurück. Eine Rundtour endet höchstens 200 m vom Start.
-- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** startet die Fahrt entlang der Tour (ab 1.8, siehe [Navigieren](#navigieren)). **Geplant vs. gefahren** bleibt noch leer.
+- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** startet die Fahrt entlang der Tour (ab 1.8, siehe [Navigieren](#navigieren)). **Geplant vs. gefahren** zeigt die Fahrten dieser Tour (ab 1.9, siehe [Geplant gegen gefahren](#geplant-gegen-gefahren)).
 - **GPX teilen**, **Umbenennen …**, **In den Papierkorb**, auch mit langem Druck auf eine Tour in der Liste.
 - Quer gehalten stehen Liste und Tour nebeneinander, wie bei den Fahrten.
 
@@ -118,6 +118,17 @@ Wattspur glättet die Höhen und rechnet die Steigung über 100 m Strecke. So ma
 
 - **Am Mac:** mit der Maus über das Profil oder die Route fahren. Ein Klick hält die Stelle fest, ein zweiter Klick oder **Esc** löst sie.
 - **Am iPhone und iPad:** den Finger über das Profil ziehen; beim Loslassen verschwindet die Stelle. Ein Tipp auf die Route zeigt die Stelle, bis du daneben tippst.
+
+## Geplant gegen gefahren
+Seit iPhone 1.9 und Mac 1.12 legt Wattspur eine Fahrt über die Tour, der sie gefolgt ist. Eine Fahrt gehört zu einer Tour, wenn du die Tour **navigiert** hast.
+
+- **Wo du es findest:** In der **Fahrt** (iPhone, iPad, Mac) die Zeile oder den Knopf **Geplant vs. gefahren**, in der **Tour** die Liste der Fahrten darunter.
+- **Karte:** die Tour breit in Blau, deine Fahrt darüber in Magenta, die Stellen, an denen du abgewichen bist, in Orange.
+- **Zahlen:** Strecke und Anstieg der Tour und der Fahrt nebeneinander, dazu der Unterschied und wie viel Prozent der Fahrt auf der Tour lagen.
+- **Abweichungen:** Eine Zeile je Stelle. **Umweg** heißt: Du bist von der Tour abgekommen und später zurückgekehrt, und die Fahrt war länger als das Stück der Tour. **Abgekürzt** heißt: Die Fahrt war kürzer; die Zeile nennt, wie viel der Tour ausgelassen wurde. **Abseits der Tour** heißt: Du bist am Anfang oder Ende nicht auf der Tour gefahren oder nicht zurückgekehrt. Eine Stelle zählt ab 100 m.
+- **Nicht gefahren:** Stücke der Tour, in deren Nähe keine Fahrt kam, zum Beispiel wenn du früher aufgehört hast oder das Track eine Lücke hat.
+
+Als „auf der Tour“ gilt, was höchstens 30 m neben der Linie liegt. Die Karte nutzt Apples Karte, unabhängig vom Kartenstil der Fahrten. Wo eine Tour über sich selbst läuft, kann Wattspur das ausgelassene Stück falsch zuordnen.
 
 ## Werte
 Strecke, Anstieg und Abstieg rechnet Wattspur selbst aus den Punkten der Datei, auf allen Geräten gleich. Die Höhen werden geglättet, und eine Änderung zählt ab 2 m. Darum können die Zahlen etwas von denen in komoot abweichen. Eine Datei ohne Höhen hat keinen Anstieg und kein Höhenprofil.

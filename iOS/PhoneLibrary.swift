@@ -567,6 +567,16 @@ final class PhoneLibrary {
         database?.plannedTourDetail(id: id)
     }
 
+    /// The ride and the tour it followed, for “planned vs. ridden” (B-409); loaded in `.task`.
+    func tourComparisonInput(rideID: UUID) -> TourComparisonInput? {
+        database?.tourComparisonInput(rideID: rideID)
+    }
+
+    /// The rides that followed a tour, newest first (B-409).
+    func rides(followingTour id: UUID) -> [RideOfTour] {
+        database?.rides(followingTour: id) ?? []
+    }
+
     func rename(_ tour: PlannedTourSummary, to name: String) {
         guard LibraryWriteHold.writing({ database?.renamePlannedTour(id: tour.id, to: name) }) == true else { return }
         reload()

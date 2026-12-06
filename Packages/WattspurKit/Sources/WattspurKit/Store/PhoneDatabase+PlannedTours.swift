@@ -27,6 +27,14 @@ extension PhoneDatabase {
         return PlannedTourDetail(points: points, altitudes: PlannedTour.altitudeRange(of: points))
     }
 
+    /// The ride and the tour it followed, for the page “planned vs. ridden” (B-409); `nil` without one.
+    public func tourComparisonInput(rideID: UUID) -> TourComparisonInput? {
+        library.tourComparisonInput(rideID: rideID)
+    }
+
+    /// The rides that followed a tour, newest first (B-409).
+    public func rides(followingTour id: UUID) -> [RideOfTour] { library.rides(following: id) }
+
     /// A blank name keeps the old one. Returns whether the name changed.
     @discardableResult
     public func renamePlannedTour(id: UUID, to name: String) -> Bool {
