@@ -16,6 +16,8 @@ Stand: 5.12.2026 · Vorarbeit für B-400 · kein App-Code
 
 ## Wahl für Nils
 
+**Gewählt am 6.12.2026: A, OpenFreeMap.** Die Anfrage an den Betreiber (Entwurf unten) schickt Nils vor dem Bau.
+
 | Wahl | Was Wattspur zeigt | Was das Gerät verlässt | Kosten | Aufwand (geschätzt) |
 |---|---|---|---|---|
 | **A: OpenFreeMap (Empfehlung)** | befestigt, unbefestigt, ohne Angabe | Kachelnummern entlang der Tour und die IP-Adresse | keine | M bis L |
