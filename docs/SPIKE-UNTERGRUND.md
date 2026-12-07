@@ -11,7 +11,7 @@ Stand: 5.12.2026 · Vorarbeit für B-400 · kein App-Code
 1. **Quelle: OpenFreeMap** (Vektorkacheln im OpenMapTiles-Schema), Zuordnung in `WattspurCore`.
 2. **Nur auf Knopfdruck**, mit einem Satz dazu, was das Gerät verlässt, und neuem Absatz in `PRIVACY.md`.
 3. **Ehrlich anzeigen:** drei Anteile, „ohne Angabe“ wird nicht geraten. „Befestigt“ enthält auch Kopfsteinpflaster; „rau“ gegen „glatt“ gibt diese Quelle nicht her.
-4. **Vor dem Bau** den Betreiber fragen, ob das Laden der Kacheln entlang einer Tour erlaubt ist (siehe „Bedingungen“).
+4. **Vor dem Bau** den Betreiber fragen, ob das Laden der Kacheln entlang einer Tour erlaubt ist (siehe „Bedingungen“). **Erledigt 7.12.2026: erlaubt** (siehe „Antwort des Betreibers“).
 5. **Kurvigkeit** kann unabhängig davon und zuerst kommen.
 
 ## Wahl für Nils
@@ -114,6 +114,14 @@ Gerechnet mit dem vorhandenen `CurvatureAnalyzer`, ausgedünnte Linie gegen die 
 > Is this covered by your offline download terms, and is it fine with you? The attribution would be shown next to the result.
 >
 > Thank you for OpenFreeMap!
+
+## Antwort des Betreibers (7.12.2026)
+
+Der Gründer von OpenFreeMap hat geantwortet: Das Vorhaben ist in Ordnung und fällt unter die Regeln für Offline-Downloads in den Bedingungen. Eine Tour von 50 bis 200 Kacheln, einmal auf Wunsch des Nutzers geladen, liegt weit darunter. Das gilt für den Bau von B-400:
+
+- Höchstens 3 000 Kacheln und 50 MB je Download, höchstens 4 gleichzeitige Anfragen, eigener User-Agent (ohne Namen oder Kontaktdaten von Nils), nur auf Knopfdruck, nie im Hintergrund.
+- **Das Attribut `surface` der Ebene `transportation` kennt nur zwei Werte: `paved` und `unpaved`.** Die rohen OSM-Werte (Asphalt, Schotter, Kopfsteinpflaster …) gibt die Quelle nicht her. Wege ohne das Attribut bleiben „ohne Angabe“. Die drei Anteile aus der Empfehlung stimmen damit; feinere Stufen gibt es nicht.
+- Er bittet um Unterstützung über GitHub Sponsors, falls das Projekt dadurch Kartenkosten spart (nur ein Hinweis, keine Bedingung).
 
 ## Wenn gebaut wird (Zuschnitt für B-400)
 
