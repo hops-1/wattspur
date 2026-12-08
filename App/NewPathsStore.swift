@@ -40,11 +40,7 @@ final class NewPathsStore {
     /// A merged ride adds up its parts, each measured against the rides before it.
     func result(for ride: Ride) -> NewPaths.Result? {
         if ride.isMerged {
-            let parts = ride.sortedParts.compactMap { results[$0.id] }
-            guard !parts.isEmpty else { return nil }
-            return NewPaths.Result(routeLength: parts.reduce(0) { $0 + $1.routeLength },
-                                   newLength: parts.reduce(0) { $0 + $1.newLength },
-                                   stretches: parts.flatMap(\.stretches))
+            return NewPaths.Result.merged(ride.sortedParts.map { results[$0.id] })
         }
         return results[ride.id]
     }

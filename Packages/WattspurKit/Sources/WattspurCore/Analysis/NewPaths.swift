@@ -31,6 +31,16 @@ public enum NewPaths {
             self.stretches = stretches
         }
 
+        /// A merged ride adds up its parts, each measured against the rides before it; `nil` when
+        /// no part has a result.
+        public static func merged(_ parts: [Result?]) -> Result? {
+            let found = parts.compactMap { $0 }
+            guard !found.isEmpty else { return nil }
+            return Result(routeLength: found.reduce(0) { $0 + $1.routeLength },
+                          newLength: found.reduce(0) { $0 + $1.newLength },
+                          stretches: found.flatMap(\.stretches))
+        }
+
         /// 0…1; 0 for a route without length.
         public var share: Double { routeLength > 0 ? min(1, newLength / routeLength) : 0 }
     }
