@@ -173,6 +173,34 @@ struct TourComparisonTests {
         #expect(result.notRiddenLength > 3800)
     }
 
+    @Test("a ride in several parts: a stretch off the tour at the end of one part and the start of the next stays two deviations")
+    func severalPartsOffTour() throws {
+        // Part one rides the tour, then leaves it to the north and stops there; part two starts
+        // at that place, stays off the tour for 300 m, then rejoins it.
+        let first = Lines.route(Lines.through([(0, 0), (1500, 0), (1500, 300)]))
+        let second = Lines.route(Lines.through([(1500, 300), (1800, 300), (1800, 0), (4000, 0)]))
+        let ride = OverviewRoute(segments: [first, second])
+        let result = try #require(TourComparison(tour: Lines.tour(Self.straight), ride: ride))
+        #expect(result.deviations.count == 2)
+        let one = try #require(result.deviations.first)
+        let two = try #require(result.deviations.last)
+        #expect(one.kind == .open)
+        #expect(two.startMetres > one.startMetres)
+        // The ridden distance leaves out the gap between the parts (none here: they meet).
+        #expect(abs(result.riddenLength - (1800 + 300 + 300 + 2200)) < 120)
+    }
+
+    @Test("a ride in three parts with gaps on the tour counts only the ridden metres")
+    func severalPartsOnTour() throws {
+        let parts = [[(0.0, 0.0), (1000, 0)], [(1500, 0), (2500, 0)], [(3000, 0), (4000, 0)]]
+        let ride = OverviewRoute(segments: parts.map { Lines.route(Lines.through($0)) })
+        let result = try #require(TourComparison(tour: Lines.tour(Self.straight), ride: ride))
+        #expect(result.deviations.isEmpty)
+        #expect(result.notRidden.count == 2)
+        #expect(abs(result.riddenLength - 3000) < 60)
+        #expect(abs(result.notRiddenLength - 1000) < 200)
+    }
+
     @Test("without a line there is nothing to compare")
     func empty() {
         #expect(TourComparison(tour: [], ride: Lines.ride(Self.straight)) == nil)
