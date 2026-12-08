@@ -488,4 +488,7 @@ extension Color {
     static let metricSpeed = Color.map(MapPalette.metricSpeed)
     static let metricCadence = Color.map(MapPalette.metricCadence)
     static let metricPower = Color.map(MapPalette.metricPower)
+    static let metricElevation = Color.map(MapPalette.metricElevation)
+    static let metricLean = Color.map(MapPalette.metricLean)
+    static let metricHeartRate = Color.map(MapPalette.metricHeartRate)
 }

@@ -37,6 +37,9 @@ struct WattspurMapTests {
         #expect(MapPalette.comparison.count == 4)
         #expect(MapPalette.comparison[0] == .init(light: 0x0B6BCB, dark: 0x4DA3FF))
         #expect(MapPalette.metricPower == .init(light: 0xC2410C, dark: 0xFF8A4C))
+        #expect(MapPalette.metricElevation == .init(light: 0x4F7A5A, dark: 0x7FB58A))
+        #expect(MapPalette.metricLean == .init(light: 0x4C51BF, dark: 0x8C93FF))
+        #expect(MapPalette.metricHeartRate == .init(light: 0xC62828, dark: 0xFF6B6B))
         #expect(MapPalette.track == .init(light: 0xC2187A, dark: 0xFF4FAE))
     }
 
