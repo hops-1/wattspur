@@ -2,61 +2,12 @@ import Observation
 import SwiftUI
 import WattspurKit
 
-/// The ride list shows only rides on the route of one ride (B-118, B-119, ROUTE-02…05).
-/// Lives in `ContentView`, so it survives opening a ride and switching sections.
-struct SimilarRidesFilter: Equatable {
-    enum Sort: String, CaseIterable, Identifiable {
-        case similarity, date
-        var id: String { rawValue }
-
-        var label: LocalizedStringKey {
-            switch self {
-            case .similarity: "Most similar"
-            case .date: "Newest"
-            }
+extension SimilarRidesFilter.Sort {
+    var label: LocalizedStringKey {
+        switch self {
+        case .similarity: "Most similar"
+        case .date: "Newest"
         }
-    }
-
-    /// What the rides are compared with: one ride, or a saved route (B-121).
-    enum Subject: Hashable {
-        case ride(UUID)
-        case route(UUID)
-    }
-
-    var subject: Subject
-    var threshold: Double
-    var includeReverse = false
-    var sort: Sort = .similarity
-
-    init(referenceID: UUID, threshold: Double) {
-        subject = .ride(referenceID)
-        self.threshold = threshold
-    }
-
-    init(routeID: UUID, threshold: Double, includeReverse: Bool) {
-        subject = .route(routeID)
-        self.threshold = threshold
-        self.includeReverse = includeReverse
-    }
-
-    /// The ride asked about; `nil` for a saved route.
-    var referenceID: UUID? {
-        if case .ride(let id) = subject { id } else { nil }
-    }
-
-    /// The saved route asked about; `nil` for a ride.
-    var routeID: UUID? {
-        if case .route(let id) = subject { id } else { nil }
-    }
-
-    var query: RouteSimilarityStore.Query {
-        .init(subject: subject, threshold: threshold, includeReverse: includeReverse)
-    }
-
-    /// Can the search start from this ride? Needs a route, and the ride has to count (not the sample
-    /// ride, not the trash, not a part of a merged ride).
-    static func canStart(from ride: Ride) -> Bool {
-        ride.countsForSimilarRoutes && ride.overviewRouteData != nil
     }
 }
 
@@ -68,11 +19,7 @@ struct SimilarRidesFilter: Equatable {
 @MainActor
 @Observable
 final class RouteSimilarityStore {
-    struct Query: Hashable {
-        var subject: SimilarRidesFilter.Subject
-        var threshold: Double
-        var includeReverse: Bool
-    }
+    typealias Query = SimilarRidesFilter.Query
 
     struct Outcome {
         var query: Query
