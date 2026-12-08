@@ -179,12 +179,12 @@ private struct ChartPage: View {
 
     private var color: Color {
         switch measure {
-        case .speed: .blue
-        case .power: .orange
-        case .cadence: .purple
-        case .heartRate: .red
-        case .altitude: .track
-        case .lean: .indigo
+        case .speed: .metricSpeed
+        case .power: .metricPower
+        case .cadence: .metricCadence
+        case .heartRate: .metricHeartRate
+        case .altitude: .metricElevation
+        case .lean: .metricLean
         }
     }
 
