@@ -318,11 +318,11 @@ private struct ChartCard: View {
 
 extension Color {
     /// Metric colours from the mockup, with lighter variants for dark mode.
-    static let metricElevation = Color.adaptive(light: 0x4F7A5A, dark: 0x7FB58A)
+    static let metricElevation = Color.map(MapPalette.metricElevation)
     static let metricSpeed = Color.map(MapPalette.metricSpeed)
     static let metricCadence = Color.map(MapPalette.metricCadence)
     static let metricPower = Color.map(MapPalette.metricPower)
-    static let metricLean = Color.adaptive(light: 0x4C51BF, dark: 0x8C93FF)
+    static let metricLean = Color.map(MapPalette.metricLean)
     /// Bars that are not picked: at least 3:1 against the window background (NFR-16).
     static let chartInactive = Color.adaptive(light: 0x86868B, dark: 0x7C7C80)
 }

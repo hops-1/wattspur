@@ -41,6 +41,9 @@ struct WattspurMapTests {
         #expect(MapPalette.bike(.blue) == .init(light: 0x0A6ED1, dark: 0x4DA3FF))
         #expect(MapPalette.bike(.white) == .init(light: 0x9AA4AE, dark: 0xF2F4F7))
         #expect(Set(BikeColor.allCases.map { MapPalette.bike($0).light }).count == 9)
+        #expect(MapPalette.metricElevation == .init(light: 0x4F7A5A, dark: 0x7FB58A))
+        #expect(MapPalette.metricLean == .init(light: 0x4C51BF, dark: 0x8C93FF))
+        #expect(MapPalette.metricHeartRate == .init(light: 0xC62828, dark: 0xFF6B6B))
         #expect(MapPalette.track == .init(light: 0xC2187A, dark: 0xFF4FAE))
     }
 

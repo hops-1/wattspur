@@ -4,23 +4,6 @@ import WattspurKit
 
 // Saved routes (B-121, ROUTE-07): the suggestion above the list and the dialog that saves one.
 
-/// The suggestions the user sent away with "Not Now", kept on this Mac. A suggestion stays away while
-/// its reference ride is one of the rides it had then, so it comes back only for new rides.
-enum DismissedRouteSuggestions {
-    /// More than this are forgotten, oldest first.
-    private static let limit = 3_000
-
-    static func ids(_ raw: String) -> Set<UUID> {
-        Set(raw.split(separator: ",").compactMap { UUID(uuidString: String($0)) })
-    }
-
-    static func adding(_ suggestion: RouteGrouping.Suggestion, to raw: String) -> String {
-        let known = raw.split(separator: ",").map(String.init)
-        let added = suggestion.members.map(\.uuidString).filter { !known.contains($0) }
-        return (known + added).suffix(limit).joined(separator: ",")
-    }
-}
-
 /// Above the ride list: "Probably the same route: 12 rides".
 struct RouteSuggestionBanner: View {
     let rideCount: Int
