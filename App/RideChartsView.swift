@@ -325,20 +325,4 @@ extension Color {
     static let metricLean = Color.map(MapPalette.metricLean)
     /// Bars that are not picked: at least 3:1 against the window background (NFR-16).
     static let chartInactive = Color.adaptive(light: 0x86868B, dark: 0x7C7C80)
-
-    static func adaptive(light: UInt32, dark: UInt32) -> Color {
-        #if os(macOS)
-        Color(nsColor: NSColor(name: nil) { appearance in
-            let hex = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
-            return NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        })
-        #else
-        Color(uiColor: UIColor { traits in
-            let hex = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        })
-        #endif
-    }
 }
