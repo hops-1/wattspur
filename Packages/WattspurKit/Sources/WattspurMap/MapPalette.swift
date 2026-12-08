@@ -78,6 +78,10 @@ public enum MapPalette {
     public static let metricSpeed = Pair(light: 0x0A6ED1, dark: 0x4DA3FF)
     public static let metricCadence = Pair(light: 0x7A4FC9, dark: 0xA98BEF)
     public static let metricPower = Pair(light: 0xC2410C, dark: 0xFF8A4C)
+    /// Height, lean angle and heart rate in the charts, the same on iPhone, iPad and Mac (B-412).
+    public static let metricElevation = Pair(light: 0x4F7A5A, dark: 0x7FB58A)
+    public static let metricLean = Pair(light: 0x4C51BF, dark: 0x8C93FF)
+    public static let metricHeartRate = Pair(light: 0xC62828, dark: 0xFF6B6B)
 
     /// The magenta of a ride's track, lighter in dark mode so it stands out on the map.
     public static let track = Pair(light: 0xC2187A, dark: 0xFF4FAE)

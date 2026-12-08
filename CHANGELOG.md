@@ -7,6 +7,10 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+### Changed
+
+- The charts on iPhone and iPad use the same colours as on the Mac (speed, power, cadence, heart rate, height, lean angle), all read from `MapPalette` (B-412).
+
 ## [iOS 1.9.2] – 2026-12-06
 
 iPhone and iPad 1.9.2 (64). The library and the iCloud schema are unchanged.
