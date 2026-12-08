@@ -97,13 +97,4 @@ extension Color {
 
     /// The track by road surface (B-248), from the maps' palette, the same as on the Mac (B-226).
     static func surface(_ band: RideMotion.SurfaceBand) -> Color { .map(MapPalette.surface(band)) }
-
-    /// A colour of the maps' palette for the light or dark appearance (B-226).
-    static func map(_ pair: MapPalette.Pair) -> Color {
-        Color(UIColor { traits in
-            let hex = pair.hex(dark: traits.userInterfaceStyle == .dark)
-            return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        })
-    }
 }

@@ -386,9 +386,6 @@ private struct NewPathsLegend: View {
 extension Color {
     /// The colours of the curve kinds on the ride's map (B-181): red tight, amber gentle, grey straight.
     static func curve(_ kind: CurvatureAnalyzer.Kind) -> Color { .map(MapPalette.curve(kind)) }
-
-    /// A colour of the maps' palette (B-186), for the light or dark appearance.
-    static func map(_ pair: MapPalette.Pair) -> Color { .adaptive(light: pair.light, dark: pair.dark) }
 }
 
 /// What the colours of a ride (B-396) or a planned tour (B-394) by slope mean, on the map.

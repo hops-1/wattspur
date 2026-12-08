@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import WattspurKit
+import WattspurMap
 import WattspurSymbols
 
 // How a bike looks: the symbol of its kind, its colour and the round chip (B-133, PROF-03).
@@ -8,23 +9,7 @@ import WattspurSymbols
 extension BikeColor {
     /// The shade for the current appearance; the lighter one in dark mode keeps the
     /// symbol readable (3:1 against the background).
-    var color: Color {
-        let (light, dark): (NSColor, NSColor) = switch self {
-        case .blue: (.hex(0x0A6ED1), .hex(0x4DA3FF))
-        case .orange: (.hex(0xC2410C), .hex(0xFF8A4C))
-        case .teal: (.hex(0x0E7C86), .hex(0x4FC3CF))
-        case .purple: (.hex(0x6E56CF), .hex(0xA98BEF))
-        case .pink: (.hex(0xC2255C), .hex(0xF06595))
-        case .green: (.hex(0x2F7D3A), .hex(0x6FCF7E))
-        // Symbols must stay readable on the light tile: white is a light grey there (B-333).
-        case .black: (.hex(0x1F2328), .hex(0x8B949E))
-        case .silver: (.hex(0x6E7781), .hex(0xAFB8C1))
-        case .white: (.hex(0x9AA4AE), .hex(0xF2F4F7))
-        }
-        return Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
-        })
-    }
+    var color: Color { .map(MapPalette.bike(self)) }
 
     var name: LocalizedStringKey {
         switch self {
@@ -38,13 +23,6 @@ extension BikeColor {
         case .silver: "Silver"
         case .white: "White"
         }
-    }
-}
-
-private extension NSColor {
-    static func hex(_ value: UInt32) -> NSColor {
-        NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
-                blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 }
 

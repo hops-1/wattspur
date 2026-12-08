@@ -79,6 +79,23 @@ public enum MapPalette {
     public static let metricCadence = Pair(light: 0x7A4FC9, dark: 0xA98BEF)
     public static let metricPower = Pair(light: 0xC2410C, dark: 0xFF8A4C)
 
+    /// The shade of a bike colour, the same on iPhone, iPad and Mac (B-187). The lighter one in
+    /// dark mode keeps the symbol readable (3:1 against the background).
+    public static func bike(_ color: BikeColor) -> Pair {
+        switch color {
+        case .blue: Pair(light: 0x0A6ED1, dark: 0x4DA3FF)
+        case .orange: Pair(light: 0xC2410C, dark: 0xFF8A4C)
+        case .teal: Pair(light: 0x0E7C86, dark: 0x4FC3CF)
+        case .purple: Pair(light: 0x6E56CF, dark: 0xA98BEF)
+        case .pink: Pair(light: 0xC2255C, dark: 0xF06595)
+        case .green: Pair(light: 0x2F7D3A, dark: 0x6FCF7E)
+        // Symbols must stay readable on the light tile: white is a light grey there (B-333).
+        case .black: Pair(light: 0x1F2328, dark: 0x8B949E)
+        case .silver: Pair(light: 0x6E7781, dark: 0xAFB8C1)
+        case .white: Pair(light: 0x9AA4AE, dark: 0xF2F4F7)
+        }
+    }
+
     /// The magenta of a ride's track, lighter in dark mode so it stands out on the map.
     public static let track = Pair(light: 0xC2187A, dark: 0xFF4FAE)
 
