@@ -7,9 +7,13 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
-### Changed
+## [iOS 1.10, Mac 1.13] – 2026-12-10
 
-- The charts on iPhone and iPad use the same colours as on the Mac (speed, power, cadence, heart rate, height, lean angle), all read from `MapPalette` (B-412).
+iPhone and iPad 1.10 (65), Mac 1.13. The library and the iCloud schema are unchanged.
+
+### Changed
+- iPhone and iPad: the charts of a ride use the same colours as on the Mac; height is green and heart rate red (B-412).
+- Tidying up without a visible change: the colours of the bikes and the charts are defined once for all apps (B-187, B-412), more logic moved from the Mac app into the shared package, with tests (B-185), and the comparison with a tour has tests for a ride in several parts (B-411).
 
 ## [iOS 1.9.2] – 2026-12-06
 
