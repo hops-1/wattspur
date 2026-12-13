@@ -4,6 +4,11 @@ import Foundation
 import RoutingSpike
 
 let arguments = CommandLine.arguments
+if arguments.count >= 4, arguments[1] == "tiles" {   // spike tiles <overpass.json> <tile folder> [cases.csv]
+    try compareTiles(osm: URL(filePath: arguments[2]), folder: URL(filePath: arguments[3]),
+                     cases: arguments.count > 4 ? URL(filePath: arguments[4]) : nil)
+    exit(0)
+}
 guard arguments.count >= 3 else { print("spike <overpass.json> <out> [skipWeight]"); exit(64) }
 let skipWeight = arguments.count > 3 ? Double(arguments[3]) ?? 0.6 : 0.6
 let output = URL(filePath: arguments[2])
