@@ -271,6 +271,21 @@ struct RecordingView: View {
             }
         }
         .overlay {
+            // The credit of the ways, while a way computed from them is drawn (B-417).
+            if isNavigating, !recorder.wayBackLine.isEmpty {
+                Text(verbatim: RoadDownload.credit)
+                    .font(.caption2)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(.thinMaterial, in: .capsule)
+                    .padding(isLandscape ? 0 : 8)
+                    .padding(.leading, isLandscape ? barEdge + 12 : 0)
+                    .padding(.bottom, (isLandscape ? 12 : coveredBottom) + creditRoom)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .ignoresSafeArea(edges: isLandscape ? .all : [])
+            }
+        }
+        .overlay {
             // The map style while riding (B-226), at the top right as on every other map. In landscape
             // iOS hides the status bar, so the clock and the battery sit above it (B-388).
             VStack(alignment: .trailing, spacing: 10) {
@@ -297,8 +312,9 @@ struct RecordingView: View {
             marks.note = metres.map(NavigationText.distance)
             marks.isOffRoute = true
             if let back = recorder.navigation?.back, let own = recorder.movement {
-                marks.way = (CLLocationCoordinate2D(latitude: own.latitude, longitude: own.longitude),
-                             CLLocationCoordinate2D(latitude: back.target.latitude, longitude: back.target.longitude))
+                let path = recorder.wayBackLine.isEmpty ? [back.target] : recorder.wayBackLine
+                marks.way = [CLLocationCoordinate2D(latitude: own.latitude, longitude: own.longitude)]
+                    + path.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
             }
         case .arrived:
             marks.goal = recorder.navigationLine.last

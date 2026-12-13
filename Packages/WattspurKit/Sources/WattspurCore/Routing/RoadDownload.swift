@@ -17,6 +17,8 @@ public struct RoadDownload: Sendable {
     public typealias Send = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
     public static let host = "tiles.openfreemap.org"
+    /// The credit the data asks for, the same in every language.
+    public static let credit = "OpenFreeMap © OpenMapTiles Data from OpenStreetMap"
     /// Names the address of the current tiles.
     public static let index = URL(string: "https://tiles.openfreemap.org/planet")!
     static let maximumBytes = 50_000_000

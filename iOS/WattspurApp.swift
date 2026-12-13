@@ -71,7 +71,10 @@ struct WattspurApp: App {
         // A tap on “Ride Saved” opens the ride (B-339).
         Self.notifications = NotificationRouter(intents: intents)
         UNUserNotificationCenter.current().delegate = Self.notifications
-        start = AppStart(library: library, sync: sync, recorder: recorder, intents: intents,
+        // Ways loaded during a navigation join it (B-417).
+        let roads = TourRoads()
+        roads.onLoaded = { [weak recorder] tour in recorder?.waysLoaded(for: tour) }
+        start = AppStart(library: library, sync: sync, recorder: recorder, intents: intents, roads: roads,
                          launchRestore: launchRestore, tab: tab)
     }
 
@@ -91,6 +94,7 @@ struct AppStart {
     let sync: PhoneSync
     let recorder: Recorder
     let intents: IntentRouter
+    let roads: TourRoads
     let launchRestore: PhoneBackup.LaunchResult?
     let tab: WattspurApp.Tab
 }
@@ -105,6 +109,10 @@ struct AppRoot: View {
     @State private var recorder: Recorder
     /// What Siri and the shortcuts ask the app to show (B-225).
     @State private var intents: IntentRouter
+    /// The ways around tours, loaded when the rider asks (B-417).
+    @State private var roads: TourRoads
+    /// The ways not used for a month are removed once a start (B-416).
+    @State private var clearedWays = false
     @State private var tab: Tab
     /// Search and filters of the ride list (B-222); the period tiles of the overview set them.
     @State private var rideFilter = RideFilter()
@@ -129,6 +137,7 @@ struct AppRoot: View {
         _sync = State(initialValue: start.sync)
         _recorder = State(initialValue: start.recorder)
         _intents = State(initialValue: start.intents)
+        _roads = State(initialValue: start.roads)
         _launchRestore = State(initialValue: start.launchRestore)
         _tab = State(initialValue: start.tab)
     }
@@ -254,6 +263,16 @@ struct AppRoot: View {
         .reportsSaveFailures()
         .environment(library)
         .environment(recorder)
+        .environment(roads)
+        // Ways of tours that are gone or unused for 30 days (B-416): once the tours are read, and
+        // never while a ride is recorded or waits to be continued.
+        .onChange(of: library.state != nil, initial: true) { _, isRead in
+            guard isRead, !clearedWays, library.database != nil, recorder.recording == nil, recorder.unfinished == nil else { return }
+            clearedWays = true
+            let tours = Set(library.plannedTours.map(\.id))
+            let store = roads.store
+            Task.detached(priority: .background) { store.cleanUp(keeping: tours) }
+        }
         // A start from Siri or a shortcut takes the next device of this library (B-286); again when
         // the library changes with the iCloud switch.
         .task(id: ObjectIdentifier(library)) {
@@ -268,6 +287,7 @@ struct AppRoot: View {
             RecordingView()
                 .environment(library)
                 .environment(recorder)
+                .environment(roads)
                 .onAppear { recordingCovers = true }
                 .onDisappear { recordingCovers = false }
         }

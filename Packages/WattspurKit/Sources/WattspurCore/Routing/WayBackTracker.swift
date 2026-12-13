@@ -17,10 +17,15 @@ public struct WayBackTracker: Sendable, Equatable {
 
     public init() {}
 
+    /// Forgets the path and any search under way, e.g. as the navigation ends or the ways change.
+    public mutating func reset() {
+        (path, waiting, searchedAt) = (nil, nil, nil)
+    }
+
     /// Takes a position. A number means: search from here and hand the result to `found` with it.
     public mutating func update(position: PlannedTour.Point, isOff: Bool) -> Int? {
         guard isOff else {
-            (path, waiting, searchedAt) = (nil, nil, nil)
+            reset()
             return nil
         }
         guard waiting == nil else { return nil }
