@@ -71,10 +71,19 @@ Die zehn Abweichungen von oben, gleicher Start und gleiches Ziel (volle Daten �
 
 **Was fehlt oder schiefgehen kann:**
 
-- Ein Weg über eine Kreuzung, die es nicht gibt, ist möglich (Linien ohne `brunnel`, die nur übereinander liegen). Die Wege, die über 10 % kürzer sind, und Fall 9 können daher kommen; **nicht untersucht**.
+- Ein Weg über eine Kreuzung, die es nicht gibt, ist möglich (Linien ohne `brunnel`, die nur übereinander liegen). Unter den untersuchten Fällen kam keiner vor (unten).
 - Ohne `oneway:bicycle`, `tracktype` und Radspuren an Straßen: Einbahnstraßen, die für Räder offen sind, gelten als gesperrt.
 - Abbiegeverbote fehlen.
 - Ein Gebiet, ein Kartenstand. Auf dem Land und im Gebirge nicht geprüft.
+
+### Die Wege, die über 10 % kürzer sind (B-414, 13.12.2026)
+
+12 der 500 kurzen Paare. **Keiner geht auf eine falsche Verbindung zurück:**
+
+- **11 Paare:** Derselbe Weg ist auch in den vollen Daten befahrbar (abschnittsweise nachgerechnet, höchstens 8 % länger). Gewählt wurde nur anders: Den Kacheln fehlt `tracktype`, darum meiden sie schlechte Feldwege (`grade4`, `grade5`) nicht.
+- **1 Paar:** Die Kachel (Stand 22.11.2026) kennt eine Straße noch als Straße, die in der OSM-Abfrage vom 13.12.2026 als Baustelle steht. Kacheln sind ein paar Wochen alt.
+
+**Folge:** Feldwege mit schlechtem Belag kann der berechnete Weg nicht erkennen, wenn die Kachel nur den Weg nennt. Der Netzaufbau liegt jetzt im Kit (`WattspurCore/Routing`) und liefert auf denselben Kacheln dasselbe Netz wie der Prototyp (64 248 Knoten, 133 115 Kanten). Auf einem Mac (M4) braucht er für 64 Kacheln etwa 0,2 s (Lesen 0,06 s, Netz 0,12 s).
 
 **Folgen für die App:** Ein Streifen von 100 × 4 km sind grob 200 Kacheln und etwa 15 MB, innerhalb der Grenzen des Betreibers (3 000 Kacheln, 50 MB). Dieselben Kacheln dienen B-400 (Untergrund). Die Zustimmung vom 7.12.2026 nennt nur den Belag; ob das Routing eine Rückfrage braucht, entscheidet Nils.
 
@@ -88,7 +97,7 @@ Die zehn Abweichungen von oben, gleicher Start und gleiches Ziel (volle Daten �
 
 ## Wenn gebaut wird
 
-1. Kacheln lesen und Netz bauen im Kit (aus dem Prototyp), dazu die Fälle mit kürzerem Weg untersuchen. Größe M.
+1. Kacheln lesen und Netz bauen im Kit: erledigt (B-414).
 2. Kit: Graph-Format, A\* mit Zielen entlang der Route, Tests; Anschluss an `RouteGuidance` (heute `Back` mit Richtung und Luftlinie). Größe M.
 3. Daten: Kacheln mit der Tour laden, auf dem Gerät speichern, gemeinsam mit B-400. Größe M. `PRIVACY.md` ergänzen.
 4. Auto erst danach und eher mit einer fertigen Engine: Abbiegeverbote sind dort Pflicht.
