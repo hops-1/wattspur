@@ -264,7 +264,6 @@ struct PlannedTourDetailView: View {
                     navigate()
                     if let points = detail?.points { roads.load(tour.id, points: points) }
                 }
-                .keyboardShortcut(.defaultAction)
                 Button("Start Without") { navigate() }
                 Button("Cancel", role: .cancel) {}
             } message: {

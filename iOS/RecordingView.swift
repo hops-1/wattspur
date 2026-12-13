@@ -271,17 +271,18 @@ struct RecordingView: View {
             }
         }
         .overlay {
-            // The credit of the ways, while a way computed from them is drawn (B-417).
+            // The credit of the ways, while a way computed from them is drawn (B-417): at the top, as
+            // the bottom holds the credit of the map.
             if isNavigating, !recorder.wayBackLine.isEmpty {
                 Text(verbatim: RoadDownload.credit)
                     .font(.caption2)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(.thinMaterial, in: .capsule)
-                    .padding(isLandscape ? 0 : 8)
-                    .padding(.leading, isLandscape ? barEdge + 12 : 0)
-                    .padding(.bottom, (isLandscape ? 12 : coveredBottom) + creditRoom)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(.vertical, 4)
+                    .background(.thinMaterial, in: .rect(cornerRadius: 10))
+                    .frame(maxWidth: 240, alignment: .leading)
+                    .padding(12)
+                    .padding(.leading, isLandscape ? barEdge : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .ignoresSafeArea(edges: isLandscape ? .all : [])
             }
         }
