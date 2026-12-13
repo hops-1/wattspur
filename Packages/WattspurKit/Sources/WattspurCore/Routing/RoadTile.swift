@@ -83,6 +83,26 @@ public enum RoadTile {
         return result
     }
 
+    /// Only the road layer of a tile, as a tile of its own: what is kept on the device, about a ninth
+    /// of the whole. `nil` where the tile has no roads.
+    public static func roads(of data: Data) -> Data? {
+        for case (3, .bytes(let layer)) in fields(data) {
+            let isRoads = fields(layer).contains { field, value in
+                if field == 1, case .bytes(let name) = value { return name.elementsEqual("transportation".utf8) }
+                return false
+            }
+            guard isRoads else { continue }
+            var result = Data([3 << 3 | 2]), length = layer.count
+            repeat {
+                result.append(UInt8(length & 127) | (length > 127 ? 128 : 0))
+                length >>= 7
+            } while length > 0
+            result.append(layer)
+            return result
+        }
+        return nil
+    }
+
     /// Whether and how a bicycle may use a way with these attributes: `nil` if not at all. The
     /// factors are a first guess (`docs/SPIKE-ROUTING.md`); the tiles keep less than OpenStreetMap,
     /// such as no exception for bicycles in a one-way street.
