@@ -113,6 +113,15 @@ public struct RouteGuidance: Sendable, Equatable {
         }
     }
 
+    /// Metres along the tour where it was left, while the ride is off it: what the way back starts
+    /// from (B-415, `WayBack`).
+    public var leftAt: Double? {
+        !hasArrived && progress.state == .offRoute ? progress.distanceAlong : nil
+    }
+
+    /// The last position that was fed in.
+    public var position: PlannedTour.Point? { progress.position }
+
     public var display: Display {
         if hasArrived {
             return Display(stage: .arrived, remaining: 0, remainingAscent: climb.remaining(from: progress.length),
