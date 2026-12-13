@@ -6,8 +6,8 @@ Stand: 13.12.2026 · Vorarbeit zu B-410 · kein App-Code · Prototyp in [`spikes
 
 - **A\* reicht für „zurück zur Route“.** Auf einem Mac (M4) liegen zehn erfundene Abweichungen unter 2 ms (Aufschlag 0,6), quer durch ein Gebiet von 10 × 10 km unter 25 ms.
 - **Die Längen passen zu [BRouter](https://brouter.de/brouter-web/):** bei gleichem Start und Ziel höchstens 3 % Unterschied.
-- **Offen ist nur, wie die Wegedaten aufs iPhone kommen.** Der öffentliche Overpass-Server scheidet als Backend einer App aus.
-- **Empfehlung:** eigenes A\* im Kit, die Wegedaten als Streifen entlang der Tour, geladen mit der Tour. Vor dem Bau noch prüfen, ob dafür die Kacheln von OpenFreeMap genügen (dann ohne eigenen Speicher).
+- **Wegedaten: Die Kacheln von OpenFreeMap genügen**, wenn man die Anschlüsse aus der Geometrie wiederfindet ([Folge-Spike](#folge-spike-wegenetz-aus-openfreemap-kacheln)). Der öffentliche Overpass-Server scheidet als Backend einer App aus.
+- **Empfehlung:** eigenes A\* im Kit, die Kacheln entlang der Tour zusammen mit der Tour laden. Ein eigener Speicher ist dafür nicht nötig.
 
 ## Wie der Prototyp rechnet
 
@@ -46,11 +46,37 @@ Karte: © OpenStreetMap-Mitwirkende.
 |---|---|---|
 | Overpass, öffentlich | Die [Regeln](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html) nennen als Problem, eine App für mehr als OSM-Mapper aufzubauen und sich auf die öffentlichen Server zu stützen | nicht als Backend |
 | Eigene Kacheln oder Streifen entlang der Tour | im Testgebiet 2,7 MB gepacktes JSON je 100 km²; ein Streifen von 100 × 4 km wäre danach etwa 11 MB (Stadt, eigenes Format vermutlich kleiner) | eigener Speicher und ein Weg, die Daten zu erzeugen; offline; der Anbieter erfährt das Gebiet der Tour, nicht die Position |
-| Kacheln von OpenFreeMap | entlang einer Tour erlaubt ([SPIKE-UNTERGRUND](SPIKE-UNTERGRUND.md)); ob die Wege darin zusammenhängend und mit Einbahnstraßen genug sind, ist **nicht geprüft** | kein eigener Speicher |
+| Kacheln von OpenFreeMap | entlang einer Tour für den Belag erlaubt ([SPIKE-UNTERGRUND](SPIKE-UNTERGRUND.md)); als Wegenetz brauchbar (Folge-Spike unten) | kein eigener Speicher |
 | BRouter-Dateien | je 5° × 5° um Mitteleuropa 126 bis 254 MB (Liste auf brouter.de, 13.12.2026); eigenes Format, keine Swift-Bibliothek gefunden; Bedingungen für das Laden durch eine App nicht gefunden | großer Download, Leser selbst schreiben |
 | [`valhalla-mobile`](https://github.com/Rallista/valhalla-mobile) (Valhalla 3.9.2) | rechnet auf dem Gerät aus geladenen Kacheln, Rad und Auto; nicht ausprobiert | ersetzt das eigene A\*; große Abhängigkeit, Kacheln selbst bereitstellen |
 | FOSSGIS-Server | [Bedingungen](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen): höchstens 1 Anfrage je Sekunde, keine Garantie | die Position geht an den Dienst, braucht Netz |
 | MapKit | siehe B-410 | nur vorübergehend und nur auf Apple-Karten |
+
+## Folge-Spike: Wegenetz aus OpenFreeMap-Kacheln
+
+13.12.2026, dasselbe Gebiet: 64 Kacheln (Zoom 14, etwa 150 km²), 5,6 MB, gepackt 3,6 MB. Die Ebene `transportation` macht davon nur 0,6 MB aus. Sie hat `class`, `subclass`, `oneway`, `bicycle`, `access`, `surface` (nur `paved` / `unpaved`), `layer` und `brunnel`.
+
+Kacheln sind zum Zeichnen gemacht: Linien sind vereinfacht und an den Kachelrändern geschnitten. Wo Wege sich treffen, muss man aus der Geometrie wiederfinden. Verglichen wurden 600 zufällige Start-Ziel-Paare mit dem Netz aus den vollen OSM-Daten, mit möglichst gleichen Regeln:
+
+| Anschlüsse | Strecken | Länge ±5 % | über 10 % länger | über 10 % kürzer | kein Weg | gleicher Verlauf (Median) |
+|---|---|---|---|---|---|---|
+| nur gemeinsame Punkte | 0,3–2,5 km | 10 % | 22 % | 0 % | 63 % | 46 % |
+| dazu Linienenden auf einer Linie | 0,3–2,5 km | 69 % | 11 % | 2 % | 5 % | 91 % |
+| dazu Kreuzungen auf gleicher Ebene | 0,3–2,5 km | **90 %** | 2 % | 2 % | 1 % | 100 % |
+| dazu Kreuzungen auf gleicher Ebene | 3–8 km | **94 %** | 0 % | 1 % | 0 % | 97 % |
+
+„Gleicher Verlauf“ ist der Anteil des Weges, der höchstens 15 m neben dem Weg aus den vollen Daten liegt. 500 Paare sind kurz, 100 lang. Wie nah „sich berühren“ heißt (0,6 bis 2,2 m), ändert das Ergebnis kaum. Das Netz hat 64 000 Knoten und etwa 2,6 MB im Speicher.
+
+Die zehn Abweichungen von oben, gleicher Start und gleiches Ziel (volle Daten → Kacheln, in Metern): 495 → 552 · 120 → 113 · 941 → 940 · 1188 → 1189 · 950 → 1067 · 2069 → 2070 · 1224 → 1191 · 277 → 278 · 1388 → 1204 · 1791 → 1776.
+
+**Was fehlt oder schiefgehen kann:**
+
+- Ein Weg über eine Kreuzung, die es nicht gibt, ist möglich (Linien ohne `brunnel`, die nur übereinander liegen). Die Wege, die über 10 % kürzer sind, und Fall 9 können daher kommen; **nicht untersucht**.
+- Ohne `oneway:bicycle`, `tracktype` und Radspuren an Straßen: Einbahnstraßen, die für Räder offen sind, gelten als gesperrt.
+- Abbiegeverbote fehlen.
+- Ein Gebiet, ein Kartenstand. Auf dem Land und im Gebirge nicht geprüft.
+
+**Folgen für die App:** Ein Streifen von 100 × 4 km sind grob 200 Kacheln und etwa 15 MB, innerhalb der Grenzen des Betreibers (3 000 Kacheln, 50 MB). Dieselben Kacheln dienen B-400 (Untergrund). Die Zustimmung vom 7.12.2026 nennt nur den Belag; ob das Routing eine Rückfrage braucht, entscheidet Nils.
 
 ## Grenzen dieses Spikes
 
@@ -62,9 +88,9 @@ Karte: © OpenStreetMap-Mitwirkende.
 
 ## Wenn gebaut wird
 
-1. Kurzer Folge-Spike: ein Graph aus OpenFreeMap-Kacheln desselben Gebiets, dieselben zehn Fälle.
+1. Kacheln lesen und Netz bauen im Kit (aus dem Prototyp), dazu die Fälle mit kürzerem Weg untersuchen. Größe M.
 2. Kit: Graph-Format, A\* mit Zielen entlang der Route, Tests; Anschluss an `RouteGuidance` (heute `Back` mit Richtung und Luftlinie). Größe M.
-3. Daten: laden mit der Tour, speichern auf dem Gerät. Größe M (Kacheln) bis L (eigener Speicher). `PRIVACY.md` ergänzen.
+3. Daten: Kacheln mit der Tour laden, auf dem Gerät speichern, gemeinsam mit B-400. Größe M. `PRIVACY.md` ergänzen.
 4. Auto erst danach und eher mit einer fertigen Engine: Abbiegeverbote sind dort Pflicht.
 
 ## Nachstellen
@@ -76,4 +102,10 @@ curl -A "routing-spike/0.1" -o area.json --data-urlencode 'data=[out:json][timeo
 mkdir -p out && swift run -c release spike area.json out 0.6
 ```
 
-`area.json` und `out/` gehören nicht ins Repository.
+Kacheln: `https://tiles.openfreemap.org/planet` nennt die aktuelle Adresse; die 8 × 8 Kacheln des Gebiets als `tiles/x-y.pbf` speichern, dann:
+
+```bash
+swift run -c release spike tiles area.json tiles out/cases.csv
+```
+
+`area.json`, `tiles/` und `out/` gehören nicht ins Repository.
