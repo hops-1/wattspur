@@ -93,12 +93,25 @@ Ab iPhone 1.8. Wattspur führt dich entlang einer Rad-, Motorrad- oder Auto-Tour
 **Unterwegs:**
 
 - **Noch nicht auf der Route:** Der Start der Tour ist grün markiert, neben deinem Punkt steht zum Beispiel „350 m zur Route“. Du kannst auch mitten in der Tour einsteigen; nach etwa 60 m in Fahrtrichtung weiß Wattspur, wo du bist.
-- **Abgekommen** (ab etwa 40 m neben der Linie): Dein Punkt wird orange, daneben steht der Abstand. Eine gepunktete orange Linie führt in Luftlinie zum nächsten Punkt der Route, der noch vor dir liegt, und im Info-Fenster steht darunter, wie weit er ist und in welcher Richtung (ein Pfeil, der zu deiner Fahrtrichtung gedreht ist, dazu die Himmelsrichtung). Das ist Luftlinie, kein Weg: Ob dort eine Straße hinführt, weiß Wattspur nicht. Es gibt keinen Ton und keine Mitteilung. Zurück auf der Linie geht es weiter, auch nach einer Abkürzung. Eine neue Route berechnet Wattspur nicht.
+- **Abgekommen** (ab etwa 40 m neben der Linie): Dein Punkt wird orange, daneben steht der Abstand. Eine gepunktete orange Linie führt in Luftlinie zum nächsten Punkt der Route, der noch vor dir liegt, und im Info-Fenster steht darunter, wie weit er ist und in welcher Richtung (ein Pfeil, der zu deiner Fahrtrichtung gedreht ist, dazu die Himmelsrichtung). Das ist Luftlinie, kein Weg: Ob dort eine Straße hinführt, weiß Wattspur dabei nicht. Hat Wattspur die Wege der Tour geladen, zeigt die gepunktete Linie stattdessen einen Weg (siehe [Weg zurück zur Route](#weg-zurück-zur-route)). Es gibt keinen Ton und keine Mitteilung. Zurück auf der Linie geht es weiter, auch nach einer Abkürzung. Die Tour selbst bleibt, wie sie ist: Eine neue Route zum Ziel berechnet Wattspur nicht.
 - **Ziel erreicht:** Eine Fahne markiert das Ziel, das Fenster nennt die Länge der Tour. Die Aufnahme läuft weiter, bis du sie beendest.
 
 **Beenden:** Das **×** im Hinweis beendet nach einer Rückfrage nur die Navigation, die Aufnahme läuft weiter. **Stopp** beendet die Fahrt wie gewohnt. Beim Sichern, auch beim automatischen Ende, merkt sich die Fahrt ihre Tour, auch wenn du die Navigation vorher beendet hast.
 
-**Grenzen:** Die Hinweise kommen nur aus der Form der Linie. Wattspur kennt keine Straßen und nennt keine Namen. Manche Kurve bekommt darum einen unnötigen Pfeil, und eine flache Gabelung manchmal keinen; die blaue Linie auf der Karte zeigt immer den Weg. Es gibt keine Sprachansage und keine Vibration. Bei gesperrtem iPhone siehst du keine Hinweise; die Aufnahme läuft weiter. Beendet iOS Wattspur während der Fahrt, geht beim Weiterfahren auch die Navigation weiter. Schau beim Fahren auf die Straße.
+**Grenzen:** Die Hinweise kommen nur aus der Form der Linie, auch mit geladenen Wegen. Wattspur nennt keine Straßennamen. Manche Kurve bekommt darum einen unnötigen Pfeil, und eine flache Gabelung manchmal keinen; die blaue Linie auf der Karte zeigt immer den Weg. Es gibt keine Sprachansage und keine Vibration. Bei gesperrtem iPhone siehst du keine Hinweise; die Aufnahme läuft weiter. Beendet iOS Wattspur während der Fahrt, geht beim Weiterfahren auch die Navigation weiter. Schau beim Fahren auf die Straße.
+
+## Weg zurück zur Route
+Ab iPhone 1.11, nur bei **Rad-Touren**. Kommst du von der Tour ab, kann Wattspur auf der Karte einen Weg zurück zeigen. Dafür braucht es die Wege in der Umgebung der Tour, die du vorher lädst.
+
+**Laden:** Öffne die Tour und tippe auf **Für unterwegs laden**; daneben steht, wie viel das ungefähr ist. Fehlen die Wege und gibt es Netz, fragt Wattspur auch bei **Navigieren**: **Wege laden** startet die Navigation sofort und lädt nebenher, **Ohne starten** lässt es. Geladen wird nur, wenn du das wählst, nie von selbst im Hintergrund.
+
+**Unterwegs:** Abgekommen zeigt die gepunktete orange Linie den berechneten Weg zurück. Er führt zu der Stelle der restlichen Route, die sich am besten erreichen lässt; dafür kann er ein Stück der Tour auslassen. Entfernst du dich mehr als etwa 30 m von ihm, sucht Wattspur neu. Die Quellenangabe der Kartendaten steht dabei oben auf der Karte. Entfernung und Pfeil im Info-Fenster bleiben Luftlinie.
+
+**Nur Pfeil und Entfernung** bleiben, wie bisher mit der geraden Linie, wenn keine Wege geladen sind (nie geladen, kein Netz, Server nicht erreichbar) oder Wattspur keinen Weg findet. Das Gleiche gilt, solange du noch nicht auf der Route warst.
+
+**Speicher:** Die Wege liegen nur auf diesem iPhone, nicht in der iCloud und nicht in deiner Sicherung. **Wege entfernen** in der Tour löscht sie. Sie verschwinden auch, wenn die Tour in den Papierkorb kommt oder keine Rad-Tour mehr ist, und nach 30 Tagen ohne Nutzung. Sehr lange Touren kann Wattspur nicht laden; die Tour sagt das dann.
+
+**Grenzen:** Der Weg kommt aus den Daten von OpenStreetMap (über OpenFreeMap) und kann falsch oder gesperrt sein. Beschilderung und was du vor dir siehst gehen vor. Die Daten lädt Wattspur von tiles.openfreemap.org; dabei sieht der Dienst, welches Gebiet du lädst, siehe [Datenschutz](../../PRIVACY.md).
 
 ## Steigung und Position
 Ab Mac 1.11.1 und iPhone/iPad 1.7.1, wie auch der Wechsel zum Tab **Touren** nach einem Import und die Kartenstile am Mac.
