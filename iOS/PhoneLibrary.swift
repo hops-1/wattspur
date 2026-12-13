@@ -553,6 +553,8 @@ final class PhoneLibrary {
     /// A new kind for a tour (B-398). The tabs go to its sport, so it stays in sight.
     func setKind(_ kind: BikeKind, of tour: PlannedTourSummary) {
         guard LibraryWriteHold.writing({ database?.setPlannedTourKind(id: tour.id, to: kind) }) == true else { return }
+        // The ways are only for a bicycle's way back (B-417).
+        if kind.sport != .cycling { RoadDataStore().remove(tour.id) }
         reload()
         show(kind.sport)
     }
@@ -607,6 +609,7 @@ final class PhoneLibrary {
 
     func moveToTrash(_ tour: PlannedTourSummary) {
         LibraryWriteHold.writing { database?.movePlannedTourToTrash(id: tour.id) }
+        RoadDataStore().remove(tour.id)
         reload()
     }
 
@@ -617,6 +620,7 @@ final class PhoneLibrary {
 
     func deletePermanently(_ tour: PlannedTourSummary) {
         LibraryWriteHold.writing { database?.deletePlannedTourPermanently(id: tour.id) }
+        RoadDataStore().remove(tour.id)
         reload()
     }
 

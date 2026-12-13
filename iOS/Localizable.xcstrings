@@ -726,6 +726,16 @@
         }
       }
     },
+    "About %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %@"
+          }
+        }
+      }
+    },
     "Actions" : {
       "localizations" : {
         "de" : {
@@ -1229,6 +1239,46 @@
         }
       }
     },
+    "Load for the Road" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für unterwegs laden"
+          }
+        }
+      }
+    },
+    "Load the ways for this tour?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wege für diese Tour laden?"
+          }
+        }
+      }
+    },
+    "Load Ways" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wege laden"
+          }
+        }
+      }
+    },
+    "Loading ways …" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wege werden geladen …"
+          }
+        }
+      }
+    },
     "north" : {
       "localizations" : {
         "de" : {
@@ -1255,6 +1305,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nordwestlich"
+          }
+        }
+      }
+    },
+    "Remove Ways" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wege entfernen"
           }
         }
       }
@@ -1399,6 +1459,16 @@
         }
       }
     },
+    "Start Without" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne starten"
+          }
+        }
+      }
+    },
     "Starts the recording and guides you along the tour." : {
       "localizations" : {
         "de" : {
@@ -1419,6 +1489,26 @@
         }
       }
     },
+    "The server cannot be reached. Check your connection and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server ist nicht erreichbar. Prüfe die Verbindung und versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "The ways could not be loaded. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wege konnten nicht geladen werden. Versuch es später noch einmal."
+          }
+        }
+      }
+    },
     "then" : {
       "localizations" : {
         "de" : {
@@ -1429,12 +1519,32 @@
         }
       }
     },
+    "Then Wattspur can show a way back when you leave the tour. About %@. %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dann kann Wattspur einen Weg zurück zeigen, wenn du die Tour verlässt. Etwa %1$@. %2$@"
+          }
+        }
+      }
+    },
     "This ride looks like the tour “%@”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Fahrt sieht aus wie die Tour „%@“."
+          }
+        }
+      }
+    },
+    "This tour is too long to load its ways." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Tour ist zu lang, um ihre Wege zu laden."
           }
         }
       }
@@ -3990,6 +4100,16 @@
         }
       }
     },
+    "Ways loaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wege geladen"
+          }
+        }
+      }
+    },
     "Week" : {
       "localizations" : {
         "de" : {
@@ -4056,6 +4176,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weiß"
+          }
+        }
+      }
+    },
+    "With the ways around the tour, Wattspur shows a way back when you leave it. They stay on this iPhone and are removed after 30 days without use." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den Wegen rund um die Tour zeigt Wattspur einen Weg zurück, wenn du sie verlässt. Sie bleiben auf diesem iPhone und werden nach 30 Tagen ohne Nutzung gelöscht."
           }
         }
       }

@@ -4,6 +4,7 @@ import Foundation
 import Observation
 import UIKit
 import WattspurCore
+import WattspurKit
 
 /// Records a ride with GPS (B-211): `CLLocationUpdate.liveUpdates(.fitness)` with a
 /// `CLBackgroundActivitySession`, so it goes on with the screen locked (spike V-14). Every event
@@ -55,6 +56,12 @@ final class Recorder {
     /// Where the ride is on the tour; fed with the positions the recording keeps.
     @ObservationIgnored private var guidance: RouteGuidance?
     @ObservationIgnored private var guidanceTask: Task<Void, Never>?
+    /// The computed way back while off the tour (B-417), from next to the rider onto it; empty
+    /// without loaded ways or without a path, then only the arrow and the distance show.
+    private(set) var wayBackLine: [PlannedTour.Point] = []
+    @ObservationIgnored private var wayBack: WayBack?
+    @ObservationIgnored private var wayBackTracker = WayBackTracker()
+    @ObservationIgnored private var waysTask: Task<Void, Never>?
 
     private(set) var isRecording = false
     /// Waiting for the vehicle to move (auto-start, B-311): the track begins above 10 km/h.
@@ -163,6 +170,10 @@ final class Recorder {
         if RecordingDisplay.publishes(recording, over: shown, isVisible: isVisible) { shown = recording }
         if isVisible, movement != latestMovement { movement = latestMovement }
         if isVisible, navigation != guidance?.display { navigation = guidance?.display }
+        if isVisible {
+            let line = guidance?.position.flatMap { wayBackTracker.rest(from: $0)?.points } ?? []
+            if line != wayBackLine { wayBackLine = line }
+        }
         let recordingNow = recording != nil
         if isRecording != recordingNow { isRecording = recordingNow }
         let readyNow = recording?.isReady == true
@@ -281,6 +292,44 @@ final class Recorder {
             self.guidance = guidance
             self.navigationHeights = heights
             self.navigation = guidance.display
+            self.searchWayBack()
+        }
+        loadWays()
+    }
+
+    /// The ways of the tour that is navigated arrived, e.g. loaded after the start.
+    func waysLoaded(for tour: UUID) {
+        guard navigationTour?.id == tour else { return }
+        loadWays()
+    }
+
+    /// Reads the ways kept for the tour, if any, and builds their network off the main thread.
+    private func loadWays() {
+        waysTask?.cancel()
+        guard let tour = navigationTour, let points = tour.points else { return }
+        waysTask = Task { [weak self] in
+            let built = await Task.detached(priority: .utility) { () -> WayBack? in
+                guard let lines = RoadDataStore().lines(for: tour.id, key: RoadArea.key(of: points)) else { return nil }
+                return WayBack(graph: RoadNetwork.graph(lines), tour: points)
+            }.value
+            guard let self, !Task.isCancelled, let built else { return }
+            self.wayBack = built
+            self.wayBackTracker.reset()
+            self.searchWayBack()
+            self.publish()
+        }
+    }
+
+    /// Searches the way back when the tracker asks for it (B-415), off the main thread.
+    private func searchWayBack() {
+        guard let wayBack, let position = guidance?.position else { return }
+        let leftAt = guidance?.leftAt
+        guard let search = wayBackTracker.update(position: position, isOff: leftAt != nil), let leftAt else { return }
+        Task { [weak self] in
+            let path = await Task.detached(priority: .userInitiated) { wayBack.path(from: position, leftAt: leftAt) }.value
+            guard let self else { return }
+            self.wayBackTracker.found(path, for: search)
+            self.publish()
         }
     }
 
@@ -295,6 +344,11 @@ final class Recorder {
         navigationLine = []
         navigationHeights = nil
         navigation = nil
+        waysTask?.cancel()
+        waysTask = nil
+        wayBack = nil
+        wayBackTracker.reset()
+        wayBackLine = []
     }
 
     func pause() {
@@ -486,6 +540,7 @@ final class Recorder {
             droppedMotion = nil
             write(.fix(fix))
             guidance?.update(latitude: fix.latitude, longitude: fix.longitude)
+            searchWayBack()
             // When the ride begins (B-311) its time counts from now; the Live Activity takes that in an
             // update, as an app in the background may not start a new one (B-370).
             if let recording { activity.update(recording, route: activityRoute, force: wasReady) }

@@ -16,6 +16,7 @@ import WattspurMap
 struct PlannedTourDetailView: View {
     @Environment(PhoneLibrary.self) private var library
     @Environment(Recorder.self) private var recorder
+    @Environment(TourRoads.self) private var roads
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isLandscape) private var isLandscape
     @Environment(\.isPadLayout) private var isPadLayout
@@ -36,6 +37,8 @@ struct PlannedTourDetailView: View {
     @AppStorage(PhoneSettingsKey.tourColourBySlope) private var colourBySlope = true
     @State private var renaming = false
     @State private var confirmingDelete = false
+    /// The question whether to load the ways before navigating (B-417).
+    @State private var askingForWays = false
     /// Apple's map or an OpenStreetMap style, the same choice as for rides (B-226).
     @AppStorage(PhoneSettingsKey.mapType) private var mapType: RideMapType = .standard
 
@@ -161,6 +164,10 @@ struct PlannedTourDetailView: View {
                 }
             }
             navigateSection
+            // The rules of the way back are a bicycle's (B-417).
+            if RecordingAvailability.isSupported, tour.kind.sport == .cycling, let points = detail?.points, points.count > 1 {
+                TourRoadsSection(tour: tour.id, points: points)
+            }
             figuresSection
             plannedVersusRidden
             actionsSection
@@ -239,9 +246,7 @@ struct PlannedTourDetailView: View {
         let possible = RecordingAvailability.isSupported && (detail?.points.count ?? 0) > 1
         return Section {
             Button {
-                guard let points = detail?.points else { return }
-                recorder.start(device: library.navigationDevice(for: tour.kind),
-                               tour: RecordedTour(id: tour.id, name: tour.name, points: points))
+                if lacksWays { askingForWays = true } else { navigate() }
             } label: {
                 Label("Navigate", systemImage: "location.north.line.fill")
                     .frame(maxWidth: .infinity)
@@ -254,6 +259,18 @@ struct PlannedTourDetailView: View {
             .disabled(!possible)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
+            .alert("Load the ways for this tour?", isPresented: $askingForWays) {
+                Button("Load Ways") {
+                    navigate()
+                    if let points = detail?.points { roads.load(tour.id, points: points) }
+                }
+                Button("Start Without") { navigate() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                if let points = detail?.points {
+                    Text("Then Wattspur can show a way back when you leave the tour. About \(RoadArea(tour: points).typicalBytes.formatted(.byteCount(style: .file))). \(RoadDownload.credit)")
+                }
+            }
         } footer: {
             if RecordingAvailability.isSupported {
                 Text("Starts the recording and guides you along the tour.")
@@ -261,6 +278,20 @@ struct PlannedTourDetailView: View {
                 Text("You navigate on the iPhone.")
             }
         }
+    }
+
+    private func navigate() {
+        guard let points = detail?.points else { return }
+        recorder.start(device: library.navigationDevice(for: tour.kind),
+                       tour: RecordedTour(id: tour.id, name: tour.name, points: points))
+    }
+
+    /// Whether the question comes before navigating: a bicycle tour whose ways could be loaded now
+    /// and are not there; never without a network.
+    private var lacksWays: Bool {
+        guard tour.kind.sport == .cycling, roads.isOnline, let points = detail?.points,
+              roads.downloads[tour.id] == nil, roads.info(for: tour.id, points: points) == nil else { return false }
+        return !RoadArea(tour: points).isTooLarge
     }
 
     private var figuresSection: some View {

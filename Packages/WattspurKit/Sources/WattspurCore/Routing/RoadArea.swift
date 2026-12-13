@@ -26,6 +26,11 @@ public struct RoadArea: Sendable, Equatable {
 
     public var tiles: [Tile]
 
+    /// What the ways of a tour are kept under: another line, another key.
+    public static func key(of tour: [PlannedTour.Point]) -> String {
+        PlannedTour(name: "", points: tour, source: .gpx).contentKey
+    }
+
     /// The tiles within `margin` of the tour; empty for a tour without a line.
     public init(tour: [PlannedTour.Point]) {
         var found: Set<Tile> = []

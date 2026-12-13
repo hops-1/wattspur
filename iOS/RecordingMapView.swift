@@ -72,16 +72,16 @@ struct RecordingMapMarks: Equatable {
     var start: CLLocationCoordinate2D?
     /// A flag at the destination, once reached.
     var goal: CLLocationCoordinate2D?
-    /// The way back while off the route (B-378): a dotted line from the own position to the nearest
-    /// place of the route ahead.
-    var way: (from: CLLocationCoordinate2D, to: CLLocationCoordinate2D)?
+    /// The way back while off the route: a dotted line from the own position, along the computed way
+    /// (B-417) or straight to the nearest place of the route ahead (B-378).
+    var way: [CLLocationCoordinate2D] = []
 
     static func == (a: Self, b: Self) -> Bool {
         func same(_ x: CLLocationCoordinate2D?, _ y: CLLocationCoordinate2D?) -> Bool {
             x?.latitude == y?.latitude && x?.longitude == y?.longitude
         }
         return a.note == b.note && a.isOffRoute == b.isOffRoute && same(a.start, b.start) && same(a.goal, b.goal)
-            && same(a.way?.from, b.way?.from) && same(a.way?.to, b.way?.to)
+            && a.way.count == b.way.count && zip(a.way, b.way).allSatisfy { same($0, $1) }
     }
 }
 
@@ -211,11 +211,8 @@ private struct RecordingMapRepresentable: UIViewRepresentable {
                       marks.goal.map { NavigationPoint(coordinate: $0, isGoal: true) }].compactMap { $0 }
             map.addAnnotations(points)
             if let old = backLine { map.removeOverlay(old) }
-            backLine = marks.way.map { way in
-                let line = BackLine(coordinates: [way.from, way.to], count: 2)
-                map.addOverlay(line, level: map.drawnOverlayLevel)
-                return line
-            }
+            backLine = marks.way.count > 1 ? BackLine(coordinates: marks.way, count: marks.way.count) : nil
+            if let backLine { map.addOverlay(backLine, level: map.drawnOverlayLevel) }
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
@@ -491,7 +488,7 @@ private final class PlannedLine: MKMultiPolyline {
     }
 }
 
-/// The way back to the route (B-378, design “B”): a dotted orange line, as the crow flies.
+/// The way back to the route (B-378, design “B”): a dotted orange line.
 private final class BackLine: MKPolyline {
     func renderer() -> MKOverlayRenderer {
         let renderer = MKPolylineRenderer(polyline: self)
