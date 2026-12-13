@@ -93,12 +93,25 @@ From iPhone 1.8. Wattspur guides you along a bicycle, motorcycle or car tour (ca
 **On the way:**
 
 - **Not on the route yet:** the start of the tour is marked green, and beside your position it says, for example, “350 m to the route”. You can also join in the middle of the tour; after about 60 m in its direction Wattspur knows where you are.
-- **Off the route** (from about 40 m beside the line): your position turns orange, with the distance beside it. A dotted orange line leads as the crow flies to the nearest point of the route still ahead of you, and the info window below says how far it is and in which direction (an arrow turned to your direction of travel, and the compass direction). This is a straight line, not a way: Wattspur does not know whether a road leads there. There is no sound and no notification. Back on the line it goes on, also after a shortcut. Wattspur does not calculate a new route.
+- **Off the route** (from about 40 m beside the line): your position turns orange, with the distance beside it. A dotted orange line leads as the crow flies to the nearest point of the route still ahead of you, and the info window below says how far it is and in which direction (an arrow turned to your direction of travel, and the compass direction). This is a straight line, not a way: here Wattspur does not know whether a road leads there. With the ways of the tour loaded, the dotted line shows a way instead (see [Way back to the route](#way-back-to-the-route)). There is no sound and no notification. Back on the line it goes on, also after a shortcut. The tour itself stays as it is: Wattspur does not calculate a new route to the destination.
 - **Destination reached:** a flag marks the destination and the window names the length of the tour. The recording goes on until you end it.
 
 **Ending:** the **×** in the hint ends only the navigation, after asking; the recording goes on. **Stop** ends the ride as usual. When it is saved, also by an automatic end, the ride remembers its tour, even if you ended the navigation before.
 
-**Limits:** the hints come from the shape of the line only. Wattspur knows no roads and names none. So some bends get an arrow you do not need, and a flat fork sometimes gets none; the blue line on the map always shows the way. There is no voice and no vibration. With the iPhone locked you see no hints; the recording goes on. If iOS ends Wattspur during the ride, the navigation continues with the recording. Keep your eyes on the road.
+**Limits:** the hints come from the shape of the line only, with loaded ways too. Wattspur names no roads. So some bends get an arrow you do not need, and a flat fork sometimes gets none; the blue line on the map always shows the way. There is no voice and no vibration. With the iPhone locked you see no hints; the recording goes on. If iOS ends Wattspur during the ride, the navigation continues with the recording. Keep your eyes on the road.
+
+## Way back to the route
+From iPhone 1.11, for **bicycle tours** only. When you leave the tour, Wattspur can show a way back on the map. For that it needs the ways around the tour, which you load beforehand.
+
+**Loading:** open the tour and tap **Load for the Road**; beside it is about how much that is. If the ways are missing and there is a network, Wattspur also asks at **Navigate**: **Load Ways** starts the navigation at once and loads alongside, **Start Without** leaves it. Nothing is loaded unless you choose it, and never by itself in the background.
+
+**Under way:** off the route, the dotted orange line shows the computed way back. It leads to the place of the remaining route that is best to reach, and may leave out a stretch of the tour for that. If you move more than about 30 m away from it, Wattspur searches again. The credit of the map data is then at the top of the map. Distance and arrow in the info window stay as the crow flies.
+
+**Only arrow and distance**, with the straight line as before, remain when no ways are loaded (never loaded, no network, server unreachable) or Wattspur finds no way. The same holds as long as you have not been on the route yet.
+
+**Storage:** the ways are on this iPhone only, not in iCloud and not in your backup. **Remove Ways** in the tour deletes them. They also go when the tour goes to the trash or is no bicycle tour any more, and after 30 days without use. Very long tours cannot be loaded; the tour then says so.
+
+**Limits:** the way comes from OpenStreetMap data (through OpenFreeMap) and may be wrong or closed. Signs and what you see in front of you come first. Wattspur loads the data from tiles.openfreemap.org; the service sees which area you load, see [Privacy](../../PRIVACY.md).
 
 ## Slope and position
 From Mac 1.11.1 and iPhone/iPad 1.7.1, as are the switch to the tab **Tours** after an import and the map styles on the Mac.

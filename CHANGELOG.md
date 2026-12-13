@@ -7,6 +7,13 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.11] – 2026-12-13
+
+iPhone and iPad 1.11 (66); the Mac stays at 1.13. The library and the iCloud schema are unchanged.
+
+### Added
+- iPhone: off a bicycle tour, Wattspur can show a way back to the route on the map (B-414 to B-417). The ways around the tour are loaded from OpenFreeMap on request, on the page of the tour or when navigation starts, stay on the iPhone and are removed after 30 days without use. Without them, only the arrow and the distance show, as before.
+
 ## [iOS 1.10, Mac 1.13] – 2026-12-10
 
 iPhone and iPad 1.10 (65), Mac 1.13. The library and the iCloud schema are unchanged.
