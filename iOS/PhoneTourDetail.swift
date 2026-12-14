@@ -32,6 +32,8 @@ struct PlannedTourDetailView: View {
     @State private var openedRide: RideExchange.Ride?
     /// The spot under the finger on the profile, in kilometres; gone when the finger lifts.
     @State private var chartKm: Double?
+    /// Curves per kilometre (B-419), worked out off the main thread once per tour.
+    @State private var curvaturePerKm: Double?
     /// The spot tapped on the map, in metres; it stays until the next tap.
     @State private var tappedDistance: Double?
     @AppStorage(PhoneSettingsKey.tourColourBySlope) private var colourBySlope = true
@@ -109,6 +111,10 @@ struct PlannedTourDetailView: View {
             chartKm = nil
             tappedDistance = nil
             rides = library.rides(followingTour: tour.id)
+            curvaturePerKm = nil
+            let points = detail?.points ?? []
+            let perKm = await Task.detached(priority: .userInitiated) { TourCurviness.perKm(of: points) }.value
+            if !Task.isCancelled { curvaturePerKm = perKm }
         }
         .sheet(item: $openedRide) { ride in
             NavigationStack {
@@ -305,6 +311,9 @@ struct PlannedTourDetailView: View {
             }
             if let altitudes = detail?.altitudes {
                 LabeledContent("Altitude", value: "\(RideFormat.altitude(altitudes.lowerBound)) – \(RideFormat.altitude(altitudes.upperBound))")
+            }
+            if let curvaturePerKm {
+                LabeledContent("Curviness", value: Curviness.text(perKm: curvaturePerKm))
             }
             LabeledContent("Type", value: PlannedTourKind.name(tour.kind))
             LabeledContent("Shape", value: PlannedTourFormat.shape(tour))

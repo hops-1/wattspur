@@ -38,6 +38,8 @@ struct PlannedTourDetailView: View {
         let stretches: [RouteSlope.Stretch]
         let pieces: [PlannedTourTrack.ProfilePiece]
         let hasSlope: Bool
+        /// Curves per kilometre; `nil` for a tour of less than a kilometre (B-419).
+        let curvaturePerKm: Double?
 
         nonisolated init(id: UUID, points: [PlannedTour.Point]) {
             self.id = id
@@ -46,6 +48,7 @@ struct PlannedTourDetailView: View {
             stretches = track.stretches
             pieces = track.profilePieces()
             hasSlope = stretches.contains { $0.band != nil }
+            curvaturePerKm = TourCurviness.perKm(of: points)
         }
     }
 
@@ -144,6 +147,13 @@ struct PlannedTourDetailView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                    if let perKm = current?.curvaturePerKm {
+                        Text("Curviness: \(Curviness.text(perKm: perKm))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                            .help("Counts the tight and the gentle curves along the planned line per kilometre. Straight below 190, curvy from 190, very curvy from 270.")
+                    }
                 }
                 Spacer(minLength: 8)
                 actions
