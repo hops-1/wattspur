@@ -7,7 +7,7 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
-## [iOS 1.11.1, Mac 1.13.1] – 2026-12-15
+## [iOS 1.11.1, Mac 1.13.1] – 2026-12-14
 
 iPhone and iPad 1.11.1 (67), Mac 1.13.1. The library and the iCloud schema are unchanged.
 
