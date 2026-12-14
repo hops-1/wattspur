@@ -20,36 +20,15 @@ extension SimilarRidesFilter.Sort {
 @Observable
 final class RouteSimilarityStore {
     typealias Query = SimilarRidesFilter.Query
-
-    struct Outcome {
-        var query: Query
-        var key: Int
-        var hits: [RouteIndex.Hit]
-        /// `false` if the ride or route has no usable shape (no GPS, a few metres).
-        var referenceHasRoute: Bool
-    }
-
-    /// The saved routes and the rides that could become one, computed in the background.
-    struct RouteOverview {
-        /// Rides on the same route that belong to no saved route yet, largest first.
-        var suggestions: [RouteGrouping.Suggestion]
-        /// Ride → the saved route it belongs to.
-        var routeOfRide: [UUID: UUID]
-
-        func count(in routeID: UUID) -> Int { routeOfRide.values.filter { $0 == routeID }.count }
-    }
-
-    /// New rides that landed on a saved route since the app started (shown once, after an import).
-    struct RouteJoin: Equatable, Identifiable {
-        let id = UUID()
-        var routeID: UUID
-        var rideIDs: [UUID]
-    }
+    typealias Outcome = RouteSearch.Outcome
+    typealias RouteOverview = RouteGrouping.Overview
+    typealias RouteJoin = RouteJoins.Join
 
     private(set) var outcome: Outcome?
     private(set) var isSearching = false
     private(set) var routes: RouteOverview?
-    private(set) var joined: RouteJoin?
+    private var joins = RouteJoins()
+    var joined: RouteJoin? { joins.current }
 
     /// The routes of all rides that count, built once per state of the library.
     private struct Built: Sendable {
@@ -64,14 +43,10 @@ final class RouteSimilarityStore {
     @ObservationIgnored private var routesRunning: Task<Void, Never>?
     /// Rides imported before this do not count as new.
     @ObservationIgnored private let startedAt = Date.now
-    @ObservationIgnored private var notified = Set<UUID>()
-    /// The saved routes of the last computation (id, threshold, direction): a route that was just
-    /// saved or changed does not announce the rides it now takes in.
-    @ObservationIgnored private var knownRoutes = Set<String>()
 
     /// The index for the current rides; builds it in the background unless it is there already.
     private func built(for rides: [Ride]) -> (key: Int, task: Task<Built, Never>) {
-        let key = Self.key(rides)
+        let key = RouteSearch.libraryKey(rides)
         if let build, build.key == key { return build }
         let entries = RouteIndex.entries(rides)
         let task = Task.detached(priority: .userInitiated) {
@@ -93,7 +68,7 @@ final class RouteSimilarityStore {
             return
         }
         let query = filter.query
-        let key = Self.key(rides)
+        let key = RouteSearch.libraryKey(rides)
         if let outcome, outcome.query == query, outcome.key == key { return }
         if let pending, pending.key == key, pending.query == query { return }
         running?.cancel()
@@ -105,18 +80,11 @@ final class RouteSimilarityStore {
         running = Task {
             let built = await build.task.value
             guard !Task.isCancelled else { return }
-            let found = await Task.detached(priority: .userInitiated) { () -> ([RouteIndex.Hit], Bool) in
-                switch query.subject {
-                case .ride(let id):
-                    return (built.index.similar(to: id, threshold: query.threshold, includeReverse: query.includeReverse),
-                            built.index.contains(id))
-                case .route:
-                    guard let route, let signature = RouteSignature(route) else { return ([], false) }
-                    return (built.index.similar(to: signature, threshold: query.threshold, includeReverse: query.includeReverse), true)
-                }
+            let found = await Task.detached(priority: .userInitiated) {
+                RouteSearch.run(query, key: key, route: route, in: built.index)
             }.value
             guard !Task.isCancelled else { return }
-            outcome = Outcome(query: query, key: key, hits: found.0, referenceHasRoute: found.1)
+            outcome = found
             pending = nil
             isSearching = false
         }
@@ -126,7 +94,7 @@ final class RouteSimilarityStore {
     /// suggestions use (the setting).
     func refreshRoutes(rides: [Ride], groups: [RouteGroup], threshold: Double) {
         var hasher = Hasher()
-        hasher.combine(Self.key(rides))
+        hasher.combine(RouteSearch.libraryKey(rides))
         hasher.combine(threshold)
         for group in groups {
             hasher.combine(group.id)
@@ -138,40 +106,23 @@ final class RouteSimilarityStore {
         routesKey = key
         routesRunning?.cancel()
         let specs = groups.map(\.spec)
-        let routeKeys = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, "\($0.id)/\($0.threshold)/\($0.includeReverse)") })
+        let routeKeys = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0.settingsKey) })
         let fresh = Set(rides.filter { $0.importedAt >= startedAt }.map(\.id))
         let build = built(for: rides)
         routesRunning = Task {
             let built = await build.task.value
             guard !Task.isCancelled else { return }
-            let overview = await Task.detached(priority: .utility) { () -> RouteOverview in
-                let routeOfRide = RouteGrouping.memberships(of: specs, in: built.index)
-                let open = built.ids.filter { routeOfRide[$0] == nil }
-                return RouteOverview(suggestions: RouteGrouping.suggest(in: built.index, candidates: open, threshold: threshold),
-                                     routeOfRide: routeOfRide)
+            let overview = await Task.detached(priority: .utility) {
+                RouteGrouping.overview(of: specs, in: built.index, rides: built.ids, threshold: threshold)
             }.value
             guard !Task.isCancelled else { return }
             let previous = routes?.routeOfRide ?? [:]
-            let newcomers = overview.routeOfRide.filter { ride, route in
-                fresh.contains(ride) && previous[ride] == nil && !notified.contains(ride)
-                    && routeKeys[route].map(knownRoutes.contains) == true
-            }
             routes = overview
-            knownRoutes = Set(routeKeys.values)
-            if !newcomers.isEmpty {
-                notified.formUnion(newcomers.keys)
-                // Several routes at once: the one with most new rides.
-                let byRoute = Dictionary(grouping: newcomers, by: \.value)
-                if let top = byRoute.max(by: { $0.value.count < $1.value.count }) {
-                    var ids = top.value.map(\.key)
-                    if let old = joined, old.routeID == top.key { ids += old.rideIDs }
-                    joined = RouteJoin(routeID: top.key, rideIDs: ids)
-                }
-            }
+            joins.take(overview.routeOfRide, previous: previous, fresh: fresh, routes: routeKeys)
         }
     }
 
-    func dismissJoin() { joined = nil }
+    func dismissJoin() { joins.dismiss() }
 
     /// How many other rides are on the route of a ride at `threshold`, from the index of the list.
     /// `nil` while the index is not there yet.
@@ -179,7 +130,7 @@ final class RouteSimilarityStore {
         guard let build else { return nil }
         let built = await build.task.value
         return await Task.detached(priority: .userInitiated) {
-            built.index.contains(rideID) ? built.index.similar(to: rideID, threshold: threshold).count : nil
+            built.index.count(similarTo: rideID, threshold: threshold)
         }.value
     }
 
@@ -198,29 +149,12 @@ final class RouteSimilarityStore {
     /// used (the slider stays smooth); a looser one fills in a moment later. `nil` while the search
     /// for this ride has not finished once.
     func hits(for filter: SimilarRidesFilter) -> [RouteIndex.Hit]? {
-        guard let outcome, outcome.query.subject == filter.subject else { return nil }
-        return outcome.hits.filter {
-            $0.score >= filter.threshold && ($0.direction == .same || (filter.includeReverse && $0.direction == .reverse))
-        }
+        filter.hits(from: outcome)
     }
 
     func referenceHasRoute(for filter: SimilarRidesFilter) -> Bool? {
         guard let outcome, outcome.query.subject == filter.subject else { return nil }
         return outcome.referenceHasRoute
-    }
-
-    /// Changes whenever a route, or whether a ride takes part, changes.
-    private static func key(_ rides: [Ride]) -> Int {
-        var hasher = Hasher()
-        for ride in rides {
-            hasher.combine(ride.id)
-            hasher.combine(ride.overviewRouteVersion)
-            hasher.combine(ride.overviewRouteData?.count)
-            hasher.combine(ride.deletedAt)
-            hasher.combine(ride.isSample)
-            hasher.combine(ride.mergedInto?.id)
-        }
-        return hasher.finalize()
     }
 }
 
