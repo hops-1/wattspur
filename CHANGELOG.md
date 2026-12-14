@@ -7,6 +7,18 @@ Every DMG handed out to testers corresponds to one entry below.
 
 ## [Unreleased]
 
+## [iOS 1.11.1, Mac 1.13.1] – 2026-12-15
+
+iPhone and iPad 1.11.1 (67), Mac 1.13.1. The library and the iCloud schema are unchanged.
+
+### Added
+- iPhone, iPad and Mac: a planned tour shows how curvy it is (straight, curvy, very curvy) with the curves per kilometre, worked out from its line without a network (B-419).
+- iPhone and iPad: with the ways around it loaded, a bicycle tour shows how much of it is paved, unpaved or not specified. The data is OpenStreetMap through OpenFreeMap, so it is an estimate; the iPad gets a "Load Ways" button for this (B-420, B-421).
+- iPhone and iPad: "New Roads" in the track colour menu of a ride draws the stretches no earlier ride had passed in blue and shows their share, as on the Mac (B-422).
+
+### Changed
+- Tidying up without a visible change: the search for rides on the same route moved into the shared package, with tests (B-185).
+
 ## [iOS 1.11] – 2026-12-13
 
 iPhone and iPad 1.11 (66); the Mac stays at 1.13. The library and the iCloud schema are unchanged.

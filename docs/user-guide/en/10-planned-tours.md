@@ -67,7 +67,7 @@ The tab **Tours** is between **Rides** and **Map**.
 
 - **Import:** share a file to **Wattspur**, or fetch it from the Files app with **+** beside the search field. If there were only tours, the app then shows the tab **Tours**.
 - **List:** each tour as a card with its line in blue, with kilometres, metres of ascent, loop or **One Way** and the source. At the top you search by name. The pills **Length**, **Ascent**, **Loops**, **One Way** and, with tours from more than one source, **Source** narrow the list (see above); ✕ resets them. A loop ends at most 200 m from its start.
-- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, type, shape, source and when you imported it. **Navigate** starts the ride along the tour (from 1.8, see [Navigating](#navigating)). **Planned vs. Ridden** lists the rides of this tour (from 1.9, see [Planned vs. ridden](#planned-vs-ridden)).
+- **Detail:** the map with the line and the elevation profile over its lower edge, below it distance, ascent, descent, altitude, curviness (from 1.11.1, see [Curviness and surface](#curviness-and-surface)), type, shape, source and when you imported it. **Navigate** starts the ride along the tour (from 1.8, see [Navigating](#navigating)). **Planned vs. Ridden** lists the rides of this tour (from 1.9, see [Planned vs. ridden](#planned-vs-ridden)).
 - **Share GPX**, **Rename …**, **Move to Trash**, also with a long press on a tour in the list.
 - Held sideways, the list and the tour stand side by side, as with the rides.
 
@@ -112,6 +112,13 @@ From iPhone 1.11, for **bicycle tours** only. When you leave the tour, Wattspur 
 **Storage:** the ways are on this iPhone only, not in iCloud and not in your backup. **Remove Ways** in the tour deletes them. They also go when the tour goes to the trash or is no bicycle tour any more, and after 30 days without use. Very long tours cannot be loaded; the tour then says so.
 
 **Limits:** the way comes from OpenStreetMap data (through OpenFreeMap) and may be wrong or closed. Signs and what you see in front of you come first. Wattspur loads the data from tiles.openfreemap.org; the service sees which area you load, see [Privacy](../../PRIVACY.md).
+
+## Curviness and surface
+From iPhone and iPad 1.11.1 and Mac 1.13.1.
+
+**Curviness:** the detail of every tour says whether it is **straight**, **curvy** or **very curvy**, with the curves per kilometre. Wattspur counts the tight and gentle curves along the planned line for it, without a network. Under 1 km there is nothing. The limits are the same as for [rides](05-metrics.md#curviness) (straight below 190, very curvy from 270). They come from ridden rides; a planned line is often coarser and may look straighter.
+
+**Surface** (iPhone and iPad, bicycle tours only): with the ways of the tour loaded, a section shows how much is **paved**, **unpaved** and **not specified**, in kilometres and percent. On the iPhone these are the same data as for the [way back to the route](#way-back-to-the-route) (**Load for the Road**); on the iPad the button is **Load Ways**. It is an estimate from OpenStreetMap: cobblestones count as paved, and where a cycle path runs close beside a road Wattspur may pick the wrong one. The Mac has no surface.
 
 ## Slope and position
 From Mac 1.11.1 and iPhone/iPad 1.7.1, as are the switch to the tab **Tours** after an import and the map styles on the Mac.

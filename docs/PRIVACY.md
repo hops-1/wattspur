@@ -1,6 +1,6 @@
 # Datenschutz · Privacy
 
-Stand: 13. Dezember 2026 · Gilt für Wattspur für Mac, iPhone und iPad.
+Stand: 15. Dezember 2026 · Gilt für Wattspur für Mac, iPhone und iPad.
 
 ## Deutsch
 
@@ -33,7 +33,7 @@ Jede Aufnahme schreibt einmal pro Minute eine Zeile in eine Datei auf dem iPhone
 
 **Verbindungen ins Internet**
 - Karten: Wattspur lädt Kartenkacheln von Apple (MapKit) und, je nach gewähltem Kartenstil (Mac und iPhone), von OpenStreetMap, CyclOSM oder OpenTopoMap. Dabei gehen der Kartenausschnitt und deine IP-Adresse an den jeweiligen Server, keine Fahrten.
-- Wege für unterwegs (iPhone): Nur wenn du es bei einer geplanten Tour verlangst („Für unterwegs laden“ oder „Wege laden“ beim Start der Navigation), lädt Wattspur die Kartendaten bis etwa 2 km um die Tour von OpenFreeMap. Der Server erfährt damit die Gegend der Tour und deine IP-Adresse, nicht deine Position und keine Fahrten. Die Wege bleiben auf dem iPhone und werden nach 30 Tagen ohne Nutzung gelöscht; der Weg zurück zur Route wird dort berechnet.
+- Wege zu einer Tour (iPhone und iPad): Nur wenn du es bei einer geplanten Tour verlangst („Für unterwegs laden“ oder „Wege laden“), lädt Wattspur die Kartendaten bis etwa 2 km um die Tour von OpenFreeMap. Der Server erfährt damit die Gegend der Tour und deine IP-Adresse, nicht deine Position und keine Fahrten. Die Wege bleiben auf dem Gerät und werden nach 30 Tagen ohne Nutzung gelöscht; der Belag der Tour und der Weg zurück zur Route werden dort berechnet.
 - Updates (Mac): Einmal am Tag fragt Wattspur bei GitHub, ob es eine neue Version gibt, wenn du das nicht ausgeschaltet hast. Dabei wird nichts über dich oder deine Fahrten gesendet.
 - Orte und Zeitzonen: Für die Zeitzone einer importierten Fahrt (Mac, mit dem Startpunkt) und den vorgeschlagenen Namen einer Aufnahme (iPhone, mit Start- und Endpunkt) schickt Wattspur nur diese Punkte an den Kartendienst von Apple. Es gilt die Datenschutzrichtlinie von Apple. Die übrige Fahrt geht nicht mit.
 - Links: Links wie „Wattspur auf GitHub“ oder „Unterstützen“ (Buy me a coffee, Mac) öffnen den Browser. Wattspur sendet dabei nichts. Was auf diesen Seiten passiert, regeln GitHub und Buy me a coffee.
@@ -78,7 +78,7 @@ Every recording writes one line a minute into a file on the iPhone (Files app, "
 
 **Connections to the internet**
 - Maps: Wattspur loads map tiles from Apple (MapKit) and, depending on the map style (Mac and iPhone), from OpenStreetMap, CyclOSM or OpenTopoMap. The server receives the map area and your IP address, no rides.
-- Ways for the road (iPhone): only when you ask for it on a planned tour ("Load for the Road", or "Load Ways" as you start navigating), Wattspur loads the map data up to about 2 km around the tour from OpenFreeMap. The server learns the area of the tour and your IP address, not your position and no rides. The ways stay on the iPhone and are removed after 30 days without use; the way back to the route is computed there.
+- Ways of a tour (iPhone and iPad): only when you ask for it on a planned tour ("Load for the Road" or "Load Ways"), Wattspur loads the map data up to about 2 km around the tour from OpenFreeMap. The server learns the area of the tour and your IP address, not your position and no rides. The ways stay on the device and are removed after 30 days without use; the surface of the tour and the way back to the route are computed there.
 - Updates (Mac): once a day Wattspur asks GitHub whether a new version is out, unless you turned that off. Nothing about you or your rides is sent.
 - Places and time zones: for the time zone of an imported ride (Mac, with its start point) and the suggested name of a recording (iPhone, with its start and end point) Wattspur sends only these points to Apple's map service. Apple's privacy policy applies. The rest of the ride is not sent.
 - Links: links such as "Wattspur on GitHub" or "Sponsor" (Buy Me a Coffee, Mac) open the browser. Wattspur sends nothing. What happens on those pages is up to GitHub and Buy Me a Coffee.

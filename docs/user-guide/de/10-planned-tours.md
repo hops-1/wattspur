@@ -67,7 +67,7 @@ Der Tab **Touren** steht zwischen **Fahrten** und **Karte**.
 
 - **Importieren:** eine Datei an **Wattspur** teilen, oder mit **+** neben dem Suchfeld aus der Dateien-App holen. Waren es nur Touren, zeigt die App danach den Tab **Touren**.
 - **Liste:** jede Tour als Karte mit ihrer Linie in Blau, mit Kilometern, Höhenmetern, Rundtour oder **Von A nach B** und der Quelle. Oben suchst du nach dem Namen. Die Pillen **Länge**, **Anstieg**, **Rundtouren**, **Von A nach B** und, bei Touren aus mehreren Quellen, **Quelle** grenzen die Liste ein (siehe oben); ✕ setzt sie zurück. Eine Rundtour endet höchstens 200 m vom Start.
-- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** startet die Fahrt entlang der Tour (ab 1.8, siehe [Navigieren](#navigieren)). **Geplant vs. gefahren** zeigt die Fahrten dieser Tour (ab 1.9, siehe [Geplant gegen gefahren](#geplant-gegen-gefahren)).
+- **Detail:** die Karte mit der Linie, darüber unten das Höhenprofil, darunter Strecke, Anstieg, Abstieg, Höhe, Kurvigkeit (ab 1.11.1, siehe [Kurvigkeit und Belag](#kurvigkeit-und-belag)), Art, Verlauf, Quelle und wann du sie importiert hast. **Navigieren** startet die Fahrt entlang der Tour (ab 1.8, siehe [Navigieren](#navigieren)). **Geplant vs. gefahren** zeigt die Fahrten dieser Tour (ab 1.9, siehe [Geplant gegen gefahren](#geplant-gegen-gefahren)).
 - **GPX teilen**, **Umbenennen …**, **In den Papierkorb**, auch mit langem Druck auf eine Tour in der Liste.
 - Quer gehalten stehen Liste und Tour nebeneinander, wie bei den Fahrten.
 
@@ -112,6 +112,13 @@ Ab iPhone 1.11, nur bei **Rad-Touren**. Kommst du von der Tour ab, kann Wattspur
 **Speicher:** Die Wege liegen nur auf diesem iPhone, nicht in der iCloud und nicht in deiner Sicherung. **Wege entfernen** in der Tour löscht sie. Sie verschwinden auch, wenn die Tour in den Papierkorb kommt oder keine Rad-Tour mehr ist, und nach 30 Tagen ohne Nutzung. Sehr lange Touren kann Wattspur nicht laden; die Tour sagt das dann.
 
 **Grenzen:** Der Weg kommt aus den Daten von OpenStreetMap (über OpenFreeMap) und kann falsch oder gesperrt sein. Beschilderung und was du vor dir siehst gehen vor. Die Daten lädt Wattspur von tiles.openfreemap.org; dabei sieht der Dienst, welches Gebiet du lädst, siehe [Datenschutz](../../PRIVACY.md).
+
+## Kurvigkeit und Belag
+Ab iPhone und iPad 1.11.1 und Mac 1.13.1.
+
+**Kurvigkeit:** Im Detail jeder Tour steht, ob sie **Gerade**, **Kurvig** oder **Sehr kurvig** ist, mit den Kurven je Kilometer. Wattspur zählt dafür die engen und sanften Kurven entlang der geplanten Linie, ohne Netz. Unter 1 km steht nichts. Die Grenzen sind dieselben wie bei [Fahrten](05-metrics.md#kurvigkeit) (gerade unter 190, sehr kurvig ab 270). Sie stammen aus gefahrenen Fahrten; eine geplante Linie ist oft gröber und kann darum gerader wirken.
+
+**Belag** (iPhone und iPad, nur Rad-Touren): Sind die Wege der Tour geladen, zeigt ein Abschnitt, wie viel **Befestigt**, **Unbefestigt** und **Keine Angabe** ist, in Kilometern und Prozent. Am iPhone sind das dieselben Daten wie für den [Weg zurück zur Route](#weg-zurück-zur-route) (**Für unterwegs laden**), am iPad heißt der Knopf **Wege laden**. Das ist eine Schätzung aus OpenStreetMap: Als befestigt zählt auch Kopfsteinpflaster, und wo ein Radweg dicht neben einer Straße läuft, kann Wattspur den falschen nehmen. Am Mac gibt es den Belag nicht.
 
 ## Steigung und Position
 Ab Mac 1.11.1 und iPhone/iPad 1.7.1, wie auch der Wechsel zum Tab **Touren** nach einem Import und die Kartenstile am Mac.
