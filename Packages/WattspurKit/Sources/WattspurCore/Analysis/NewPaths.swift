@@ -60,37 +60,103 @@ public enum NewPaths {
         var results: [UUID: Result] = [:]
         for ride in rides.sorted(by: { $0.startDate < $1.startDate }) {
             var ridden = Set<Cell>()
-            var result = Result(routeLength: 0, newLength: 0, stretches: [])
-            for segment in ride.route.segments {
-                var stretch: [RoutePoint] = []
-                func closeStretch() {
-                    if stretch.count > 1 { result.stretches.append(stretch) }
-                    stretch = []
-                }
-                for (a, b) in zip(segment, segment.dropFirst()) {
-                    let length = distance(a, b)
-                    result.routeLength += length
-                    let steps = max(1, Int((length / step).rounded(.up)))
-                    for i in 0..<steps {
-                        let from = interpolate(a, b, Double(i) / Double(steps))
-                        let to = interpolate(a, b, Double(i + 1) / Double(steps))
-                        let middle = interpolate(a, b, (Double(i) + 0.5) / Double(steps))
-                        ridden.insert(cell(of: middle))
-                        if isKnown(middle, in: known) {
-                            closeStretch()
-                        } else {
-                            result.newLength += length / Double(steps)
-                            if stretch.isEmpty { stretch.append(from) }
-                            stretch.append(to)
-                        }
-                    }
-                }
-                closeStretch()
-            }
+            results[ride.id] = measure(ride.route, against: known) { ridden.insert($0) }
             known.formUnion(ridden)
-            results[ride.id] = result
         }
         return results
+    }
+
+    /// Only the `targets` among the rides, with the same results as `compute` but far less memory,
+    /// for the iPhone, which shows one ride at a time (B-422): only cells near the targets are kept,
+    /// and nothing is measured for the other rides.
+    public static func compute(_ rides: [Input], only targets: Set<UUID>) -> [UUID: Result] {
+        let areas = rides.filter { targets.contains($0.id) }.compactMap { Area(of: $0.route) }
+        var open = rides.filter { targets.contains($0.id) }.count
+        var known = Set<Cell>()
+        var results: [UUID: Result] = [:]
+        for ride in rides.sorted(by: { $0.startDate < $1.startDate }) {
+            guard open > 0 else { break }
+            if targets.contains(ride.id) {
+                open -= 1
+                var ridden = Set<Cell>()
+                results[ride.id] = measure(ride.route, against: known) { ridden.insert($0) }
+                known.formUnion(ridden)
+            } else {
+                for segment in ride.route.segments {
+                    for (a, b) in zip(segment, segment.dropFirst()) where areas.contains(where: { $0.touches(a, b) }) {
+                        forEachStep(a, b) { _, _, middle in known.insert(cell(of: middle)) }
+                    }
+                }
+            }
+        }
+        return results
+    }
+
+    /// Measures one route against the cells known before it and reports the cells it rode.
+    private static func measure(_ route: OverviewRoute, against known: Set<Cell>, ride: (Cell) -> Void) -> Result {
+        var result = Result(routeLength: 0, newLength: 0, stretches: [])
+        for segment in route.segments {
+            var stretch: [RoutePoint] = []
+            func closeStretch() {
+                if stretch.count > 1 { result.stretches.append(stretch) }
+                stretch = []
+            }
+            for (a, b) in zip(segment, segment.dropFirst()) {
+                let length = distance(a, b)
+                result.routeLength += length
+                let share = length / Double(stepCount(length))
+                forEachStep(a, b) { from, to, middle in
+                    ride(cell(of: middle))
+                    if isKnown(middle, in: known) {
+                        closeStretch()
+                    } else {
+                        result.newLength += share
+                        if stretch.isEmpty { stretch.append(from) }
+                        stretch.append(to)
+                    }
+                }
+            }
+            closeStretch()
+        }
+        return result
+    }
+
+    private static func stepCount(_ length: Double) -> Int { max(1, Int((length / step).rounded(.up))) }
+
+    /// The pieces of at most `step` metres between two points of a route: start, end and middle.
+    private static func forEachStep(_ a: RoutePoint, _ b: RoutePoint,
+                                    _ body: (RoutePoint, RoutePoint, RoutePoint) -> Void) {
+        let steps = stepCount(distance(a, b))
+        for i in 0..<steps {
+            body(interpolate(a, b, Double(i) / Double(steps)), interpolate(a, b, Double(i + 1) / Double(steps)),
+                 interpolate(a, b, (Double(i) + 0.5) / Double(steps)))
+        }
+    }
+
+    /// The box around a route with a margin of two cells, so every cell that can decide about it
+    /// lies inside.
+    private struct Area {
+        var south, north, west, east: Double
+
+        init?(of route: OverviewRoute) {
+            let points = route.segments.joined()
+            guard let first = points.first else { return nil }
+            (south, north, west, east) = (first.latitude, first.latitude, first.longitude, first.longitude)
+            for p in points {
+                south = min(south, p.latitude); north = max(north, p.latitude)
+                west = min(west, p.longitude); east = max(east, p.longitude)
+            }
+            let margin = 2 * NewPaths.cellSize / NewPaths.metresPerDegree
+            let sideways = margin / max(0.01, cos(max(abs(south), abs(north)) * .pi / 180))
+            south -= margin; north += margin
+            west -= sideways; east += sideways
+        }
+
+        /// Whether the line between two points can cross the box.
+        func touches(_ a: RoutePoint, _ b: RoutePoint) -> Bool {
+            max(a.latitude, b.latitude) >= south && min(a.latitude, b.latitude) <= north
+                && max(a.longitude, b.longitude) >= west && min(a.longitude, b.longitude) <= east
+        }
     }
 
     // MARK: - Grid

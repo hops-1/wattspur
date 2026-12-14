@@ -11,6 +11,8 @@ struct PhoneMapView: View {
     /// One line per recording.
     var segments: [[CLLocationCoordinate2D]]
     var colouring: RouteColouring = .plain
+    /// Stretches no earlier ride had passed (B-422), drawn on top in blue.
+    var newStretches: [[RoutePoint]] = []
     /// The spot under the finger on the chart (B-221), as a dot on the track.
     var marker: CLLocationCoordinate2D?
     var interactive = false
@@ -31,7 +33,7 @@ struct PhoneMapView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        PhoneMapRepresentable(mapType: mapType, segments: segments, colouring: colouring, marker: marker,
+        PhoneMapRepresentable(mapType: mapType, segments: segments, colouring: colouring, newStretches: newStretches, marker: marker,
                               interactive: interactive, area: area, dark: colorScheme == .dark, accent: accent,
                               bottomInset: bottomInset, neutralMarker: neutralMarker, onTap: onTap,
                               tour: tour, deviations: deviations)
@@ -59,6 +61,7 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
     let mapType: RideMapType
     let segments: [[CLLocationCoordinate2D]]
     let colouring: RouteColouring
+    let newStretches: [[RoutePoint]]
     let marker: CLLocationCoordinate2D?
     let interactive: Bool
     let area: MKMapRect
@@ -98,7 +101,7 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
             coordinator.mapType = mapType
             map.show(mapType)
         }
-        let drawingKey = "\(segments.map(\.count))|\(segments.first?.first.map { "\($0.latitude),\($0.longitude)" } ?? "")|\(colouring.key)|\(dark)|\(accent == nil ? "track" : "accent")|\(tour.count)|\(deviations.map(\.count))"
+        let drawingKey = "\(segments.map(\.count))|\(segments.first?.first.map { "\($0.latitude),\($0.longitude)" } ?? "")|\(colouring.key)|\(newStretches.count)|\(newStretches.first?.count ?? 0)|\(dark)|\(accent == nil ? "track" : "accent")|\(tour.count)|\(deviations.map(\.count))"
         coordinator.dark = dark
         if coordinator.drawingKey != drawingKey {
             coordinator.drawingKey = drawingKey
@@ -107,7 +110,7 @@ private struct PhoneMapRepresentable: UIViewRepresentable {
                 map.addOverlay(TourBackdropLine(coordinates: tour, count: tour.count), level: map.drawnOverlayLevel)
             }
             if segments.contains(where: { $0.count > 1 }) {
-                map.addOverlay(RideRouteOverlay(segments: segments, colouring: colouring, dark: dark, colors: .phone(dark: dark, accent: accent)),
+                map.addOverlay(RideRouteOverlay(segments: segments, newStretches: newStretches, colouring: colouring, dark: dark, colors: .phone(dark: dark, accent: accent)),
                                level: map.drawnOverlayLevel)
             }
             let lines = deviations.filter { $0.count > 1 }.map { MKPolyline(coordinates: $0, count: $0.count) }

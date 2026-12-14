@@ -90,4 +90,14 @@ public actor LibraryReader {
     public func read(generator: String, now: Date = .now) throws -> LibraryReading {
         try LibraryReading.read(in: modelContext, generator: generator, now: now)
     }
+
+    /// "New paths" of one ride (B-422), measured against the rides before it from their overview
+    /// routes. A merged ride adds up its parts, as on the Mac. `nil` without a route.
+    public func newPaths(rideID: UUID) throws -> NewPaths.Result? {
+        let rides = try modelContext.fetch(FetchDescriptor<Ride>())
+        guard let ride = rides.first(where: { $0.id == rideID }) else { return nil }
+        let targets = Set(ride.isMerged ? ride.sortedParts.map(\.id) : [ride.id])
+        let results = NewPaths.compute(Ride.pathInputs(rides), only: targets)
+        return ride.isMerged ? NewPaths.Result.merged(ride.sortedParts.map { results[$0.id] }) : results[ride.id]
+    }
 }

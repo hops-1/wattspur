@@ -21,6 +21,9 @@ struct RouteMap: View {
     /// The planned tour the ride followed and the stretches where it left it (B-411); empty without a tour.
     var tour: [PlannedTour.Point] = []
     var deviations: [[RoutePoint]] = []
+    /// Whether the menu offers "new paths" (B-422), and what they are once worked out.
+    var offersNewPaths = false
+    var newPaths: NewPaths.Result?
     /// Which colouring the detail map shows, remembered.
     @AppStorage(PhoneSettingsKey.trackColouring) private var colouring: TrackColouring = .lean
     /// The track by height (B-283), worked out from the route once per route; every ride with heights has it.
@@ -37,16 +40,17 @@ struct RouteMap: View {
         (leanStretches.isEmpty ? [] : [.lean]) + (surfaceStretches.isEmpty ? [] : [.surface])
             + (elevation == nil ? [] : [.elevation])
             + (slope.contains { $0.band != nil } ? [.slope] : [])
+            + (offersNewPaths ? [.newPaths] : [])
     }
 
     private var slope: [RouteSlope.Stretch] { slopeStretches.isEmpty ? routeSlope : slopeStretches }
 
-    /// The colouring shown: the chosen one if the ride has it, else lean angle or surface. Height and
-    /// slope only when chosen, so a ride without motion keeps its plain line unless asked (B-283).
+    /// The colouring shown: the chosen one if the ride has it, else lean angle or surface. Height, slope
+    /// and new paths only when chosen, so a ride without motion keeps its plain line unless asked (B-283).
     private var shown: TrackColouring? {
         if colouring == .plain { return nil }
         if available.contains(colouring) { return colouring }
-        return available.first { $0 != .elevation && $0 != .slope }
+        return available.first { $0 != .elevation && $0 != .slope && $0 != .newPaths }
     }
 
     /// The colouring for the map's overlay.
@@ -56,12 +60,14 @@ struct RouteMap: View {
         case .surface: .surface(surfaceStretches)
         case .elevation: .elevation(elevation?.stretches ?? [])
         case .slope: .slope(slope)
-        case nil, .plain?: .plain
+        // The plain line with the new stretches on top, as on the Mac.
+        case .newPaths, nil, .plain?: .plain
         }
     }
 
     var body: some View {
-        PhoneMapView(mapType: mapType, segments: segments, colouring: routeColouring, marker: marker,
+        PhoneMapView(mapType: mapType, segments: segments, colouring: routeColouring,
+                     newStretches: shown == .newPaths ? newPaths?.stretches ?? [] : [], marker: marker,
                      interactive: interactive, area: Self.rect(for: (segments + [tourLine]).flatMap { $0 }),
                      tour: tourLine, deviations: deviations.map(coordinates))
         .allowsHitTesting(interactive)
@@ -114,6 +120,7 @@ struct RouteMap: View {
         case .surface: SurfaceLegend(style: style)
         case .elevation: elevation.map { ElevationLegend(scale: $0.scale, style: style) }
         case .slope: RideSlopeLegend(style: style)
+        case .newPaths: NewPathsLegend(share: newPaths?.share, style: style)
         case nil, .plain?: EmptyView()
         }
     }
@@ -225,7 +232,7 @@ struct TrackColouringMenu: View {
 
 /// What the detail map colours the track by (B-248, B-283). Stored: only add cases.
 enum TrackColouring: String {
-    case lean, surface, elevation, slope
+    case lean, surface, elevation, slope, newPaths
     /// One colour, without a colouring.
     case plain
 
@@ -235,6 +242,7 @@ enum TrackColouring: String {
         case .surface: "Surface"
         case .elevation: "Route Elevation"
         case .slope: "Slope"
+        case .newPaths: "New Roads"
         case .plain: "Plain"
         }
     }
@@ -250,6 +258,7 @@ enum TrackColouring: String {
         case .surface: "road.lanes"
         case .elevation: "mountain.2"
         case .slope: "chart.line.uptrend.xyaxis"
+        case .newPaths: "sparkles"
         case .plain: "scribble"
         }
     }
@@ -303,6 +312,41 @@ private struct RideSlopeLegend: View {
     var body: some View {
         LegendFrame(title: "Slope", style: style) {
             SlopeLegend(labels: style != .folded)
+        }
+    }
+}
+
+/// The blue of the stretches no earlier ride had passed (B-422), with their share of the ride once
+/// it is worked out.
+private struct NewPathsLegend: View {
+    var share: Double?
+    var style = LegendStyle.full
+
+    var body: some View {
+        LegendFrame(title: "New Roads", style: style) {
+            HStack(spacing: style == .folded ? 2 : 6) {
+                entry(Color.track, "Ridden before")
+                entry(Color.map(MapPalette.newPaths), "New")
+                if style != .folded {
+                    if let share {
+                        Text(share, format: .percent.precision(.fractionLength(0)))
+                            .font(.caption2.weight(.semibold))
+                            .monospacedDigit()
+                    } else {
+                        ProgressView().controlSize(.mini)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(share.map { Text("Blue: \($0.formatted(.percent.precision(.fractionLength(0)))) of the ride on roads no earlier ride had passed") }
+                            ?? Text("Looking for new roads"))
+    }
+
+    private func entry(_ color: Color, _ name: LocalizedStringKey) -> some View {
+        HStack(spacing: 2) {
+            Capsule().fill(color).frame(width: 10, height: 4)
+            if style != .folded { Text(name).font(.caption2) }
         }
     }
 }
@@ -393,13 +437,23 @@ struct RideMap: View {
     var deviations: [[RoutePoint]] = []
     @State private var loaded: RideExchange.Route?
     @State private var finished = false
+    @AppStorage(PhoneSettingsKey.trackColouring) private var colouring: TrackColouring = .lean
+    /// "New paths" of the ride (B-422), once chosen.
+    @State private var newPaths: NewPaths.Result?
+
+    /// Only the detail's map of a ride of the own store, not the sample ride.
+    private var offersNewPaths: Bool { interactive && route == nil && library.database != nil }
+    /// Nothing is worked out before "new paths" is chosen.
+    private var newPathsKey: String? {
+        offersNewPaths && colouring == .newPaths ? "\(ride.id)|\(ride.routeFile ?? "")" : nil
+    }
 
     var body: some View {
         Group {
             if let shown = route ?? loaded, shown.pointCount > 0 {
                 RouteMap(route: shown, interactive: interactive, marker: marker, leanStretches: leanStretches,
                          surfaceStretches: surfaceStretches, side: side, slopeStretches: slopeStretches,
-                         tour: tour, deviations: deviations)
+                         tour: tour, deviations: deviations, offersNewPaths: offersNewPaths, newPaths: newPaths)
                     // A fresh map for each route: `Map(initialPosition:)` frames the track only once,
                     // so the tile "Last Ride" kept the view of the ride before (B-275), and of the
                     // recording after the Mac brought its Bosch file (B-279).
@@ -417,6 +471,11 @@ struct RideMap: View {
                         }
                     }
             }
+        }
+        .task(id: newPathsKey) {
+            newPaths = nil
+            guard newPathsKey != nil else { return }
+            newPaths = await library.newPaths(for: ride)
         }
         .task(id: ride.routeFile) {
             guard route == nil else { return }

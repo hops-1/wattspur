@@ -68,6 +68,16 @@ final class PhoneLibrary {
         if reloadHold.set(holding: holding) { startBackgroundReload() }
     }
 
+    /// "New paths" of a ride (B-422), worked out only when the map asks for it and never while a ride
+    /// is recorded; `nil` without a route.
+    func newPaths(for ride: RideExchange.Ride) async -> NewPaths.Result? {
+        guard let database, let reader, !reloadHold.isHolding else { return nil }
+        // Rides stored before the current overview route get it first, or their roads would count as new.
+        await database.library.prepareOverviewRoutes()
+        if database.context.hasChanges { _ = LibrarySave.save(database.context) }
+        return try? await reader.newPaths(rideID: ride.id)
+    }
+
     /// The route of a ride, from this session or the store.
     func route(for ride: RideExchange.Ride) async -> RideExchange.Route? {
         guard let file = ride.routeFile else { return nil }
