@@ -29,6 +29,17 @@ public struct TourSurface: Sendable, Equatable {
 
     public var total: Double { paved + unpaved + unknown }
 
+    /// Whole percents of paved, unpaved and unknown that add up to 100: the largest remainders are
+    /// rounded up. All 0 without a length.
+    public var percents: [Int] {
+        guard total > 0 else { return [0, 0, 0] }
+        let exact = [paved, unpaved, unknown].map { $0 / total * 100 }
+        var result = exact.map { Int($0) }
+        let byRemainder = exact.indices.sorted { exact[$0] - Double(result[$0]) > exact[$1] - Double(result[$1]) }
+        for index in byRemainder.prefix(100 - result.reduce(0, +)) { result[index] += 1 }
+        return result
+    }
+
     /// Metres between the places looked at.
     static let step = 10.0
     /// A way further from the line than this is not the one ridden.
