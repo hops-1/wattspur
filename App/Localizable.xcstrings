@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
+    "" : {
+
+    },
     "%@ · %lld m ascent" : {
       "localizations" : {
         "de" : {
@@ -282,12 +284,32 @@
         }
       }
     },
+    "Counts the tight and the gentle curves along the planned line per kilometre. Straight below 190, curvy from 190, very curvy from 270." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt die engen und die weiten Kurven der geplanten Linie je Kilometer. Unter 190 gerade, ab 190 kurvig, ab 270 sehr kurvig."
+          }
+        }
+      }
+    },
     "Create Diagnostics" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnose erstellen"
+          }
+        }
+      }
+    },
+    "Curviness: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurvigkeit: %@"
           }
         }
       }

@@ -753,7 +753,7 @@ struct DetailsGrid: View {
     /// "Very curvy · 320 per km", or a dash for a ride without GPS.
     private var curviness: String {
         guard let perKm = ride.curvaturePerKm else { return "–" }
-        return "\(Curviness(perKm: perKm).title) · \(Int(perKm.rounded())) \(String(localized: "per km"))"
+        return Curviness.text(perKm: perKm)
     }
 
     /// Short rides are left out: a few junctions weigh too much on them.
@@ -817,17 +817,6 @@ private struct Detail: View {
         }
         .help(help)
         .accessibilityElement(children: .combine)
-    }
-}
-
-extension Curviness {
-    /// "Straight", "Curvy" or "Very curvy".
-    var title: String {
-        switch self {
-        case .straight: String(localized: "Straight road")
-        case .curvy: String(localized: "Curvy")
-        case .veryCurvy: String(localized: "Very curvy")
-        }
     }
 }
 

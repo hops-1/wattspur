@@ -1138,6 +1138,26 @@
         }
       }
     },
+    "Curviness" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurvigkeit"
+          }
+        }
+      }
+    },
+    "Curvy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurvig"
+          }
+        }
+      }
+    },
     "Destination" : {
       "localizations" : {
         "de" : {
@@ -1479,6 +1499,16 @@
         }
       }
     },
+    "Straight road" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade"
+          }
+        }
+      }
+    },
     "The recording goes on." : {
       "localizations" : {
         "de" : {
@@ -1625,6 +1655,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verknüpfung mit der Tour lösen"
+          }
+        }
+      }
+    },
+    "Very curvy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr kurvig"
           }
         }
       }
