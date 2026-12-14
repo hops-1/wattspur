@@ -123,6 +123,11 @@ extension Ride {
     /// sample ride and the trash.
     @MainActor
     public static func newPathInputs(_ rides: [Ride]) -> [NewPaths.Input] {
+        pathInputs(rides)
+    }
+
+    /// The same off the main thread, for rides of the caller's own context (B-422).
+    static func pathInputs(_ rides: [Ride]) -> [NewPaths.Input] {
         rides.filter { $0.deletedAt == nil && !$0.isSample && !$0.isMerged && ($0.mergedInto?.deletedAt == nil) }
             .compactMap { ride in ride.overviewRoute.map { NewPaths.Input(id: ride.id, startDate: ride.startDate, route: $0) } }
     }

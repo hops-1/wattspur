@@ -42,6 +42,27 @@ struct NewPathsTests {
         #expect((results[parallel.id]?.share ?? 0) > 0.95)
     }
 
+    @Test("Only the asked rides: the same results as for all of them")
+    func onlyTargets() {
+        let rides = [
+            input([[at(0, 0), at(2_000, 0)]], days: 0),
+            // Far away: left out of the known cells without changing anything.
+            input([[at(20_000, 20_000), at(22_000, 20_000)]], days: 1),
+            input([[at(1_000, -1_000), at(1_000, 1_000)]], days: 2),
+            // Passes through with its points far outside the target's box.
+            input([[at(-5_000, 500), at(5_000, 500)]], days: 3),
+            input([[at(0, 0), at(1_000, 0), at(1_000, 500), at(2_000, 500)]], days: 4),
+            input([[at(0, 500), at(2_000, 500)]], days: 5),
+        ]
+        let all = NewPaths.compute(rides)
+        for ride in rides {
+            #expect(NewPaths.compute(rides, only: [ride.id]) == [ride.id: all[ride.id]!])
+        }
+        let two: Set<UUID> = [rides[2].id, rides[4].id]
+        #expect(NewPaths.compute(rides.reversed(), only: two) == all.filter { two.contains($0.key) })
+        #expect(NewPaths.compute(rides, only: []).isEmpty)
+    }
+
     @Test("Half new: the known half and the new half, with the new stretch for the map")
     func halfNew() throws {
         let known = input([[at(0, 0), at(1_000, 0)]], days: 0)
@@ -111,5 +132,31 @@ struct NewPathsLibraryTests {
         let results = NewPaths.compute(Ride.newPathInputs(all))
         #expect((results[rides[0].id]?.share ?? 0) > 0.99)
         #expect((results[rides[1].id]?.share ?? 1) < 0.01)
+    }
+
+    @Test("The reader measures one ride like the whole library, a merged one by its parts")
+    func oneRide() async throws {
+        let container = try ModelContainer(for: Schema(WattspurSchema.models),
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let library = RideLibrary(context: container.mainContext)
+        let data = try Fixture.data("reinheim-rundfahrt")
+        for week in 1...3 {
+            library.importFile(data: try FITAnonymizer(latitudeOffset: 0, longitudeOffset: 0, weeks: week).anonymize(data),
+                               fileName: "W\(week).fit")
+        }
+        let rides = try container.mainContext.fetch(FetchDescriptor<Ride>(sortBy: [SortDescriptor(\.startDate)]))
+        try #require(rides.count == 3)
+        let merged = try library.merge([rides[1], rides[2]], name: "Zwei")
+        try container.mainContext.save()
+
+        let all = NewPaths.compute(Ride.newPathInputs(try container.mainContext.fetch(FetchDescriptor<Ride>())))
+        let reader = LibraryReader(modelContainer: container)
+        let first = try await reader.newPaths(rideID: rides[0].id)
+        #expect(first == all[rides[0].id])
+        #expect((first?.share ?? 0) > 0.99)
+        let both = try await reader.newPaths(rideID: merged.id)
+        #expect(both == NewPaths.Result.merged([all[rides[1].id], all[rides[2].id]]))
+        #expect((both?.share ?? 1) < 0.01)
+        #expect(try await reader.newPaths(rideID: UUID()) == nil)
     }
 }

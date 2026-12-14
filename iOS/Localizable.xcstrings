@@ -1027,6 +1027,16 @@
         }
       }
     },
+    "Blue: %@ of the ride on roads no earlier ride had passed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau: %@ der Fahrt auf Wegen, die noch keine frühere Fahrt genommen hatte"
+          }
+        }
+      }
+    },
     "Car and motorcycle tours are listed under Vehicles. You can change the type later." : {
       "localizations" : {
         "de" : {
@@ -1309,6 +1319,26 @@
         }
       }
     },
+    "Looking for new roads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Wege werden gesucht"
+          }
+        }
+      }
+    },
+    "New Roads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Wege"
+          }
+        }
+      }
+    },
     "north" : {
       "localizations" : {
         "de" : {
@@ -1355,6 +1385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wege entfernen"
+          }
+        }
+      }
+    },
+    "Ridden before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon gefahren"
           }
         }
       }
