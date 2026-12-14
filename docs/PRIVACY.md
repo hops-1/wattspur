@@ -1,6 +1,6 @@
 # Datenschutz · Privacy
 
-Stand: 15. Dezember 2026 · Gilt für Wattspur für Mac, iPhone und iPad.
+Stand: 14. Dezember 2026 · Gilt für Wattspur für Mac, iPhone und iPad.
 
 ## Deutsch
 
