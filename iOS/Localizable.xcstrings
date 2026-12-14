@@ -856,6 +856,16 @@
         }
       }
     },
+    "An estimate from OpenStreetMap. Paved includes cobblestones." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Schätzung aus OpenStreetMap. Als befestigt zählt auch Kopfsteinpflaster."
+          }
+        }
+      }
+    },
     "Analysis" : {
       "localizations" : {
         "de" : {
@@ -1329,6 +1339,16 @@
         }
       }
     },
+    "Paved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befestigt"
+          }
+        }
+      }
+    },
     "Remove Ways" : {
       "localizations" : {
         "de" : {
@@ -1655,6 +1675,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verknüpfung mit der Tour lösen"
+          }
+        }
+      }
+    },
+    "Unpaved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbefestigt"
           }
         }
       }
@@ -4220,12 +4250,22 @@
         }
       }
     },
-    "With the ways around the tour, Wattspur shows a way back when you leave it. They stay on this iPhone and are removed after 30 days without use." : {
+    "With the ways around the tour, Wattspur shows how much of it is paved, and a way back when you leave it. They stay on this iPhone and are removed after 30 days without use." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit den Wegen rund um die Tour zeigt Wattspur einen Weg zurück, wenn du sie verlässt. Sie bleiben auf diesem iPhone und werden nach 30 Tagen ohne Nutzung gelöscht."
+            "value" : "Mit den Wegen rund um die Tour zeigt Wattspur, wie viel davon befestigt ist, und einen Weg zurück, wenn du sie verlässt. Sie bleiben auf diesem iPhone und werden nach 30 Tagen ohne Nutzung gelöscht."
+          }
+        }
+      }
+    },
+    "With the ways around the tour, Wattspur shows how much of it is paved. They stay on this iPad and are removed after 30 days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den Wegen rund um die Tour zeigt Wattspur, wie viel davon befestigt ist. Sie bleiben auf diesem iPad und werden nach 30 Tagen gelöscht."
           }
         }
       }

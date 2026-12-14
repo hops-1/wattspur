@@ -74,6 +74,14 @@ struct TourSurfaceTests {
         #expect(ways.map(\.surface) == [.paved, .unpaved])
     }
 
+    @Test("The percents add up to 100")
+    func percents() {
+        #expect(TourSurface(paved: 1, unpaved: 1, unknown: 1).percents == [34, 33, 33])
+        #expect(TourSurface(paved: 995, unpaved: 5, unknown: 0).percents.reduce(0, +) == 100)
+        #expect(TourSurface(paved: 7).percents == [100, 0, 0])
+        #expect(TourSurface().percents == [0, 0, 0])
+    }
+
     @Test("Without a line or without ways nothing is made up")
     func empty() {
         #expect(TourSurface(tour: [], ways: []).total == 0)

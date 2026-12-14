@@ -170,8 +170,8 @@ struct PlannedTourDetailView: View {
                 }
             }
             navigateSection
-            // The rules of the way back are a bicycle's (B-417).
-            if RecordingAvailability.isSupported, tour.kind.sport == .cycling, let points = detail?.points, points.count > 1 {
+            // The rules of the way back are a bicycle's (B-417), and so is the surface (B-421).
+            if tour.kind.sport == .cycling, let points = detail?.points, points.count > 1 {
                 TourRoadsSection(tour: tour.id, points: points)
             }
             figuresSection
