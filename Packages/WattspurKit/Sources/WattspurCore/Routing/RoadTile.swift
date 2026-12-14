@@ -39,8 +39,42 @@ public enum RoadTile {
 
     /// The ways a bicycle may use in the tile `x`/`y`, cut to the tile's own square.
     public static func lines(_ data: Data, x: Int, y: Int) -> [RoadLine] {
-        let origin = SIMD2(Double(x), Double(y)) * extent
         var result: [RoadLine] = []
+        eachWay(data, x: x, y: y) { tags, pieces in
+            guard let rule = bicycle(tags) else { return }
+            let level = Int(tags["layer"] ?? "") ?? 0
+            let isStructure = ["bridge", "tunnel"].contains(tags["brunnel"] ?? "")
+            for piece in pieces() {
+                result.append(RoadLine(points: piece, factor: rule.factor, direction: rule.direction,
+                                       layer: level, isStructure: isStructure))
+            }
+        }
+        return result
+    }
+
+    /// Every way one might ride along in the tile, with what is known of its surface (B-420). Unlike
+    /// `lines` without the bicycle's rules: the tour says where it goes, the way only what is there.
+    public static func surfaceWays(_ data: Data, x: Int, y: Int) -> [SurfaceWay] {
+        var result: [SurfaceWay] = []
+        eachWay(data, x: x, y: y) { tags, pieces in
+            let kind = tags["class"] ?? ""
+            guard !["motorway", "rail", "transit", "ferry", "aerialway"].contains(kind),
+                  !kind.hasSuffix("_construction") else { return }
+            let surface: SurfaceWay.Surface? = switch tags["surface"] {
+            case "paved": .paved
+            case "unpaved": .unpaved
+            default: nil
+            }
+            for piece in pieces() { result.append(SurfaceWay(points: piece, surface: surface)) }
+        }
+        return result
+    }
+
+    /// Each line of the layer `transportation`: its attributes and, asked for, its drawing in places
+    /// of the whole world.
+    private static func eachWay(_ data: Data, x: Int, y: Int,
+                                _ body: (_ tags: [String: String], _ pieces: () -> [[SIMD2<Double>]]) -> Void) {
+        let origin = SIMD2(Double(x), Double(y)) * extent
         for case (3, .bytes(let layer)) in fields(data) {
             var name = "", keys: [String] = [], values: [String] = [], features: [Data] = []
             for case (let field, .bytes(let bytes)) in fields(layer) {
@@ -69,18 +103,10 @@ public enum RoadTile {
                     }
                 }
                 // Type 2 is a line; areas such as a bridge's outline are no way.
-                guard type == 2, let rule = bicycle(tags) else { continue }
-                let level = Int(tags["layer"] ?? "") ?? 0
-                let isStructure = ["bridge", "tunnel"].contains(tags["brunnel"] ?? "")
-                for part in parts(geometry) {
-                    for piece in clip(part) {
-                        result.append(RoadLine(points: piece.map { $0 + origin }, factor: rule.factor,
-                                               direction: rule.direction, layer: level, isStructure: isStructure))
-                    }
-                }
+                guard type == 2 else { continue }
+                body(tags) { parts(geometry).flatMap(clip).map { $0.map { $0 + origin } } }
             }
         }
-        return result
     }
 
     /// Only the road layer of a tile, as a tile of its own: what is kept on the device, about a ninth

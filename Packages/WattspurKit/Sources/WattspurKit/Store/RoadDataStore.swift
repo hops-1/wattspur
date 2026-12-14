@@ -61,19 +61,32 @@ public struct RoadDataStore: Sendable {
 
     /// The ways of a tour for navigating with them, which counts as use; `nil` without data.
     public func lines(for tour: UUID, key: String, now: Date = .now) -> [RoadLine]? {
-        let folder = folder(tour)
         guard var info = info(for: tour, key: key),
-              let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path) else { return nil }
-        var lines: [RoadLine] = []
-        // In a fixed order, so the same data always gives the same network.
+              let lines = read(tour, RoadTile.lines) else { return nil }
+        info.usedAt = now
+        try? JSONEncoder().encode(info).write(to: folder(tour).appending(path: Self.infoName), options: .atomic)
+        return lines
+    }
+
+    /// The ways of a tour with their surface (B-420); `nil` without data. Only looking at a tour
+    /// does not count as use, so its ways still go after `maximumAge` without loading or navigating.
+    public func surfaceWays(for tour: UUID, key: String) -> [SurfaceWay]? {
+        guard info(for: tour, key: key) != nil else { return nil }
+        return read(tour, RoadTile.surfaceWays)
+    }
+
+    /// What `tile` makes of each kept tile; `nil` if one cannot be read.
+    private func read<Way>(_ tour: UUID, _ tile: (Data, Int, Int) -> [Way]) -> [Way]? {
+        let folder = folder(tour)
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path) else { return nil }
+        var ways: [Way] = []
+        // In a fixed order, so the same data always gives the same result.
         for name in names.sorted() where name.hasSuffix(".pbf") {
             let place = name.dropLast(4).split(separator: "-").compactMap { Int($0) }
             guard place.count == 2, let data = try? Data(contentsOf: folder.appending(path: name)) else { return nil }
-            lines += RoadTile.lines(data, x: place[0], y: place[1])
+            ways += tile(data, place[0], place[1])
         }
-        info.usedAt = now
-        try? JSONEncoder().encode(info).write(to: folder.appending(path: Self.infoName), options: .atomic)
-        return lines
+        return ways
     }
 
     public func remove(_ tour: UUID) {

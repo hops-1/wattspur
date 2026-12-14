@@ -28,6 +28,15 @@ struct RoadDataStoreTests {
         #expect(store.lines(for: tour, key: "a", now: start)?.count == 1)
     }
 
+    @Test func readingTheSurfaceDoesNotCountAsUse() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        #expect(store.surfaceWays(for: tour, key: "a") == nil)
+        try store.save(roads, for: tour, key: "a", now: start)
+        #expect(store.surfaceWays(for: tour, key: "a")?.count == 1)
+        #expect(store.surfaceWays(for: tour, key: "changed") == nil)
+        #expect(store.info(for: tour, key: "a")?.usedAt == start)
+    }
+
     @Test func dataOfAnotherLineDoesNotCount() throws {
         defer { try? FileManager.default.removeItem(at: root) }
         try store.save(roads, for: tour, key: "a", now: start)
