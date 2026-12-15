@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Wattspur" xmlns="http://www.topografix.com/GPX/1/1">
+  <!-- Invented demo tour along a public street in Berlin, for App Review and the review video (B-318). Heights are made up. -->
+  <trk><name>Demo Tour Berlin</name><trkseg>
+    <trkpt lat="52.5145" lon="13.3501"><ele>34</ele></trkpt>
+    <trkpt lat="52.5146" lon="13.3550"><ele>35</ele></trkpt>
+    <trkpt lat="52.5150" lon="13.3600"><ele>35</ele></trkpt>
+    <trkpt lat="52.5152" lon="13.3650"><ele>36</ele></trkpt>
+    <trkpt lat="52.5155" lon="13.3700"><ele>36</ele></trkpt>
+    <trkpt lat="52.5159" lon="13.3740"><ele>37</ele></trkpt>
+    <trkpt lat="52.5163" lon="13.3777"><ele>37</ele></trkpt>
+  </trkseg></trk>
+</gpx>

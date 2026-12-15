@@ -19,6 +19,8 @@ Der Weg jetzt:
 
 ## Welche Version
 
+**Stand 15.12.2026:** Video, Hinweise und Checkliste sind auf **iOS 1.11.1 (67)** gebracht, die neueste Version bei TestFlight. Welche Version eingereicht wird, entscheidet Nils; die Geschichte darunter erklärt, warum 1.6.4 ausschied.
+
 **Entscheidung Nils 22.11.2026: 1.6.4 (45), erst nach bestandenem Test im Auto.**
 
 **Seit der Radtour am 22.11.2026 überholt (B-369):** 1.6.4 (45) überlastet bei Aufnahmen das iPhone und soll nicht eingereicht werden. 1.6.2 (43) enthält denselben Code (seit 1.5), der Rückfall hilft nicht. Nils hat den Fix als 1.6.5 freigegeben; über das Einreichen entscheidet Nils nach dessen Test. Die Schritte unten gelten dann mit der neuen Nummer.
@@ -49,7 +51,7 @@ Fällt der Test durch (`TESTANLEITUNG-1.6.4.md`, Abschnitt F), entscheidet Nils:
 | Live-Aktivität, Widget, Teilen-Erweiterung | ✓ eingebettet, App Group `group.io.github.hops-1.wattspur` |
 | Health | – Wattspur liest Apple Health noch nicht (B-075). Kein HealthKit-Text nötig. Kommt Health, braucht es neue Texte und neue Datenschutzangaben |
 | Datenschutzerklärung | ✓ `docs/PRIVACY.md` DE/EN, URL `https://github.com/hops-1/wattspur/blob/main/docs/PRIVACY.md` |
-| App-Datenschutz („Nutrition Label“) | ✓ „Keine Daten erhoben“, schon für TestFlight eingetragen, bleibt mit 1.6.4 so. Die Ortssuche bei Apple (MapKit, Zeitzone am Mac, Ortsname am iPhone) ändert das nicht: Die Punkte gehen an Apple, nicht an den Entwickler oder einen Partner (geprüft 21.11.2026, S-47) |
+| App-Datenschutz („Nutrition Label“) | ✓ „Keine Daten erhoben“, schon für TestFlight eingetragen, bleibt mit 1.11.1 so. Die Ortssuche bei Apple (MapKit, Zeitzone am Mac, Ortsname am iPhone) ändert das nicht: Die Punkte gehen an Apple, nicht an den Entwickler oder einen Partner (geprüft 21.11.2026, S-47) |
 | CloudKit | ✓ Schema in Production |
 | Test-Werkzeuge | ✓ verschwinden im App-Store-Build von selbst (`BuildChannel.showsTestTools()`, B-298), zum Beispiel „Rohdaten der Bewegung“ |
 | Beispielfahrt | ✓ anonymisiert; Prüfer sehen ohne eigene Daten etwas |
@@ -95,7 +97,7 @@ Das kann nur Nils. Alles unter [appstoreconnect.apple.com](https://appstoreconne
 - [ ] **PR mit diesen Texten mergen lassen.** Datenschutz- und Support-Seite sind erst dann öffentlich.
 - [ ] **Beide Seiten ohne Anmeldung öffnen** (privates Fenster): die zwei URLs aus `docs/appstore/metadata/de-DE/`.
 - [ ] **Video Teil A und C** nach dem Drehbuch (`docs/appstore/REVIEW-VIDEO.html`, dazu Word und PDF).
-- [ ] **Test am iPhone:** `TESTANLEITUNG-1.6.5.md`, A bis F mit 1.6.5 (46), Rad und Auto. Sie entscheidet, ob eingereicht wird. Danach überall unten 1.6.4 (45) durch 1.6.5 (46) ersetzen.
+- [ ] **Test am iPhone:** die offenen Testanleitungen bis `TESTANLEITUNG-1.11.1.md` mit 1.11.1 (67), Rad und Auto. Sie entscheiden, ob eingereicht wird. Kommt ein neuerer Build, überall unten die Nummer anpassen, auch im Drehbuch und in seinem Titel.
 - [ ] **Video Teil B**, danach schneiden und Bild für Bild auf private Daten prüfen.
 
 ### B. Einmal für Konto und App
@@ -120,20 +122,20 @@ Das kann nur Nils. Alles unter [appstoreconnect.apple.com](https://appstoreconne
 ### C. Die Version
 
 - [ ] **12. Alte Einreichung.** *Wattspur › App-Prüfung (App Review) › Submissions*: Apples Nachricht vom 16.11.2026 noch einmal lesen. Lassen sich Version oder Build nicht ändern, die alte Einreichung mit *Cancel Submission* zurückziehen.
-- [ ] **13. Versionsnummer.** *Wattspur › iOS-App 1.0*, Feld *Version*: auf **1.6.4** ändern. „+ Version“ gibt es erst, wenn eine Version im Store ist. „Neuigkeiten“ gibt es darum auch noch nicht.
+- [ ] **13. Versionsnummer.** *Wattspur › iOS-App 1.0*, Feld *Version*: auf **1.11.1** ändern. „+ Version“ gibt es erst, wenn eine Version im Store ist. „Neuigkeiten“ gibt es darum auch noch nicht.
 - [ ] **14. Bildschirmfotos.** Versionsseite › *Previews and Screenshots*: alte löschen. iPhone 6,9 Zoll aus `dist/appstore-screenshots/`, iPad 13 Zoll aus `dist/appstore-screenshots-ipad/`, je DE und EN. Verlangt die Seite noch eine Größe, Claude fragen.
 - [ ] **15. Texte.** Versionsseite, je DE und EN: Werbetext, Beschreibung, Schlüsselwörter, Support-URL aus den Dateien. **Marketing-URL leeren.** Copyright `2026 Nils Wiese`.
-- [ ] **16. Build.** Versionsseite › *Build*: 26 entfernen, sichern, mit „+“ **45** wählen, sichern.
-- [ ] **17. Export-Compliance.** Der Build bringt die Antwort mit (`ITSAppUsesNonExemptEncryption = NO`). Steht bei *TestFlight › Build 45* trotzdem „Missing Compliance“: nur ausgenommene Verschlüsselung von Apple (HTTPS, CloudKit).
+- [ ] **16. Build.** Versionsseite › *Build*: 26 entfernen, sichern, mit „+“ **67** wählen, sichern.
+- [ ] **17. Export-Compliance.** Der Build bringt die Antwort mit (`ITSAppUsesNonExemptEncryption = NO`). Steht bei *TestFlight › Build 67* trotzdem „Missing Compliance“: nur ausgenommene Verschlüsselung von Apple (HTTPS, CloudKit).
 - [ ] **18. Kontakt für die Prüfung.** Versionsseite › *App Review Information › Contact Information*: Name, Telefon mit `+49`, E-Mail. Nur dort, nie ins Repository.
 - [ ] **19. Demo-Zugang.** Ebenda › *Sign-In Information*: Haken „Anmeldung erforderlich“ **aus**. Es gibt kein Konto.
 - [ ] **20. Hinweise.** Ebenda › *Notes*: ganz ersetzen durch `docs/appstore/metadata/review_information/notes.txt`.
-- [ ] **21. Video.** Ebenda › *Attachment*: die fertige Datei. Die Hinweise sagen „attached“, also nicht ohne Video einreichen.
+- [ ] **21. Video.** Ebenda › *Attachment*: die fertige Datei (etwa 4:10 Minuten, Teil A bis C). Die Hinweise sagen „attached“, also nicht ohne Video einreichen.
 - [ ] **22. Veröffentlichung.** Versionsseite › *App Store Version Release*: „Release the app yourself“ (manuell).
 
 ### D. Einreichen und veröffentlichen
 
-- [ ] **23. Apple antworten.** Ist die Nachricht noch offen: *App Review › Resolve › Reply to App Review*. Text: „Thank you. We submit version 1.6.4 (45) instead of 1.0 (26). The review notes answer your questions in order, and the screen recording is attached.“ Das Video mit *Attach File* anhängen.
+- [ ] **23. Apple antworten.** Ist die Nachricht noch offen: *App Review › Resolve › Reply to App Review*. Text: „Thank you. We submit version 1.11.1 (67) instead of 1.0 (26). The review notes answer your questions in order, and the screen recording is attached.“ Das Video mit *Attach File* anhängen.
 - [ ] **24. Zur Prüfung einreichen.** Versionsseite oben rechts *Add for Review*, dann *Draft Submissions › Submit for Review*. Bei einer offenen Ablehnung heißt der Knopf *Resubmit to App Review*.
 - [ ] **25. Warten.** „Warten auf Prüfung“ › „In Prüfung“ › „Ausstehende Entwicklerfreigabe“. Nachrichten von Apple an Claude geben.
 - [ ] **26. Veröffentlichen.** Versionsseite › *Release This Version › Confirm*.
@@ -161,8 +163,10 @@ Die Hinweise für die App-Prüfung (Englisch) stehen in `docs/appstore/metadata/
 
 Am 16.11.2026 hat Apple 1.0 (26) mit **2.1 „Information Needed“** zurückgegeben. Gefragt waren: Bildschirmaufnahme von einem echten iPhone ab App-Start, Zweck und Zielgruppe, Bedienung, externe Dienste, regionale Unterschiede, Rechte an Material Dritter (PR #223). `notes.txt` antwortet in dieser Reihenfolge.
 
-Was bei 1.6.4 besondere Hinweise braucht:
+Was bei 1.11.1 besondere Hinweise braucht:
 
+- **Geplante Touren und Navigation:** Zum Ausprobieren verlinken die Hinweise die erfundene Tour `docs/appstore/review-tour.gpx` (erst nach dem Merge erreichbar).
+- **Wege von OpenFreeMap:** neuer externer Dienst, nur auf Knopfdruck; steht in den Hinweisen und in `docs/PRIVACY.md`.
 - **Neue Funktionen:** Richtlinie 2.3.1 will sie genau in den Hinweisen. Für schwer Nachstellbares (CarPlay) will Apple ein Video oder die Hardware.
 - **Hintergrund-Standort (2.5.4):** Wattspur fragt nur „beim Verwenden“ und nutzt den Standort nur von Start bzw. „Bereit“ bis zum Ende, mit Live-Aktivität.
 - **Auto-Start Stufe 1:** Eine Automation des Nutzers öffnet die App. Es gibt keine Überwachung im Hintergrund und kein „Standort Immer“. Das ändert sich mit Stufe 2 (B-312). Dann braucht es neue Hinweise, neue Datenschutz-Texte und ein neues Video.
