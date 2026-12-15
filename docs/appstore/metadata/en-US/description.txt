@@ -14,6 +14,12 @@ IN THE CAR
 • Auto-Start through an automation in the Shortcuts app: Wattspur waits as "Ready" and begins when you drive off.
 • Automatic end when disconnected or after standing still.
 
+PLANNED TOURS
+• Import a planned tour as a GPX file: its own tab with map, elevation profile, slope colors and curviness.
+• Navigate on iPhone: Wattspur records and shows turn hints from the shape of the line, also on the Lock Screen. No street names, no voice.
+• For bicycle tours Wattspur loads, on request, map data around the tour (OpenStreetMap through OpenFreeMap) and shows the way back to the route and the surface.
+• Planned versus ridden: deviations, shortcuts and what was not ridden. "New Roads" shows stretches you have never ridden.
+
 IMPORT
 • FIT and GPX files from the Files app, several at once.
 • "Share to Wattspur" from other apps and trackers.
