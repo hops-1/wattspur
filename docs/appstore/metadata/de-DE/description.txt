@@ -14,6 +14,12 @@ IM AUTO
 • Auto-Start über eine Automation in der App Kurzbefehle: Wattspur wartet in „Bereit“ und beginnt, wenn du losfährst.
 • Auto-Ende beim Trennen oder nach Stillstand.
 
+GEPLANTE TOUREN
+• Eine geplante Tour als GPX-Datei importieren: eigener Tab mit Karte, Höhenprofil, Steigungsfarben und Kurvigkeit.
+• Navigieren am iPhone: Wattspur nimmt auf und zeigt Abbiegehinweise aus der Form der Linie, auch auf dem Sperrbildschirm. Ohne Straßennamen, ohne Ansage.
+• Bei Radtouren lädt Wattspur auf Wunsch Kartendaten rund um die Tour (OpenStreetMap über OpenFreeMap) und zeigt den Weg zurück zur Route und den Belag.
+• Geplant gegen gefahren: Abweichungen, Abkürzungen und was nicht gefahren wurde. „Neue Wege“ zeigt Strecken, die du noch nie gefahren bist.
+
 IMPORTIEREN
 • FIT- und GPX-Dateien aus der Dateien-App, auch mehrere auf einmal.
 • „Teilen an Wattspur“ aus anderen Apps und Trackern.
