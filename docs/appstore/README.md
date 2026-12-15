@@ -14,7 +14,7 @@ Hier stehen die Texte für App Store Connect, eine Datei pro Feld, auf Deutsch (
 | `privacy_url.txt` | URL der Datenschutzrichtlinie (unter *App-Datenschutz*) | |
 | `review_information/notes.txt` | Hinweise für die App-Prüfung (Englisch) | 4000 Bytes |
 
-„Neuigkeiten“ gibt es bei der ersten Version im Store nicht, auch nicht bei 1.6.4, weil 1.0 nie veröffentlicht wurde; ab der zweiten kommt der Text aus dem Abschnitt der Version in den Neuigkeiten der App.
+„Neuigkeiten“ gibt es bei der ersten Version im Store nicht, auch nicht bei 1.11.1, weil 1.0 nie veröffentlicht wurde; ab der zweiten kommt der Text aus dem Abschnitt der Version in den Neuigkeiten der App.
 
 Prüfen nach jeder Änderung:
 
@@ -33,7 +33,7 @@ Regeln für die Texte:
 
 ## Video für die App-Prüfung
 
-Die Quelle des Drehbuchs ist `REVIEW-VIDEO.html`. Word und PDF kommen nach `dist/` (nicht im Repository):
+Die Quelle des Drehbuchs ist `REVIEW-VIDEO.html` (Stand iPhone 1.11.1 (67), etwa 4:10 Minuten: Teil A am echten iPhone, Teil B CarPlay im Auto, Teil C Simulator). `review-tour.gpx` ist die erfundene Tour dazu, auch für die Prüfer (Link in `notes.txt`). Ein Werbe-Video für die Produktseite (App Preview) ist etwas anderes und nicht Teil des Drehbuchs. Word und PDF kommen nach `dist/` (nicht im Repository):
 
 ```bash
 scripts/review-video-docs.py

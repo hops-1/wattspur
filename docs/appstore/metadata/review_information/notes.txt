@@ -1,28 +1,33 @@
 1. SCREEN RECORDING (attached)
-Part A, physical iPhone, latest iOS: launch, location prompt, recording, lock screen, Auto-Start. Part B: CarPlay in a real car. Part C, labeled "Simulator, sample data": list, details, map, import, so no private rides are shown. Personal totals at launch are covered. There is no registration, login or account to delete, no user-generated content shared with others and no paid content.
+Part A, physical iPhone, latest iOS: launch, location prompt, recording, lock screen, Auto-Start. Part B: CarPlay, filmed in a real car. Part C, labeled "Simulator, sample data": list, details, map, planned tour, so no private rides are shown. Personal totals are covered. No registration, login, account, user content shared with others or paid content.
 
 2. PURPOSE AND AUDIENCE
-Free logbook for bicycle, e-bike, motorcycle and car rides, for people who want their own route, charts and totals without an account. No ads, tracking, user content shared in the app or purchases.
+Free logbook for bicycle, e-bike, motorcycle and car rides, for people who want their routes, charts and totals without an account. No ads or tracking.
 
 3. HOW TO USE IT
-No login or demo account needed.
-- Overview shows a sample ride until a ride exists. To fill Rides and Map, import this anonymized file: https://github.com/hops-1/wattspur/raw/main/App/SampleRide.fit (save to Files, then Rides > Import Files).
-- Record (iPhone): Overview > Start Ride, allow location "While Using the App" and Motion & Fitness. Move a few hundred meters, Stop, Save. The name is suggested from the start and end towns.
-- Background location (2.5.4): only during a recording or "Ready" that the user started or set up, so the track continues with the screen locked. A Live Activity and the system indicator show it. Stop or Cancel ends it. "Always" is never requested.
-- Auto-Start (off by default): More > Recording. The user creates a Shortcuts automation (CarPlay or Bluetooth connects > Start Ride). It opens the app as "Ready"; recording begins above 10 km/h, so walking will not trigger it. It ends on disconnect (second automation, End Ride) or after standing still. Notifications only report a saved ride.
-- CarPlay Driving Task (entitlement granted by Apple): allow location on the iPhone first. Start, Pause/Resume, End with confirmation, vehicle list, and one panel (speed, time, distance, lateral acceleration or lean angle) updated at most every 5 s. Apple templates only, no map, ride list or text input. Same recording as on iPhone.
-- iPad: view, import, analyze, compare. No recording or CarPlay.
-- Widget: This Week, Home Screen.
+No login or demo account needed. Sample files (save to Files):
+https://github.com/hops-1/wattspur/raw/main/App/SampleRide.fit
+https://github.com/hops-1/wattspur/raw/main/docs/appstore/review-tour.gpx
+- Overview shows a sample ride until a ride exists. Rides > + imports FIT and GPX.
+- Record (iPhone): Overview > Start Ride, allow location "While Using the App" and Motion & Fitness. Move a few hundred meters, Stop, Save. The name is suggested from start and end towns.
+- Tours: Tours > + imports the sample GPX. A tour shows map, elevation, curviness. "Load for the Road" downloads map data around it (only on request), shows the surface and enables a way back. "Navigate" records along the tour with turn hints, also on the Lock Screen; no voice.
+- Rides: map with colors by curves, height, slope or "New Roads"; compare a ride with its tour.
+- Background location (2.5.4): only during a recording or "Ready" that the user started or set up. A Live Activity and the system indicator show it. Stop or Cancel ends it. "Always" is never requested.
+- Auto-Start (off by default): More > Recording. The user creates a Shortcuts automation (CarPlay or Bluetooth connects > Start Ride). The app opens as "Ready"; recording begins above 10 km/h. It ends on disconnect (second automation, End Ride) or after standing still. Notifications only report a saved ride.
+- CarPlay Driving Task (entitlement granted by Apple): allow location on the iPhone first. Start, Pause/Resume, End with confirmation, vehicle list and one panel updated at most every 5 s. No map, ride list or text input.
+- iPad: view, import, analyze, compare, tours. No recording or CarPlay.
+- Widget: This Week.
 - iCloud: More > iCloud & Library. Sync to the user's private CloudKit database is on by default and can be turned off.
-- If "Test Tools" appears under More, that is a diagnostic page for sandbox builds (TestFlight). App Store installs hide it.
+- "Test Tools" under More appears only in sandbox builds (TestFlight).
 
 4. EXTERNAL SERVICES
-- Apple: MapKit, Core Location, Core Motion (barometer, lean, acceleration), CloudKit, ActivityKit, WidgetKit, App Intents. For the suggested name only the start and end point go to MapKit reverse geocoding.
-- Optional map styles (More > Maps; default is Apple): OpenStreetMap, CyclOSM (OpenStreetMap France), OpenTopoMap.
-- No own server, analytics, login, payment or AI service. The developer receives no data.
+- Apple: MapKit, Core Location, Core Motion, CloudKit, ActivityKit, WidgetKit, App Intents. For the suggested name only start and end point go to MapKit geocoding.
+- OpenFreeMap: only on "Load for the Road"/"Load Ways", map tiles around the tour.
+- Optional map styles (default is Apple): OpenStreetMap, CyclOSM, OpenTopoMap.
+- No own server, analytics, payment or AI service. The developer receives no data.
 
 5. REGIONAL DIFFERENCES
-None. English and German. Distances and speeds are always in km and km/h.
+None. English and German. Always km and km/h.
 
 6. THIRD-PARTY MATERIAL
-Map data © OpenStreetMap contributors (ODbL); CyclOSM and OpenTopoMap styles (CC BY-SA), used with attribution on the map. Not a regulated industry or medical device.
+OpenStreetMap data (ODbL), also via OpenFreeMap (© OpenMapTiles); CyclOSM and OpenTopoMap styles (CC BY-SA), attributed on the map. Not a regulated industry or medical device.

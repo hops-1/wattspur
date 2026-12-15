@@ -21,6 +21,8 @@ Wattspur.xcodeproj/
 # GPX test files for the GPX import (anonymized or generated; docs/SPIKE-GPX-FORMATE.md)
 !Packages/WattspurKit/Tests/WattspurKitTests/Fixtures/GPX/*.gpx
 !Packages/WattspurKit/Tests/WattspurKitTests/Fixtures/GPX/*.fit
+# The invented demo tour for App Review: a public street in Berlin, made-up heights (B-318)
+!docs/appstore/review-tour.gpx
 # The anonymized sample ride shipped with the app (V-05, ONB-02)
 !App/SampleRide.fit
 docs/reference/sample-data/
